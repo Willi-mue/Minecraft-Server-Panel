@@ -1,14 +1,9 @@
+@font-face { font-family: "Rubik"; src: url("vendor/rubik.woff2") format("woff2"); font-weight: 400 800; }
 :root {
-  --bg: #1c1f26;
-  --panel: rgba(36, 40, 48, .92);
-  --border: #363c48;
-  --text: #dde2ea;
-  --muted: #959eae;
-  --accent: #7fc8a4;
-  --accent-text: #13291f;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --bg: #cfe6f7; --panel: #fff; --border: #ccd8e2; --text: #13273a; --muted: #4d6175; --accent: #2f7a1f; --accent-text: #fff;
+  --font: "Rubik", system-ui, sans-serif; --mono: "Rubik", system-ui, sans-serif; --head: 56px; --side: 10px;
 }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 var(--font); }
 #map { position: fixed; inset: 0; background: var(--bg); }
@@ -386,4 +381,44 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   .lb-prey { grid-template-columns: 1fr; gap: 10px; }
   .lb-player-info { width: 100%; }
   .lb-top, .lb-tabs, .lb-body { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ============ Look: Horizont ============ */
+/* Horizont: a strip of landscape on top; the map is a white framed sheet set into the ground below. */
+
+html, body { font-size: 14.5px; }
+body { background: linear-gradient(#7a5638 var(--head), #5b4230 45%, #3a3b42); }
+#map, #map3d { inset: var(--head) var(--side) var(--side); border: 4px solid #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 5px 0 rgba(20, 15, 10, .45); }
+.panel { border: 0; border-radius: 12px; backdrop-filter: none; box-shadow: 0 3px 0 rgba(19, 39, 58, .35); }
+.top-left {
+  inset: 0 0 auto; height: var(--head); padding: 0 var(--side) 6px; gap: 8px; border-radius: 0; box-shadow: none;
+  background: url("terrain.svg") 0 100% / auto 64px repeat-x, linear-gradient(#fff6b8, #fff6b8) 47% 8px / 22px 22px no-repeat, url("clouds.svg") 120px 2px / 600px auto repeat-x, linear-gradient(#7fbdf5, #cbe7fb);
+}
+.title { background: #fff; border-radius: 10px; height: 36px; padding: 0 12px 0 8px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; } .logo { width: 26px; height: 26px; }
+.srv-btn, .dims, .top-left > .mode { background: #fff; border: 0; height: 36px; border-radius: 9px; color: var(--text); }
+.srv-btn { padding: 0 12px; max-width: 230px; } .srv-btn:hover, .srv-btn[aria-expanded="true"] { background: #e4f3dd; }
+.srv-menu { background: #fff; box-shadow: 0 12px 30px rgba(19, 39, 58, .35); } .srv-item:hover, .srv-item:focus-visible { background: #eaf1f7; }
+.dims { padding: 4px; } .dims:empty { display: none; } .dims button { padding: 0 14px; border-radius: 7px; font-weight: 500; } .dims button.active { background: #6cb443; color: #0d2406; }
+.top-left > .mode { min-width: 42px; display: grid; place-items: center; } .top-left #mode { margin-left: auto; }
+.top-left > .mode:hover { background: #e4f3dd; color: var(--text); } .top-left > .mode.active { background: #6cb443; color: #0d2406; } .top-left > .mode svg { width: 18px; height: 18px; }
+.top-right { top: calc(var(--head) + 22px); right: calc(var(--side) + 18px); width: 250px; padding: 8px; }
+.player-entry .player { padding: 7px 8px; border-radius: 8px; font-weight: 500; gap: 10px; } .player-entry .player:hover, .player-entry.open .player { background: #e4f3dd; color: var(--text); }
+.player .dot.head { width: 26px; height: 26px; border-radius: 4px; } .player .where { font-size: 13px; font-weight: 400; } .player-card { padding: 10px 12px; } .player-card .figure img { filter: none; }
+.bottom-left { left: calc(var(--side) + 18px); bottom: calc(var(--side) + 20px); padding: 10px 14px; font-size: 15px; font-weight: 500; }
+.leaflet-left .leaflet-control { margin: 14px 0 0 14px; } .leaflet-touch .leaflet-bar, .leaflet-bar { border: 0; box-shadow: 0 3px 0 rgba(19, 39, 58, .35); border-radius: 10px; overflow: hidden; }
+.leaflet-control-zoom a { width: 40px !important; height: 40px !important; line-height: 40px !important; } .leaflet-control-zoom a:hover { background: #e4f3dd !important; }
+.settings, .wp-panel { top: calc(var(--head) + 22px); left: calc(var(--side) + 72px); width: 300px; padding: 16px 18px; } .wp-panel { max-height: calc(100vh - var(--head) - 90px); }
+.settings .group { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--text); } .settings .hint, .wp-panel .hint, .wp-where { font-size: 12.5px; }
+.wp-form { background: #eff4f8; } .wp-row:hover, .wp-row.active { background: #e4f3dd; } .mode.small { font-weight: 500; font-size: 13px; padding: 4px 9px; } .slicebar { bottom: calc(var(--side) + 20px); right: calc(var(--side) + 18px); } .toast { bottom: 44px; }
+.marker .name { border: 0; background: #fff; font-weight: 500; font-size: 13.5px; padding: 2px 8px; box-shadow: 0 2px 0 rgba(19, 39, 58, .45); }
+.marker .pin.head { width: 26px; height: 26px; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(19, 39, 58, .45); } .marker.spawn .name { background: #fff6b8; color: #4a3b00; } .marker.waypoint .name { border-bottom: 3px solid var(--wp); } .marker.waypoint .pin { border-color: #fff; }
+.lb-box { background: #fff; border: 0; } .lb-top, .lb-tabs { background: #cbe7fb; } .lb-top h2 { font-size: 27px; font-weight: 700; } .lb-tab { font-weight: 500; color: #35495c; }
+.lb-tier, .lb-record, .lb-adv, .lb-stats div, .lb-mobs li, .lb-me-btn { background: #eff4f8; } .lb-chip { background: #fff; } .lb-progress { background: #dfe8f0; } .lb-progress span { background: #6cb443; }
+.lb-tier-label small, .lb-stat-title, .lb-badge { text-transform: none; letter-spacing: 0; font-size: 12px; } .lb-rarity.legendary, .lb-rarity.rare { color: #7443b8; } .frame-goal { --f: #1766ad; } .frame-challenge { --f: #7443b8; } .frame-task { --f: #63768a; }
+@media (max-width: 1000px) { .title { font-size: 0; } }
+@media (max-width: 760px) {
+  :root { --head: 90px; --side: 6px; }
+  .top-left { flex-wrap: wrap; align-content: flex-start; gap: 5px 6px; padding: 6px 8px 0; } .title { display: none; } .srv-switch { width: 100%; }
+  .srv-btn, .dims, .top-left > .mode { height: 36px; } .dims button { padding: 0 7px; font-size: 13px; } .top-left > .mode { min-width: 34px; padding: 0 5px; }
+  .top-right { width: auto; max-width: 52vw; max-height: 34vh; } .settings, .wp-panel { left: 10px; right: 10px; width: auto; top: calc(var(--head) + 10px); bottom: auto; }
 }

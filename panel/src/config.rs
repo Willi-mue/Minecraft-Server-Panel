@@ -14,7 +14,7 @@ use serde_json::{Map, Value};
 use crate::error::Result;
 use crate::instances::Instance;
 use crate::invalid;
-use crate::util::{lock, read_json, to_json_indent};
+use crate::util::{lock, read_json, to_json_indent, write_atomic};
 
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -287,11 +287,8 @@ pub fn load_settings(inst: &Instance) -> Settings {
 pub fn save_settings(s: &Settings, inst: &Instance) -> std::io::Result<()> {
     let path = inst.settings_file();
     let _g = lock(&SETTINGS_LOCK);
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
     let value = serde_json::to_value(s).unwrap_or(Value::Object(Map::new()));
-    std::fs::write(&path, to_json_indent(&value, 2))
+    write_atomic(&path, to_json_indent(&value, 2).as_bytes())
 }
 
 static RAM_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[1-9]\d*[MG]$").unwrap());

@@ -34,6 +34,7 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
     {
         let mut f = fs::File::create(&tmp)?;
         f.write_all(data)?;
+        f.sync_all()?; // else a power cut after the rename can leave an empty file
     }
     fs::rename(&tmp, path)
 }

@@ -16,6 +16,7 @@ const EMPTY_TILE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
 
 const state = {
   maps: null, dim: null, layer: null, version: 0, markers: new Map(), mode: "2d", view3d: null,
+  stale: [],      // layers of the last render, shown until the new tiles are loaded
   selected: null, // player whose card is open in the list
   follow: null,   // player the view follows
   picked: null,   // {dim, x, y, z} spot clicked on the map (copy as /tp)
@@ -95,6 +96,8 @@ function tileWorkerFor(stamp) {
   return tileWorker;
 }
 
+let staleTimer = 0;
+
 const TexturedLayer = L.GridLayer.extend({
   createTile(coords, done) {
     const tile = document.createElement("canvas");
@@ -116,10 +119,19 @@ const TexturedLayer = L.GridLayer.extend({
   },
 });
 
+/** Remove the layers a new render replaced. */
+function dropStaleLayers() {
+  for (const l of state.stale.splice(0)) map.removeLayer(l);
+}
+
+/** `refresh`: new render of the dimension on screen: the old tiles stay until the new ones are there. */
 function showDim(slug, view, refresh = false) {
   const dim = state.maps.dimensions.find((d) => d.slug === slug) || state.maps.dimensions[0];
+  if (dim.slug !== state.dim) refresh = false;
   state.dim = dim.slug;
-  if (state.layer) map.removeLayer(state.layer);
+  state.stale.push(...[state.layer, state.texLayer].filter(Boolean));
+  if (refresh) for (const l of state.stale) l.setZIndex(2); // over the new layers (1)
+  else dropStaleLayers();
   const [minX, minZ, maxX, maxZ] = dim.bounds;
   const bounds = L.latLngBounds(toLatLng(minX * 512, (maxZ + 1) * 512), toLatLng((maxX + 1) * 512, minZ * 512));
   state.layer = L.tileLayer(`tiles/${dim.slug}/{z}/{x}_{y}.png?v={v}`, {
@@ -134,7 +146,6 @@ function showDim(slug, view, refresh = false) {
     errorTileUrl: EMPTY_TILE,
     keepBuffer: 1,
   }).addTo(map);
-  if (state.texLayer) map.removeLayer(state.texLayer);
   state.texLayer = null;
   if (state.maps.blocks) {
     state.texLayer = new TexturedLayer({
@@ -142,10 +153,26 @@ function showDim(slug, view, refresh = false) {
       noWrap: true, bounds: bounds.pad(0.05), keepBuffer: 1,
     }).addTo(map);
   }
+  if (refresh) {
+    const loading = [state.layer, state.texLayer].filter((l) => l?.isLoading());
+    let left = loading.length;
+    clearTimeout(staleTimer);
+    staleTimer = setTimeout(dropStaleLayers, left ? 10000 : 0); // at the latest (zoomed away meanwhile)
+    const timer = staleTimer;
+    for (const l of loading) {
+      l.once("load", () => {
+        if (--left || timer !== staleTimer) return; // more to come / a newer render took over
+        clearTimeout(staleTimer);
+        staleTimer = setTimeout(dropStaleLayers, 250); // Leaflet fades new tiles in for 200 ms
+      });
+    }
+  }
   map.setMinZoom(dim.min_zoom - 1);
   map.setMaxBounds(bounds.pad(0.5));
 
-  if (view && Number.isFinite(view.x)) {
+  if (refresh && state.mode === "2d") {
+    // stay where we are (setView would stop a drag or a glide)
+  } else if (view && Number.isFinite(view.x)) {
     map.setView(toLatLng(view.x, view.z), Number.isFinite(view.zoom) ? view.zoom : 0);
   } else {
     map.fitBounds(bounds);
@@ -199,7 +226,8 @@ function renderDimButtons() {
   box.classList.toggle("hidden", state.maps.dimensions.length < 2);
 }
 
-async function loadMaps(first) {
+async function loadMaps() {
+  const first = !state.maps; // also when the map is rendered only after the page was opened
   try {
     const res = await fetch("maps.json", { cache: "no-cache" });
     if (!res.ok) throw new Error(res.status);
@@ -644,6 +672,17 @@ function updatePlayers(players) {
   }));
 }
 
+/** Call `fn` every `ms`, but not while the tab is hidden (then at once when it is shown again):
+ *  every players.json request keeps the server asking Minecraft for positions. */
+function pollWhileVisible(fn, ms) {
+  setInterval(() => {
+    if (!document.hidden) fn();
+  }, ms);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) fn();
+  });
+}
+
 async function pollPlayers() {
   try {
     const res = await fetch("players.json", { cache: "no-cache" });
@@ -974,8 +1013,8 @@ window.addEventListener("keydown", (e) => {
 });
 
 loadServers().then((moved) => {
-  if (!moved) loadMaps(true);
+  if (!moved) loadMaps();
 });
-setInterval(loadMaps, 30000);
+pollWhileVisible(loadMaps, 30000);
 pollPlayers();
-setInterval(pollPlayers, 2000);
+pollWhileVisible(pollPlayers, 2000);

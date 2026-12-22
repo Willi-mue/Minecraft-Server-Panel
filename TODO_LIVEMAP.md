@@ -12,10 +12,15 @@ Seit 2026-11-11 ist das Backend Rust (`panel/`), das Python-Backend (`app/*.py`)
 
 ## Offen
 
-Zurzeit nichts.
+Zurzeit nichts (die Punkte aus dem Code-Audit 2026-12-22 sind erledigt).
 
 ## Später (Optimierungen)
 
+- [ ] **mapgen weiter beschleunigen** (`chunk.rs`, `render.rs`; Ausgabe bleibt gleich, kein Neu-Rendern)
+  - Erledigt 2026-12-22: `Vec<Cell>` pro Section + Farbe/Wasser pro Blockname gemerkt: 18,8 → 16,1 s
+    (34 Regionen, 1 Thread, `--all-caves`, je 3 Läufe), Kacheln und Stapel byteweise gleich.
+  - Mögliche nächste Schritte, vorher messen: `block_state_id` ohne String pro Aufruf, `PaletteEntry` ohne
+    `#[serde(untagged)]`, geteilte Randspalten der Nachbarregionen (~15–20 % geschätzt, größerer Umbau).
 - [ ] Chunk-genaues inkrementelles Rendern — **zurückgestellt, lohnt sich zurzeit nicht** (Messung 2026-11-13)
   - Messung an der echten Welt (`data/server`, 34 Overworld-Regionen, Zeitstempel-Tabellen der `.mca`):
     die letzten Speichervorgänge schrieben 101 Chunks in 2 Regionen, 262 in 4 und 1254 in 4 Regionen.

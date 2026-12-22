@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
 use crate::instances::Instance;
-use crate::util::{mtime_ns, read_json, to_json_indent};
+use crate::util::{mtime_ns, read_json, to_json_indent, write_atomic};
 use crate::{http, invalid};
 
 static NAME_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\w{3,16}$").unwrap());
@@ -76,9 +76,9 @@ pub fn read_list(inst: &Instance, name: &str) -> Vec<Value> {
 }
 
 fn write_list(inst: &Instance, name: &str, entries: &[Value]) -> std::io::Result<()> {
-    std::fs::write(
-        file(inst, name),
-        to_json_indent(&Value::Array(entries.to_vec()), 2),
+    write_atomic(
+        &file(inst, name),
+        to_json_indent(&Value::Array(entries.to_vec()), 2).as_bytes(),
     )
 }
 
@@ -112,11 +112,10 @@ pub fn set_property(inst: &Instance, key: &str, value: &str) -> std::io::Result<
         Some(i) => lines[i] = format!("{key}={value}"),
         None => lines.push(format!("{key}={value}")),
     }
-    let path = file(inst, "server.properties");
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(path, lines.join("\n") + "\n")
+    write_atomic(
+        &file(inst, "server.properties"),
+        (lines.join("\n") + "\n").as_bytes(),
+    )
 }
 
 pub fn online_mode(inst: &Instance) -> bool {

@@ -31,6 +31,7 @@ const SKIES = {
 };
 const MAX_RADIUS = 3072; // blocks around the view centre that get loaded at most
 const PARALLEL = 6;      // region downloads at a time
+const RETRY_MS = 10000;  // wait before a region whose download failed is tried again
 const POOL = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); // mesh workers
 const BUILDS = POOL * 2; // meshes being built at a time
 const TILE = 128;        // blocks per mesh tile
@@ -353,7 +354,9 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
         }
       }
     } catch {
-      r.state = "error";
+      r.state = "error"; // tried again by update() after a while
+      r.retryAt = performance.now() + RETRY_MS;
+      setTimeout(scheduleUpdate, RETRY_MS + 50);
     } finally {
       loading--;
       scheduleUpdate();
@@ -708,6 +711,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
       }
       // slice switched on/off while every-cave stacks exist: the other stack files are needed
       if (stamp && r.state === "ready" && r.voxelSet !== voxelSet()) r.stale = true;
+      if (r.state === "error" && performance.now() >= r.retryAt) r.stale = true;
       if (r.state === "new" || r.stale) {
         pending = true;
         if (loading < PARALLEL && r.state !== "loading") {

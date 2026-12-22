@@ -52,6 +52,7 @@ export function playerModel(url, onReady) {
   const group = new THREE.Group();
   group.scale.setScalar(PX);
   loader.load(url, (tex) => {
+    if (group.userData.disposed) return tex.dispose(); // removed while the skin was loading
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.generateMipmaps = false;
@@ -137,7 +138,7 @@ export function headModel(url, onReady) {
   const group = new THREE.Group();
   group.scale.setScalar(1 / 16);
   headMaterial(url).then((skin) => {
-    if (!skin) return;
+    if (!skin || group.userData.disposed) return;
     group.add(new THREE.Mesh(box(8, 8, 8, [0, 0], skin.size, 0.1), skin.material));
     if (skin.hat) group.add(new THREE.Mesh(box(8, 8, 8, [32, 0], skin.size, 0.6), skin.material));
     onReady?.();
@@ -147,11 +148,13 @@ export function headModel(url, onReady) {
 
 /** Free a head (its skin material stays for the other heads). */
 export function disposeHead(group) {
+  group.userData.disposed = true;
   group.traverse((o) => o.geometry?.dispose());
 }
 
 /** Free the GPU resources of a model. */
 export function disposeModel(group) {
+  group.userData.disposed = true;
   const mats = new Set();
   group.traverse((o) => {
     if (o.geometry) o.geometry.dispose();

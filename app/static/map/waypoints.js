@@ -6,7 +6,7 @@
 // browser that created it (a random key kept in localStorage), the owner or an operator recognised
 // by their login address, and the panel; the server tells which ones (`can_edit`).
 // Uses map.js globals: state, map, toLatLng, markerIcon, goTo, showToast, copyCommand, tpCommand,
-// update3dMarkers, NAMES, settingsPanel, settingsButton.
+// update3dMarkers, pollWhileVisible, NAMES, settingsPanel, settingsButton.
 
 const WP_ME_KEY = `lb-me:${location.pathname}`; // = ME_KEY in leaderboard.js
 const WP_KEY = "map-key";
@@ -299,4 +299,4 @@ document.addEventListener("click", (e) => {
 }, true);
 
 loadWaypoints();
-setInterval(loadWaypoints, 15000);
+pollWhileVisible(loadWaypoints, 15000);

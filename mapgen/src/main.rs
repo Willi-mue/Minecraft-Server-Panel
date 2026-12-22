@@ -6,7 +6,8 @@
 //!
 //! 3D: caves are shown up to `--cave-reach` columns (default 32) from where they open to the sky;
 //! `--all-caves` also writes stacks with every cave (`c/`, used by the viewer's height slice).
-//! Incremental: only region files changed since the last run are rendered again.
+//! Incremental: only region files changed since the last run are rendered again (and with textures
+//! the neighbours of a border whose chunks changed: their 3D stacks look 2 chunks across it).
 //! With `--client` (or tables from an earlier run) the map uses the real block textures/colours.
 //! Prints a one-line JSON summary to stdout.
 
@@ -119,6 +120,9 @@ fn discover(world: &Path, extra: &[PathBuf]) -> Vec<Dimension> {
 struct State {
     /// "x,z" -> modification time (ns) of the region file at the last render
     regions: BTreeMap<String, u128>,
+    /// "x,z" -> `region::border_stamps` at the last render
+    #[serde(default)]
+    borders: BTreeMap<String, [u64; 4]>,
     levels: u32,
     /// texture tables the tiles were made with ("" = map-item colours); a change re-renders all
     #[serde(default)]
@@ -188,7 +192,7 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
         }
     }
 
-    let dirty: Vec<(i32, i32)> = current
+    let mut dirty: BTreeSet<(i32, i32)> = current
         .iter()
         // (regions without generated chunks have no tile, so a missing tile is no reason to re-render;
         //  use --force after deleting tiles by hand)
@@ -201,6 +205,26 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
         .filter_map(|k| parse_key(k))
         .filter(|c| !current.contains_key(c))
         .collect();
+
+    // The 3D stacks also depend on the outer chunks of the neighbours: redo a region when those changed
+    let borders: BTreeMap<String, [u64; 4]> = current
+        .iter()
+        .filter_map(|(&(x, z), (path, _))| Some((key(x, z), region::border_stamps(path, render::PAD_CHUNKS)?)))
+        .collect();
+    if assets.is_some() {
+        let touched: Vec<(i32, i32)> = dirty
+            .iter()
+            .chain(&removed)
+            .flat_map(|&(x, z)| {
+                let (old, new) = (old.borders.get(&key(x, z)), borders.get(&key(x, z)));
+                (0..4)
+                    .filter(move |&i| old.is_none() || old.map(|b| b[i]) != new.map(|b| b[i]))
+                    .map(move |i| (x + region::SIDES[i].0, z + region::SIDES[i].1))
+            })
+            .filter(|c| current.contains_key(c))
+            .collect();
+        dirty.extend(touched);
+    }
 
     // Render changed regions in parallel
     let results: Vec<(i32, i32, Result<usize, String>)> = dirty
@@ -275,12 +299,11 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
     }
 
     // The top chunk row of the region south of a changed one is shaded against it: patch it
-    let dirty_set: HashSet<(i32, i32)> = dirty.iter().copied().collect();
     let edges: Vec<(i32, i32)> = dirty
         .iter()
         .chain(removed.iter())
         .map(|&(x, z)| (x, z + 1))
-        .filter(|c| !dirty_set.contains(c) && current.contains_key(c))
+        .filter(|c| !dirty.contains(c) && current.contains_key(c))
         .filter(|&(x, z)| tiles::tile_path(&dim_dir, 0, x, z).exists())
         .collect::<BTreeSet<_>>()
         .into_iter()
@@ -301,7 +324,7 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
 
     let mut errors = vec![];
     let mut chunks = 0;
-    let mut new_state = State { regions: BTreeMap::new(), levels: 0, assets: assets_stamp, visibility: vis_stamp };
+    let mut new_state = State { regions: BTreeMap::new(), borders, levels: 0, assets: assets_stamp, visibility: vis_stamp };
     let mut failed = HashSet::new();
     for (x, z, res) in &results {
         match res {
@@ -355,8 +378,7 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
         let _ = fs::remove_dir_all(dim_dir.join((-(level as i32)).to_string()));
     }
 
-    let _ = fs::create_dir_all(&dim_dir);
-    let _ = fs::write(&state_path, serde_json::to_vec(&new_state).unwrap_or_default());
+    let _ = tiles::write_bytes(&state_path, &serde_json::to_vec(&new_state).unwrap_or_default());
     merge::<render::HeadOut>(&dim_dir, "k", "heads.json");
     merge::<render::DecorOut>(&dim_dir, "d", "decor.json");
 
@@ -423,6 +445,17 @@ struct MapDim<'a> {
     border: Option<level::Border>,
 }
 
+/// Viewers reload every tile when `generated` changes: keep the old time when nothing was rendered
+/// and the rest of the file (`old`) is the same.
+fn keep_generated(maps: &mut MapsJson, old: &[u8]) {
+    let now = maps.generated;
+    let Some(before) = serde_json::from_slice::<serde_json::Value>(old).ok().and_then(|v| v["generated"].as_u64()) else { return };
+    maps.generated = before;
+    if serde_json::to_vec(maps).unwrap_or_default() != old {
+        maps.generated = now;
+    }
+}
+
 fn main() {
     let args = match parse_args() {
         Ok(a) => a,
@@ -450,7 +483,7 @@ fn main() {
         })
         .collect();
 
-    let maps = MapsJson {
+    let mut maps = MapsJson {
         generated: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()),
         tile_size: render::SIZE,
         spawn: level::spawn(&args.world),
@@ -469,6 +502,9 @@ fn main() {
             })
             .collect(),
     };
+    if summaries.iter().all(|s| s.rendered + s.removed == 0) {
+        keep_generated(&mut maps, &fs::read(args.out.join("maps.json")).unwrap_or_default());
+    }
     let _ = fs::create_dir_all(&args.out);
     let tmp = args.out.join("maps.json.tmp");
     if fs::write(&tmp, serde_json::to_vec(&maps).unwrap_or_default()).is_ok() {
@@ -494,6 +530,19 @@ mod tests {
         assert_eq!(levels_for(&set(&[(-1, 0), (0, 0)])), 1);
         assert_eq!(levels_for(&set(&[(-2, 0), (1, 0)])), 2);
         assert_eq!(levels_for(&set(&[(-100, 0), (100, 0)])), MAX_LEVELS);
+    }
+
+    #[test]
+    fn generated_is_kept_when_nothing_changed() {
+        let maps = |generated, caves| MapsJson { generated, tile_size: 512, spawn: None, blocks: None, caves, dimensions: vec![] };
+        let old = serde_json::to_vec(&maps(5, false)).unwrap();
+        let after = |mut m: MapsJson, old: &[u8]| {
+            keep_generated(&mut m, old);
+            m.generated
+        };
+        assert_eq!(after(maps(9, false), &old), 5);
+        assert_eq!(after(maps(9, true), &old), 9);
+        assert_eq!(after(maps(9, false), b""), 9);
     }
 
     #[test]

@@ -4,6 +4,8 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use crate::assets::fnv1a;
+
 pub struct Region {
     data: Vec<u8>,
     dir: PathBuf,
@@ -83,6 +85,25 @@ fn lz4_java_block(mut input: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// The neighbours (dx, dz) in the order of `border_stamps`.
+pub const SIDES: [(i32, i32); 4] = [(0, -1), (0, 1), (-1, 0), (1, 0)];
+
+/// Checksum of the header entries (position + save time) of the outer `rows` chunk rows towards
+/// each neighbour (`SIDES`): changes when one of those chunks was saved again.
+pub fn border_stamps(path: &Path, rows: usize) -> Option<[u64; 4]> {
+    let mut header = [0u8; 8192];
+    fs::File::open(path).ok()?.read_exact(&mut header).ok()?;
+    Some(SIDES.map(|(dx, dz)| {
+        let near = |c: usize, d: i32| d == 0 || if d < 0 { c < rows } else { c >= 32 - rows };
+        let entries: Vec<u8> = (0..32 * 32)
+            .filter(|i| near(i % 32, dx) && near(i / 32, dz))
+            .flat_map(|i| [i * 4, 4096 + i * 4])
+            .flat_map(|at| header[at..at + 4].to_vec())
+            .collect();
+        fnv1a(&entries)
+    }))
+}
+
 /// Parse "r.<x>.<z>.mca" into region coordinates.
 pub fn coords_from_name(name: &str) -> Option<(i32, i32)> {
     let mut parts = name.strip_prefix("r.")?.strip_suffix(".mca")?.split('.');
@@ -101,6 +122,28 @@ mod tests {
         assert_eq!(coords_from_name("r.-3.12.mca"), Some((-3, 12)));
         assert_eq!(coords_from_name("r.1.2.mcc"), None);
         assert_eq!(coords_from_name("r.1.2.3.mca"), None);
+    }
+
+    #[test]
+    fn border_stamps_change_only_towards_the_changed_chunk() {
+        let path = std::env::temp_dir().join(format!("mapgen-border-{}.mca", std::process::id()));
+        let changed_sides = |cx: usize, cz: usize| {
+            let mut data = vec![0u8; 8192];
+            fs::write(&path, &data).unwrap();
+            let before = border_stamps(&path, 2).unwrap();
+            data[4096 + (cz * 32 + cx) * 4 + 3] = 1; // saved again
+            fs::write(&path, &data).unwrap();
+            let after = border_stamps(&path, 2).unwrap();
+            [0, 1, 2, 3].map(|i| before[i] != after[i])
+        };
+        assert_eq!(changed_sides(15, 15), [false; 4]);
+        assert_eq!(changed_sides(2, 29), [false; 4]);
+        assert_eq!(changed_sides(15, 1), [true, false, false, false]);
+        assert_eq!(changed_sides(15, 30), [false, true, false, false]);
+        assert_eq!(changed_sides(0, 31), [false, true, true, false]);
+        assert_eq!(changed_sides(30, 15), [false, false, false, true]);
+        let _ = fs::remove_file(&path);
+        assert_eq!(border_stamps(&path, 2), None);
     }
 
     #[test]

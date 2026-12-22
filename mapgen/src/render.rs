@@ -261,6 +261,9 @@ pub fn render_region(path: &Path, rx: i32, rz: i32, ceiling: Option<i32>, assets
     Ok(RegionImage { rgba, heights, blocks, plants, voxels, caves, chunks, heads, decor })
 }
 
+/// Chunk rows of the 4 neighbour regions that the stacks of a region depend on.
+pub const PAD_CHUNKS: usize = 2;
+
 /// Version of the `v/` stack files (part of the state, so a new format re-renders everything).
 pub const VOXEL_FORMAT: &str = "MGV2";
 /// Revision of the rules that decide what the stacks contain (part of the state as well).
@@ -295,8 +298,7 @@ pub const AIR_MARK: u16 = 0xFFFE;
 fn voxels(own_chunks: &[Option<Chunk>], dir: &Path, rx: i32, rz: i32, ceiling: Option<i32>, cols: &[Column], assets: Option<&Assets>, vis: &Visibility) -> std::io::Result<(Vec<u8>, Option<Vec<u8>>, Vec<HeadOut>, Vec<DecorOut>)> {
     // Everything is computed on a grid padded by two chunks on every side with the adjacent chunks
     // of the 4 neighbour regions, so caves crossing a region border look the same from both sides.
-    const PAD: usize = 32;
-    const PAD_CHUNKS: usize = PAD / 16;
+    const PAD: usize = PAD_CHUNKS * 16;
     const W: usize = SIZE + 2 * PAD;
     const CW: usize = W / 16; // chunks per padded row
     const NO: i32 = i32::MIN; // no column

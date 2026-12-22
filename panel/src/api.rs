@@ -938,8 +938,8 @@ async fn get_map_visibility() -> ApiResult {
 async fn put_map_visibility(body: Bytes) -> ApiResult {
     let b: Map<String, Value> = parse(&body)?;
     let v = livemap::save_visibility(&b)?;
-    // re-render now (mapgen sees the changed settings and redoes the 3D stacks); skipped while
-    // busy, then the next scheduled render does it
+    // re-render now (mapgen sees the changed settings and redoes the 3D stacks), after a
+    // render that is still running
     if livemap::find_binary().is_some() {
         for m in server::all() {
             if m.map_enabled.load(std::sync::atomic::Ordering::SeqCst) {

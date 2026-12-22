@@ -36,7 +36,7 @@ const ui = {
 };
 
 /** URL of a per-server API endpoint. */
-const S = (path = "") => `/api/servers/${encodeURIComponent(ui.sid)}${path}`;
+const S = (path = "", sid = ui.sid) => `/api/servers/${encodeURIComponent(sid)}${path}`;
 
 // ---------- helpers ----------
 
@@ -283,6 +283,7 @@ function showPage() {
 }
 
 async function switchServer(sid) {
+  askDialog?.close(""); // an open question was about the previous server
   ui.sid = sid;
   ui.server = null;
   ui.status = null;
@@ -771,10 +772,12 @@ function accessQuestion(kind, action, name) {
  *  ban reason prompt). */
 async function changeAccess(kind, action, name, reason = "", asked = false) {
   if (!asked && !(await ask(accessQuestion(kind, action, name)))) return false;
+  const sid = ui.sid;
   try {
     const res = await api(S(`/access/${kind}`), { method: "POST", body: { action, name, reason } });
-    ui.access = res;
     toast(res.message);
+    if (sid !== ui.sid) return true; // switched to another server meanwhile
+    ui.access = res;
     renderAccess();
     if (ui.status) renderStatus(ui.status);
     return true;
@@ -804,12 +807,15 @@ $("#wl-enabled").addEventListener("change", async (e) => {
     e.target.checked = !on;
     return;
   }
+  const sid = ui.sid;
   try {
-    ui.access = await api(S("/access/whitelist/enabled"), { method: "POST", body: { enabled: e.target.checked } });
-    toast(`Whitelist ${ui.access.whitelist_enabled ? "enabled" : "disabled"}`);
+    const res = await api(S("/access/whitelist/enabled"), { method: "POST", body: { enabled: on } });
+    toast(`Whitelist ${res.whitelist_enabled ? "enabled" : "disabled"}`);
+    if (sid !== ui.sid) return;
+    ui.access = res;
     renderAccess();
   } catch (err) {
-    e.target.checked = !e.target.checked;
+    if (sid === ui.sid) e.target.checked = !on;
     toast(err.message, true);
   }
 });
@@ -1128,10 +1134,18 @@ function packBusy(p, text) {
     el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), text));
 }
 
+/** Show the answer of a data pack action. After a switch to another server it is the wrong list, but
+ *  the library may have changed for all servers: load the list of the server shown now. */
+function showPacks(sid, d) {
+  if (sid === ui.sid) renderDatapacks(d);
+  else loadDatapacks();
+}
+
 async function packAction(p, action, method, done) {
+  const sid = ui.sid;
   packBusy(p, PACK_BUSY[action] || "Working…");
   try {
-    renderDatapacks(await api(S(`/datapacks/${encodeURIComponent(p.name)}/${action}`), { method }));
+    showPacks(sid, await api(S(`/datapacks/${encodeURIComponent(p.name)}/${action}`), { method }));
     toast(`${p.title || p.name} ${done}`);
   } catch (err) {
     toast(err.message, true);
@@ -1140,23 +1154,24 @@ async function packAction(p, action, method, done) {
 }
 
 async function toggleDatapack(p, input) {
-  const enabled = input.checked;
+  const enabled = input.checked, sid = ui.sid;
   input.disabled = true;
   packBusy(p, enabled ? (p.installed ? "Enabling…" : "Installing…") : "Disabling…");
-  const url = (action) => S(`/datapacks/${encodeURIComponent(p.name)}/${action}`);
+  // both requests go to this server, even after a switch in between
+  const url = (action) => S(`/datapacks/${encodeURIComponent(p.name)}/${action}`, sid);
   try {
     if (enabled && !p.installed) {
       // Copy it into the world (enabled on /reload or the next start); a pack that was disabled in
       // this world before stays disabled after installing, so enable it explicitly then
       const d = await api(url("install"), { method: "POST" });
       const now = d.packs.find((x) => x.name === p.name);
-      renderDatapacks(now?.status === "disabled"
+      showPacks(sid, now?.status === "disabled"
         ? await api(url("enabled"), { method: "POST", body: { enabled } })
         : d);
       toast(`${p.title || p.name} enabled`);
       return;
     }
-    renderDatapacks(await api(url("enabled"), { method: "POST", body: { enabled } }));
+    showPacks(sid, await api(url("enabled"), { method: "POST", body: { enabled } }));
     toast(`${p.title || p.name} ${enabled ? "enabled" : "disabled"}`);
   } catch (err) {
     toast(err.message, true);
@@ -1179,6 +1194,7 @@ function deleteDatapack(p) {
 async function uploadDatapack(file) {
   if (!file) return;
   if (!/\.zip$/i.test(file.name)) return toast("Upload a .zip file", true);
+  const sid = ui.sid;
   toast(`Uploading ${file.name}…`);
   try {
     const res = await fetch(S(`/datapacks/upload?name=${encodeURIComponent(file.name)}`), {
@@ -1187,7 +1203,7 @@ async function uploadDatapack(file) {
     if (res.status === 401) return showLogin();
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-    renderDatapacks(data);
+    showPacks(sid, data);
     toast(`${file.name} added`);
   } catch (err) {
     toast(err.message, true);
@@ -1304,8 +1320,10 @@ async function loadAddons() {
 }
 
 async function addonAction(path, method, done, body) {
+  const sid = ui.sid;
   try {
-    renderAddons(await api(S(path), { method, body }));
+    const d = await api(S(path), { method, body });
+    if (sid === ui.sid) renderAddons(d);
     toast(done);
   } catch (err) {
     toast(err.message, true);
@@ -1324,17 +1342,22 @@ function deleteAddon(a) {
 }
 
 async function updateAddon(a) {
+  const sid = ui.sid;
   toast(`Updating ${a.name}…`);
   await addonAction(`/addons/${encodeURIComponent(a.file)}/update`, "POST", `${a.name} updated`);
+  if (sid !== ui.sid) return;
   if (ui.addonUpdates) delete ui.addonUpdates[a.file];
   if (ui.addons) renderAddons(ui.addons);
 }
 
 $("#jars-updates").addEventListener("click", async () => {
   const btn = $("#jars-updates");
+  const sid = ui.sid;
   btn.disabled = true;
   try {
-    ui.addonUpdates = await api(S("/addons/updates"));
+    const updates = await api(S("/addons/updates"));
+    if (sid !== ui.sid) return;
+    ui.addonUpdates = updates;
     const n = Object.keys(ui.addonUpdates).length;
     toast(n ? `${n} update${n > 1 ? "s" : ""} available` : "Everything from Modrinth is up to date");
     if (ui.addons) renderAddons(ui.addons);
@@ -1368,7 +1391,7 @@ async function searchModrinth() {
         toast(`Installing ${h.title}…`);
         try {
           const d = await api(S("/addons/install"), { method: "POST", body: { project_id: h.project_id } });
-          renderAddons(d);
+          if (sid === ui.sid) renderAddons(d);
           toast(d.installed.length ? `Installed: ${d.installed.join(", ")}` : `${h.title} is already installed`);
         } catch (err) {
           toast(err.message, true);
@@ -1395,6 +1418,7 @@ $("#mr-form").addEventListener("submit", (e) => { e.preventDefault(); searchModr
 async function uploadJar(file) {
   if (!file) return;
   if (!/\.jar$/i.test(file.name)) return toast("Upload a .jar file", true);
+  const sid = ui.sid;
   toast(`Uploading ${file.name}…`);
   try {
     const res = await fetch(S(`/addons/upload?name=${encodeURIComponent(file.name)}`), {
@@ -1403,7 +1427,7 @@ async function uploadJar(file) {
     if (res.status === 401) return showLogin();
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-    renderAddons(data);
+    if (sid === ui.sid) renderAddons(data);
     toast(`${file.name} added`);
   } catch (err) {
     toast(err.message, true);

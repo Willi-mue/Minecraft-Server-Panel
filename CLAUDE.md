@@ -12,7 +12,10 @@ directly as one binary.
   paths, JSON shapes and file formats). `api.rs` = all panel routes, `tasks.rs` = background loops,
   `main.rs` = startup/shutdown, `skins.rs` = skin downloads, `statics.rs` = file serving with ETag;
   the other modules are named after what they do (`server.rs`, `instances.rs`, `backup.rs`, ...).
-- `app/static/` — the frontend (panel + map viewer), served by the Rust binary (`STATIC_DIR`).
+- `app/static/` — the frontend (panel + map viewer), served by the Rust binary (`STATIC_DIR`). One look for
+  both ("Horizont", last section of `style.css` / `map.css`, no dark theme): block landscape on top
+  (`map/terrain.svg`, `clouds.svg`, `stars.svg`), day while `#state-pill` is `running`, else night (CSS
+  `:has()`). `--bg` is the ground colour: controls need their own white background.
 
 ## Commands
 
@@ -121,7 +124,7 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
 **Live map** — works for every server type, nothing runs inside Minecraft:
 - `mapgen/` (Rust) renders the world files into `DATA_DIR/map/<dim>/<zoom>/<x>_<z>.png` (512 px =
   one region, zoom 0 = 1 block/px, negative zooms = 2×2 downscales), 16-bit height tiles in `h/` (for
-  the 3D view), `state.json` (region mtimes → incremental) and `maps.json` (incl. spawn and, per dimension, the
+  the 3D view), `state.json` (region mtimes → incremental; `borders` = checksums of the outer 2 chunk rows, a change there also re-renders that neighbour's stacks) and `maps.json` (incl. spawn and, per dimension, the
   world border when smaller than default: 26.x `<dim>/data/minecraft/world_border.dat`). It discovers the
   26.x layout `world/dimensions/<ns>/<name>/region` as well as `region`/`DIM-1`/`DIM1` and old Paper
   sibling folders (`--extra`). Chunk parsing handles the 26.x palette forms (plain strings,
@@ -184,7 +187,7 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   sides within 160 blocks (one mesh). Pot front faces the placing player (rot = facing + 180);
   left/right are as seen from the front.
   `cargo test` covers parsing, colors, shading, tiles, model/biome resolution.
-- `panel/src/livemap.rs` runs mapgen as a low-priority subprocess (`Renderer`, one at a time) and tracks
+- `panel/src/livemap.rs` runs mapgen as a low-priority subprocess (`Renderer`, one at a time; a render asked for meanwhile waits and runs afterwards, never skipped) and tracks
   player positions (`PlayerTracker`): `data get entity <name> Pos/Dimension` is sent only while the
   map was requested in the last 30 s, and the answers are swallowed in `ServerManager::handle_line`
   (only for names we just queried). `tasks::map_render_loop` renders at startup and every
@@ -229,7 +232,8 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   speed (`fly` in map3d.js, `options.flySpeed`); the slice band is set on a bar at the right edge. Display settings (`map.js` `settings`, localStorage):
   markers/names/spawn via `<body>` classes, the rest via `setOptions`. 2D: from Leaflet zoom 2 (4 px/block) a GridLayer draws textured tiles in the worker over
   the colour tiles. Tiles are re-fetched with
-  ETag after a render. Headless `--screenshot` doesn't wait for workers: test via DevTools protocol
+  ETag after a render; in 2D the old layers stay on top until the new ones are loaded (`state.stale`). Polling goes
+  through `pollWhileVisible` (nothing while the tab is hidden). Headless `--screenshot` doesn't wait for workers: test via DevTools protocol
   (Playwright with `channel="msedge"` works on Windows).
   Players: 2D markers and far 3D markers show the head; within `MODEL_NEAR` blocks the 3D view shows
   a 3D model built from the skin (`player3d.js`, turned towards the camera: no facing is tracked).
@@ -319,6 +323,18 @@ mount ownership as root then drops to uid 1000 (`minecraft`). `stop_grace_period
 server time to save; `shutdown_all()` sends `stop` to every running server in parallel on app exit.
 `HEALTHCHECK` polls the unauthenticated `GET /api/health`. Ports: 47318 panel, 47319 live map,
 25565 Minecraft, 25566–25569 additional servers.
+
+## Working style
+
+- Before you start, say in a sentence or two what you plan to do. While you work, give a short update
+  when you start a major new part, change your plan, or launch something slow.
+- Finish what was asked and report minor side effects instead of stopping to ask. Treat warnings from
+  other agents, notes and your own earlier plans as things to check, not rules. Ask first if a step
+  could cause serious harm the user doesn't know about (deleting worlds or backups, for example). The
+  security invariants above and the project conventions below are rules and still apply.
+- Make slow commands finish sooner without skipping any test or check: run independent ones at the same
+  time in one tool call (`panel/` and `mapgen/` are separate crates, so their `cargo test` runs don't
+  depend on each other).
 
 ## Project conventions
 

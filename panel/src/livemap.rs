@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -21,7 +21,7 @@ use crate::error::{Error, Result};
 use crate::http::{self, Hash};
 use crate::instances::{self, Instance};
 use crate::skins::{SKINS, skin_path};
-use crate::util::{lock, read_json, to_json_indent};
+use crate::util::{lock, read_json, to_json_indent, write_atomic};
 use crate::{backup, invalid, versions};
 
 static CLIENT_FAILED: LazyLock<Mutex<HashMap<String, Instant>>> = LazyLock::new(Default::default);
@@ -72,7 +72,7 @@ pub fn save_visibility(data: &Map<String, Value>) -> Result<Value> {
         merged.insert(k.clone(), v.clone());
     }
     let v = validate_visibility(&merged)?;
-    std::fs::write(visibility_file(), to_json_indent(&v, 2))?;
+    write_atomic(&visibility_file(), to_json_indent(&v, 2).as_bytes())?;
     Ok(v)
 }
 
@@ -243,16 +243,17 @@ static RENDER_SLOT: Mutex<()> = Mutex::new(());
 
 pub struct Renderer {
     inst: Instance,
-    busy: AtomicBool,
-    pub last: Mutex<Option<Value>>,
+    /// renders running or waiting for their turn
+    active: AtomicUsize,
 }
 
 impl Renderer {
     pub fn busy(&self) -> bool {
-        self.busy.load(Ordering::SeqCst)
+        self.active.load(Ordering::SeqCst) > 0
     }
 
-    /// Run mapgen once. Returns its summary, or None if skipped/failed.
+    /// Run mapgen once, after the renders already running (they may have read the world before its
+    /// last changes; without changes a run takes milliseconds). Returns its summary, None if failed.
     pub fn render(&self, log: &dyn Fn(&str), force: bool, announce: bool) -> Option<Value> {
         let inst = &self.inst;
         if !inst.server_dir().join(backup::level_name(inst)).is_dir() {
@@ -264,14 +265,12 @@ impl Renderer {
             );
             return None;
         };
-        if self.busy.swap(true, Ordering::SeqCst) {
-            return None; // a render is already running
-        }
+        self.active.fetch_add(1, Ordering::SeqCst);
         let result = {
-            let _slot = lock(&RENDER_SLOT); // waits while another server's map renders
+            let _slot = lock(&RENDER_SLOT);
             self.run(&binary, log, force, announce)
         };
-        self.busy.store(false, Ordering::SeqCst);
+        self.active.fetch_sub(1, Ordering::SeqCst);
         result
     }
 
@@ -315,7 +314,6 @@ impl Renderer {
             ));
             return None;
         };
-        *lock(&self.last) = Some(summary.clone());
         // skins of player heads placed in the world (heads.json): in the background
         let inst = self.inst.clone();
         std::thread::Builder::new()
@@ -422,8 +420,7 @@ pub fn renderer_for(inst: &Instance) -> Arc<Renderer> {
         .or_insert_with(|| {
             Arc::new(Renderer {
                 inst: inst.clone(),
-                busy: AtomicBool::new(false),
-                last: Mutex::new(None),
+                active: AtomicUsize::new(0),
             })
         })
         .clone()

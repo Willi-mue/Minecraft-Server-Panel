@@ -1,6 +1,7 @@
 //! Chunk NBT (1.18+ format, including the 26.x palette encoding) reduced to what a map needs:
 //! the surface heightmap and block lookups by position.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 use fastnbt::LongArray;
@@ -284,16 +285,8 @@ impl PaletteEntry {
 
 /// One 16×16×16 section with its palette resolved to map colors / block ids.
 struct Section {
-    /// map color per palette entry (`colors::NONE` = transparent)
-    colors: Vec<u8>,
-    water: Vec<bool>,
-    /// seen from above (not air, plants, torches …)
-    visible: Vec<bool>,
-    /// 0 = not drawn, 1 = box, 2 = plant / vine / flat (3D only)
-    kinds: Vec<u8>,
-    leafy: Vec<bool>,
-    /// block id from the texture tables (0 = unknown / no tables)
-    ids: Vec<u16>,
+    /// one per palette entry
+    cells: Vec<Cell>,
     data: Option<Vec<i64>>,
     bits: u32,
     /// biome ids per palette entry, 4×4×4 cells
@@ -324,11 +317,15 @@ impl Section {
 /// One block as the map sees it.
 #[derive(Clone, Copy)]
 struct Cell {
+    /// map color (`colors::NONE` = transparent)
     color: u8,
     water: bool,
+    /// seen from above (not air, plants, torches …)
     visible: bool,
+    /// 0 = not drawn, 1 = box, 2 = plant / vine / flat (3D only), 3 = also drawn in the 2D view
     kind: u8,
     leafy: bool,
+    /// block id from the texture tables (0 = unknown / no tables)
     id: u16,
 }
 
@@ -358,6 +355,22 @@ const ROOF_DEPTH: i32 = 5;
 
 pub const EMPTY: Column = Column { color: colors::NONE, y: i32::MIN, depth: 0, block: 0, biome: 0, top: i32::MIN, plant: 0 };
 
+thread_local! {
+    /// Map colour / water per block name: every section asks for the same few names again
+    static LOOKS: RefCell<HashMap<String, (u8, bool)>> = RefCell::default();
+}
+
+fn look(name: &str) -> (u8, bool) {
+    LOOKS.with_borrow_mut(|m| {
+        if let Some(&l) = m.get(name) {
+            return l;
+        }
+        let l = (colors::map_color(name), colors::is_water(name.strip_prefix("minecraft:").unwrap_or(name)));
+        m.insert(name.to_string(), l);
+        l
+    })
+}
+
 pub struct Chunk {
     sections: Vec<Option<Section>>, // indexed by section y - min_section
     min_section: i32,
@@ -380,6 +393,7 @@ impl Chunk {
         let min_section = raw.y_pos.or_else(|| with_blocks().min())?;
         let max_section = with_blocks().max()?.max(min_section);
         let mut sections: Vec<Option<Section>> = (min_section..=max_section).map(|_| None).collect();
+        let water_id = assets.map_or(0, |a| a.block_id("minecraft:water"));
         for s in raw.sections {
             let Some(states) = s.block_states else { continue };
             if (s.y as i32) < min_section || (s.y as i32) > max_section {
@@ -388,35 +402,26 @@ impl Chunk {
             if states.palette.is_empty() {
                 continue;
             }
-            let colors: Vec<u8> = states.palette.iter().map(|p| colors::map_color(p.name())).collect();
-            let water: Vec<bool> = states.palette.iter().map(|p| {
-                colors::is_water(p.name().strip_prefix("minecraft:").unwrap_or(p.name()))
-            }).collect();
-            let water_id = assets.map_or(0, |a| a.block_id("minecraft:water"));
-            let mut ids = Vec::with_capacity(colors.len());
-            let mut visible = Vec::with_capacity(colors.len());
-            let mut kinds = Vec::with_capacity(colors.len());
-            let mut leafy = Vec::with_capacity(colors.len());
-            for (i, p) in states.palette.iter().enumerate() {
+            let cells = states.palette.iter().map(|p| {
+                let (color, water) = look(p.name());
                 // waterlogged plants (seagrass, kelp) count as water
-                let id = if water[i] { water_id } else { assets.map_or(0, |a| a.block_state_id(p.name(), |k| p.prop(k))) };
-                ids.push(id);
+                let id = if water { water_id } else { assets.map_or(0, |a| a.block_state_id(p.name(), |k| p.prop(k))) };
                 let kind = match assets {
-                    _ if water[i] => Kind::Cube,
+                    _ if water => Kind::Cube,
                     Some(a) if id != 0 => a.block(id).kind,
-                    _ if colors[i] != colors::NONE => Kind::Cube,
+                    _ if color != colors::NONE => Kind::Cube,
                     _ => Kind::None,
                 };
-                visible.push(kind == Kind::Cube);
-                kinds.push(match kind {
+                let visible = kind == Kind::Cube;
+                let kind = match kind {
                     Kind::None => 0,
                     Kind::Cube => 1,
                     // drawn over the ground in the 2D view
                     Kind::Cross | Kind::Flat => 3,
                     _ => 2,
-                });
-                leafy.push(p.name().ends_with("_leaves"));
-            }
+                };
+                Cell { color, water, visible, kind, leafy: p.name().ends_with("_leaves"), id }
+            }).collect();
             let bits = (usize::BITS - (states.palette.len() - 1).leading_zeros()).max(4);
             let data = states.data.map(|d| d.into_inner()).filter(|d| !d.is_empty());
             let (biomes, biome_data, biome_bits) = match (s.biomes, assets) {
@@ -428,7 +433,7 @@ impl Chunk {
                 _ => (vec![], None, 0),
             };
             sections[(s.y as i32 - min_section) as usize] =
-                Some(Section { colors, water, visible, kinds, leafy, ids, data, bits, biomes, biome_data, biome_bits });
+                Some(Section { cells, data, bits, biomes, biome_data, biome_bits });
         }
         let surface = raw.heightmaps.and_then(|h| h.world_surface).map(|l| l.into_inner());
         let heads = raw
@@ -483,17 +488,7 @@ impl Chunk {
     fn block(&self, x: usize, y: i32, z: usize) -> Cell {
         let Some(section) = self.section(y) else { return AIR };
         let p = section.index((y.rem_euclid(16) as usize) * 256 + z * 16 + x);
-        if p >= section.colors.len() {
-            return AIR;
-        }
-        Cell {
-            color: section.colors[p],
-            water: section.water[p],
-            visible: section.visible[p],
-            kind: section.kinds[p],
-            leafy: section.leafy[p],
-            id: section.ids[p],
-        }
+        section.cells.get(p).copied().unwrap_or(AIR)
     }
 
     fn solid(&self, x: usize, y: i32, z: usize) -> bool {
@@ -586,7 +581,7 @@ impl Chunk {
 
     /// y of the highest non-air block from the WORLD_SURFACE heightmap.
     pub fn surface_y(&self, x: usize, z: usize) -> Option<i32> {
-        let longs = self.surface.as_ref()?;
+        let longs = self.surface.as_ref().filter(|l| !l.is_empty())?;
         // 256 entries packed without crossing long boundaries; width follows from the length
         let per_long = 256usize.div_ceil(longs.len());
         let bits = 64 / per_long as u32;
@@ -652,12 +647,7 @@ mod tests {
 
     fn section(palette_len: usize, bits: u32, longs: Vec<i64>) -> Section {
         Section {
-            colors: vec![1; palette_len],
-            water: vec![false; palette_len],
-            visible: vec![true; palette_len],
-            kinds: vec![1; palette_len],
-            leafy: vec![false; palette_len],
-            ids: vec![0; palette_len],
+            cells: vec![AIR; palette_len],
             data: Some(longs),
             bits,
             biomes: vec![],
@@ -698,6 +688,19 @@ mod tests {
         let chunk = Chunk::parse(&nbt, None).unwrap();
         assert_eq!(chunk.surface_y(3, 5), Some(-49));
         assert_eq!(chunk.column(3, 5, None), Column { color: colors::GRASS, y: -49, depth: 0, block: 0, biome: 0, top: -49, plant: 0 });
+    }
+
+    #[test]
+    fn empty_heightmap_is_no_panic() {
+        let nbt = fastnbt::to_bytes(&fastnbt::nbt!({
+            "Status": "minecraft:full",
+            "yPos": 0,
+            "Heightmaps": {"WORLD_SURFACE": fastnbt::LongArray::new(vec![])},
+            "sections": [{"Y": 0i8, "block_states": {"palette": ["minecraft:stone"]}}]
+        })).unwrap();
+        let chunk = Chunk::parse(&nbt, None).unwrap();
+        assert_eq!(chunk.surface_y(0, 0), None);
+        assert_eq!(chunk.column(0, 0, None), EMPTY);
     }
 
     #[test]

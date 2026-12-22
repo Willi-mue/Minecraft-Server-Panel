@@ -18,7 +18,7 @@ use crate::config::{self, cfg};
 use crate::error::{Error, Result};
 use crate::http::{self, Hash};
 use crate::invalid;
-use crate::util::{capitalize, lock, read_json, round_to};
+use crate::util::{capitalize, lock, read_json, round_to, write_atomic};
 
 pub const MOJANG_MANIFEST: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const PAPER_API: &str = "https://fill.papermc.io/v3/projects/paper";
@@ -30,22 +30,45 @@ static FABRIC_VER_RE: LazyLock<Regex> =
 const FABRIC_MAX_JAR: u64 = 64 << 20;
 const JAR_MAX: u64 = 1 << 30;
 const CACHE_TTL: Duration = Duration::from_secs(600);
+/// After a failed request: this long no new attempt (each can take the full HTTP timeout)
+const RETRY_AFTER: Duration = Duration::from_secs(60);
 
 static CACHE: LazyLock<Mutex<HashMap<String, (Instant, Value)>>> = LazyLock::new(Default::default);
+static FAILED: LazyLock<Mutex<HashMap<String, (Instant, String)>>> =
+    LazyLock::new(Default::default);
 /// JARS_DIR is shared by all servers: one download/update at a time (same .part file otherwise)
 static DOWNLOAD_LOCK: Mutex<()> = Mutex::new(());
 
 pub type Log<'a> = &'a (dyn Fn(&str) + Sync);
 
+/// A JSON document, kept for CACHE_TTL. When the service can't be reached: the last known
+/// document if there is one, and no new attempt for RETRY_AFTER.
 pub fn cached(url: &str) -> Result<Value> {
     if let Some((t, v)) = lock(&CACHE).get(url) {
         if t.elapsed() < CACHE_TTL {
             return Ok(v.clone());
         }
     }
-    let data = http::get_json(url)?;
-    lock(&CACHE).insert(url.to_string(), (Instant::now(), data.clone()));
-    Ok(data)
+    let recent = lock(&FAILED)
+        .get(url)
+        .filter(|(t, _)| t.elapsed() < RETRY_AFTER)
+        .map(|(_, e)| Error::Remote(e.clone()));
+    let error = match recent {
+        Some(e) => e,
+        None => match http::get_json(url) {
+            Ok(data) => {
+                lock(&FAILED).remove(url);
+                lock(&CACHE).insert(url.to_string(), (Instant::now(), data.clone()));
+                return Ok(data);
+            }
+            Err(e) => {
+                lock(&FAILED).insert(url.to_string(), (Instant::now(), e.to_string()));
+                e
+            }
+        },
+    };
+    let old = lock(&CACHE).get(url).map(|(_, v)| v.clone());
+    old.ok_or(error)
 }
 
 pub fn validate_flavor(flavor: &str) -> Result<&str> {
@@ -191,6 +214,7 @@ pub fn installed() -> Value {
         .filter(|p| p.extension().is_some_and(|e| e == "jar"))
         .collect();
     jars.sort();
+    let ranks = mojang_ranks();
     let mut result: Vec<Value> = vec![];
     for jar in jars {
         let stem = jar
@@ -208,7 +232,7 @@ pub fn installed() -> Value {
         let size = fs::metadata(&jar).map(|m| m.len()).unwrap_or(0);
         result.push(json!({
             "flavor": flavor, "version": version, "build": info.get("build"), "java": info.get("java"),
-            "size_mb": round_to(size as f64 / 1024.0 / 1024.0, 1), "rank": rank(version),
+            "size_mb": round_to(size as f64 / 1024.0 / 1024.0, 1), "rank": ranks.get(version),
         }));
     }
     result.sort_by(|a, b| {
@@ -235,9 +259,11 @@ fn ignored() -> BTreeSet<String> {
 }
 
 fn write_ignored(set: &BTreeSet<String>) -> std::io::Result<()> {
-    fs::write(
-        ignored_file(),
-        serde_json::to_string(set).unwrap_or_default(),
+    write_atomic(
+        &ignored_file(),
+        serde_json::to_string(set)
+            .unwrap_or_default()
+            .as_bytes(),
     )
 }
 
@@ -269,7 +295,10 @@ pub fn delete(flavor: &str, version_id: &str, server_dirs: &[PathBuf]) -> Result
 // ---------- download ----------
 
 fn write_meta(flavor: &str, version_id: &str, info: &Value) -> Result<()> {
-    fs::write(meta_path(flavor, version_id)?, info.to_string())?;
+    write_atomic(
+        &meta_path(flavor, version_id)?,
+        info.to_string().as_bytes(),
+    )?;
     Ok(())
 }
 
@@ -599,6 +628,20 @@ mod tests {
         );
         assert!(jar_path("forge", "1.21.4").is_err());
         assert!(jar_path("paper", "../../x").is_err());
+    }
+
+    #[test]
+    fn unreachable_service_is_not_asked_again_at_once() {
+        let url = "http://127.0.0.1:1/manifest.json"; // nothing listens there
+        assert!(cached(url).is_err());
+        let first = lock(&FAILED)[url].0;
+        assert!(cached(url).is_err());
+        assert_eq!(lock(&FAILED)[url].0, first); // no second attempt
+        // an outdated document is better than none
+        if let Some(t) = Instant::now().checked_sub(CACHE_TTL) {
+            lock(&CACHE).insert(url.to_string(), (t, json!({"old": true})));
+            assert_eq!(cached(url).unwrap(), json!({"old": true}));
+        }
     }
 
     #[test]

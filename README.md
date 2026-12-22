@@ -56,7 +56,8 @@ textures, so you can fly over your world block by block.
 ### Panel
 
 - 🌐 Password login that stays logged in across panel restarts (30 days, renewed while used; a new
-  password logs everybody out), light and dark theme
+  password logs everybody out), a look that follows the server: day over a block landscape while it
+  runs, night while it is off
 - 📜 Live console with command input and history (`↑`/`↓`), separate chat view and "say" box
 - 👥 Player list with **Whitelist**, **OP** and **Banned** tabs (with ban reason): add/remove players,
   turn the whitelist on/off, one-click add for players the whitelist just turned away
@@ -229,4 +230,4 @@ renderer at `mapgen/target/release/mapgen`, on `PATH`, or via `MAPGEN_BIN`.
 
 ## Credits
 
-Icons: [Phosphor Icons](https://phosphoricons.com) (MIT License). Map viewer: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [three.js](https://threejs.org) (MIT). Block textures are not part of this project: the panel downloads the Minecraft client from Mojang to your own server and the map reads them from there (without it, colours follow Minecraft's map items).
+Icons: [Phosphor Icons](https://phosphoricons.com) (MIT License). Map viewer: [Leaflet](https://leafletjs.com) (BSD-2-Clause), [three.js](https://threejs.org) (MIT). Font: [Rubik](https://github.com/googlefonts/rubik) (SIL OFL 1.1). Block textures are not part of this project: the panel downloads the Minecraft client from Mojang to your own server and the map reads them from there (without it, colours follow Minecraft's map items).
