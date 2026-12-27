@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "minecraft:bread",
+            "minecraft:cookie",
+            "minecraft:pumpkin_pie"
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "handicap:event/bread"
+  }
+}

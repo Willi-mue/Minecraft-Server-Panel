@@ -20,6 +20,15 @@ Code-Aufgaben: [TODO_DASHBOARD.md](TODO_DASHBOARD.md). Live-Map-Themen: [DEV_TOD
 Umgesetzt wird erst, was hier geklärt ist. Nächstes Pack: das Event-Pack; danach Mob-Jagd, Elite-Mobs,
 verfluchte Truhen, Villager, Strukturen.
 
+- [ ] Weitere Challenge-Packs (fertig seit 2026-12-27: `run`, `handicap`, `shared`, `restless`, `surprise`,
+  `onebag`, `relay`, `wheel`, `lives`) —
+  Ideen, noch nichts entschieden:
+  - Block-Zufall: jeder Block droppt etwas anderes, pro Welt fest (≈ 1000 erzeugte Loot-Tables).
+  - Jäger gegen Läufer: Jäger bekommen einen Kompass auf den Läufer, `run` stoppt die Zeit.
+  - Item-Bingo: 9 Zufallsitems, wer zuerst eine Reihe hat, gewinnt.
+  - Wachsende Grenze: Weltgrenze startet klein und wächst mit jedem Advancement.
+  - Verkettet: Wer sich mehr als 20 Blöcke vom Team entfernt, verliert Leben.
+  - Mob-Verstärkung: jede Stunde im Run werden Monster stärker und schneller.
 - [ ] Server-Events (Event-Pack) — Entscheidungen 2026-11-13:
   - ~jede 5. Nacht ein Event (Zufall ~20 %), halb gut/halb schlecht, ab 1 Spieler online; bei schlechten
     Nacht-Events ist Schlafen gesperrt, positive darf man verschlafen. Nie zwei gleichzeitig; Ankündigung per

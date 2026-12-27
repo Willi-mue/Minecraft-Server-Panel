@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Alle teilen sich 10 Leben, jeder Tod kostet eins. Schwere Aufgaben wie eine eroberte Bastion bringen neue, bei null ist der Run vorbei. Übersicht: /trigger leben. Einstellungen für Operatoren: /function lives:menu",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Zehn Leben",
+    "category": "Challenge"
+  }
+}

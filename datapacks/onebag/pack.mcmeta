@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Alle Spieler teilen sich ein einziges Inventar samt Rüstung und Zweithand: Was einer aufhebt, benutzt oder wegwirft, gilt sofort für alle. Stirbt einer, ist das Inventar für alle leer.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Ein Inventar für alle",
+    "category": "Challenge"
+  }
+}

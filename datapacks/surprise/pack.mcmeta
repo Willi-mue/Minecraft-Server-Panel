@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Jede Minute bekommt jeder Spieler ein zufälliges Item: vom Dreckblock bis zum Netheritbarren.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Überraschungspaket",
+    "category": "Challenge"
+  }
+}

@@ -1,0 +1,18 @@
+{ "pools": [ { "rolls": 1, "entries": [
+  { "type": "minecraft:item", "name": "minecraft:ender_pearl", "modifier": { "type": "minecraft:set_count", "count": 3 } },
+  { "type": "minecraft:item", "name": "minecraft:iron_ingot", "modifier": { "type": "minecraft:set_count", "count": 12 } },
+  { "type": "minecraft:item", "name": "minecraft:gold_ingot", "modifier": { "type": "minecraft:set_count", "count": 12 } },
+  { "type": "minecraft:item", "name": "minecraft:obsidian", "modifier": { "type": "minecraft:set_count", "count": 5 } },
+  { "type": "minecraft:item", "name": "minecraft:blaze_powder", "modifier": { "type": "minecraft:set_count", "count": 3 } },
+  { "type": "minecraft:item", "name": "minecraft:arrow", "modifier": { "type": "minecraft:set_count", "count": 32 } },
+  { "type": "minecraft:item", "name": "minecraft:experience_bottle", "modifier": { "type": "minecraft:set_count", "count": 12 } },
+  { "type": "minecraft:item", "name": "minecraft:emerald", "modifier": { "type": "minecraft:set_count", "count": 8 } },
+  { "type": "minecraft:item", "name": "minecraft:tnt", "modifier": { "type": "minecraft:set_count", "count": 3 } },
+  { "type": "minecraft:item", "name": "minecraft:cooked_beef", "modifier": { "type": "minecraft:set_count", "count": 12 } },
+  { "type": "minecraft:item", "name": "minecraft:shield" },
+  { "type": "minecraft:item", "name": "minecraft:totem_of_undying" },
+  { "type": "minecraft:item", "name": "minecraft:spyglass" },
+  { "type": "minecraft:item", "name": "minecraft:cake" },
+  { "type": "minecraft:item", "name": "minecraft:cobweb", "modifier": { "type": "minecraft:set_count", "count": 6 } },
+  { "type": "minecraft:item", "name": "minecraft:dead_bush" }
+] } ] }

@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  },
+  "rewards": {
+    "function": "run:split/nether"
+  }
+}

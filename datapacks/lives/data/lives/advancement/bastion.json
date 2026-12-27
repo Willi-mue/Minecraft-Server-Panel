@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "way1": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:piglin_brute",
+            "minecraft:location": {
+              "structures": "minecraft:bastion_remnant"
+            }
+          }
+        }
+      }
+    },
+    "way2": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "minecraft:chests/bastion_treasure"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "way1",
+      "way2"
+    ]
+  ],
+  "rewards": {
+    "function": "lives:task/bastion"
+  }
+}

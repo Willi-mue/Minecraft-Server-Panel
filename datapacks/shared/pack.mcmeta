@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Verliert ein Spieler Leben, verlieren alle anderen genauso viel. Heilen muss sich jeder selbst.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Geteiltes Leid",
+    "category": "Challenge"
+  }
+}

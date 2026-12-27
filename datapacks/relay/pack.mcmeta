@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Staffellauf: Nur einer spielt, die anderen schauen zu. Alle 5 Minuten übernimmt der Nächste mit Position, Inventar, Leben, Hunger und Erfahrung. Startet mit dem Drachen-Run oder mit /function relay:begin. Einstellungen für Operatoren: /function relay:menu",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Staffellauf",
+    "category": "Challenge"
+  }
+}

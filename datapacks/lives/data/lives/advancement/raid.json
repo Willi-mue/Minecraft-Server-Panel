@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "way1": {
+      "trigger": "minecraft:hero_of_the_village"
+    }
+  },
+  "requirements": [
+    [
+      "way1"
+    ]
+  ],
+  "rewards": {
+    "function": "lives:task/raid"
+  }
+}
