@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Baut eine Baumschule: Setzlinge, die im Umkreis von 12 Blöcken 5 Sekunden auf dem Boden liegen, pflanzen sich auf Erde oder Gras mit genug Abstand selbst ein. Schwarz- und Blasseichen brauchen vier Setzlinge. Zusammen mit dem Baumfäller wächst der Wald nach. Rezept: drei Setzlinge über Knochenmehl, Komposter, Knochenmehl.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Baumschule",
+    "category": "Komfort"
+  }
+}

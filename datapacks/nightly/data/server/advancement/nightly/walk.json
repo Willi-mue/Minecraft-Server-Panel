@@ -1,0 +1,19 @@
+{
+  "parent": "server:nightly/kills",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_boots"
+    },
+    "title": "Schlafwandler",
+    "description": "Lauf in einer Nacht am weitesten",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:nightly/got/walk"
+  }
+}

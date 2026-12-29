@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value, json};
 
-use crate::access;
+use crate::{access, datapacks};
 use crate::error::Result;
 use crate::instances::Instance;
 use crate::invalid;
@@ -120,6 +120,18 @@ pub fn apply_presets(inst: &Instance) -> std::io::Result<Vec<String>> {
     Ok(written)
 }
 
+/// The data pack `run` freezes a new world with /tick, which functions may only use from level 3 on (Minecraft's
+/// default is 2). Never lowers a higher level. Returns whether it was changed.
+pub fn allow_tick_command(inst: &Instance) -> std::io::Result<bool> {
+    const KEY: &str = "function-permission-level";
+    let level = access::get_property(inst, KEY).and_then(|v| v.trim().parse::<u8>().ok());
+    if datapacks::path_of(inst, "run").is_err() || level.is_some_and(|l| l >= 3) {
+        return Ok(false);
+    }
+    access::set_property(inst, KEY, "3")?;
+    Ok(true)
+}
+
 pub fn update(inst: &Instance, values: &Map<String, Value>) -> Result<Value> {
     // all or nothing
     let checked: Vec<(String, String)> = values
@@ -167,5 +179,21 @@ mod tests {
         bad.insert("difficulty".into(), json!("insane"));
         assert!(update(&inst, &bad).is_err());
         assert_eq!(get_all(&inst)["motd"], json!("Hello"), "all or nothing");
+    }
+
+    #[test]
+    fn tick_command_only_for_the_run_pack() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        let level = || access::get_property(&inst, "function-permission-level");
+        assert!(!allow_tick_command(&inst).unwrap());
+        assert_eq!(level(), None);
+        std::fs::create_dir_all(datapacks::folder(&inst).join("run")).unwrap();
+        access::set_property(&inst, "function-permission-level", "2").unwrap();
+        assert!(allow_tick_command(&inst).unwrap());
+        assert_eq!(level().as_deref(), Some("3"));
+        access::set_property(&inst, "function-permission-level", "4").unwrap();
+        assert!(!allow_tick_command(&inst).unwrap());
+        assert_eq!(level().as_deref(), Some("4"));
     }
 }

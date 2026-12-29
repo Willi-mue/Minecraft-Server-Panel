@@ -1,5 +1,6 @@
 # Drops exactly what breaking the crop with the held hoe would give (Fortune counts). Replants
 # only with a seed from the player's inventory; without one the crop is just harvested.
+function server:harvest/picked
 loot spawn ~ ~ ~ mine ~ ~ ~ mainhand
 $execute store result score #seed harvest.tmp run function harvest:seed {seed: "$(seed)"}
 $execute if score #seed harvest.tmp matches 1 run setblock ~ ~ ~ minecraft:$(block)[age=0]

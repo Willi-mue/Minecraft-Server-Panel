@@ -1,0 +1,6 @@
+{
+  "values": [
+    "events:load",
+    "server:events/load"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:any_of",
+          "terms": [
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:barrel",
+                "components": {
+                  "minecraft:custom_name": "Futtertrog"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:barrel",
+                "components": {
+                  "minecraft:custom_name": "futtertrog"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:barrel",
+                "components": {
+                  "minecraft:custom_name": "Trough"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "minecraft:barrel",
+                "components": {
+                  "minecraft:custom_name": "trough"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "trough:placed"
+  }
+}

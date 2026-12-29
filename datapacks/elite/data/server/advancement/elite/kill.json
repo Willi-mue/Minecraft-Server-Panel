@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": "Doch nicht unkaputtbar",
+    "description": "Besiege einen Elite-Mob",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:elite/got/kill"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "structures": [
+    {
+      "structure": "structures:dungeon_easy",
+      "weight": 3
+    },
+    {
+      "structure": "structures:dungeon_mine",
+      "weight": 3
+    },
+    {
+      "structure": "structures:dungeon_cellar",
+      "weight": 3
+    },
+    {
+      "structure": "structures:dungeon_copper",
+      "weight": 3
+    },
+    {
+      "structure": "structures:dungeon_hard",
+      "weight": 2
+    },
+    {
+      "structure": "structures:dungeon_forge",
+      "weight": 2
+    },
+    {
+      "structure": "structures:dungeon_tomb",
+      "weight": 6
+    },
+    {
+      "structure": "structures:dungeon_bog",
+      "weight": 6
+    },
+    {
+      "structure": "structures:dungeon_frost",
+      "weight": 6
+    },
+    {
+      "structure": "structures:dungeon_nest",
+      "weight": 4
+    },
+    {
+      "structure": "structures:dungeon_cult",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 70,
+    "separation": 24,
+    "salt": 712004312,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

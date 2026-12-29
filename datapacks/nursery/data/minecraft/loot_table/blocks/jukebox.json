@@ -1,0 +1,72 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:match_block",
+              "blocks": "minecraft:jukebox",
+              "predicates": {
+                "minecraft:custom_data": "{nursery: 1b}"
+              }
+            }
+          },
+          {
+            "type": "minecraft:survives_explosion"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:jukebox"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "minecraft:jukebox",
+        "predicates": {
+          "minecraft:custom_data": "{nursery: 1b}"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:jukebox",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:item_model": "minecraft:composter",
+              "minecraft:item_name": "Baumschule",
+              "minecraft:lore": [
+                {
+                  "text": "Setzlinge am Boden pflanzen sich selbst ein",
+                  "color": "gray",
+                  "italic": false
+                },
+                {
+                  "text": "Reichweite: 12 Blöcke",
+                  "color": "gray",
+                  "italic": false
+                }
+              ],
+              "minecraft:rarity": "uncommon",
+              "minecraft:custom_data": {
+                "nursery": true
+              }
+            }
+          }
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:blocks/jukebox"
+}

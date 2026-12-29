@@ -13,14 +13,15 @@ RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release --lo
 COPY mapgen/src ./src
 RUN touch src/main.rs && cargo build --release --locked && cargo test --release --locked
 
-# ---- Panel (Rust). Tests need the frontend (logo check), so app/static comes along. ----
+# ---- Panel (Rust). Only the tests need the frontend (logo check), so app/static is copied after the release build: frontend edits keep that layer cached. ----
 FROM rust:1.99-slim-bookworm AS panel
 WORKDIR /build/panel
 COPY panel/Cargo.toml panel/Cargo.lock ./
 RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release --locked && rm -rf src
 COPY panel/src ./src
+RUN touch src/main.rs && cargo build --release --locked
 COPY app/static /build/app/static
-RUN touch src/main.rs && cargo build --release --locked && cargo test --release --locked
+RUN cargo test --release --locked
 
 # ---- Extra Java runtimes (installer script needs Python; only the runtimes are kept) ----
 FROM eclipse-temurin:25-jre-noble AS java
@@ -50,6 +51,7 @@ COPY --from=panel /build/panel/target/release/panel /usr/local/bin/panel
 
 WORKDIR /app
 COPY app/static ./app/static
+COPY datapacks ./datapacks
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
 

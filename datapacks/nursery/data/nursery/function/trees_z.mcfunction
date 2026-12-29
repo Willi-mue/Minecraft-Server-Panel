@@ -1,0 +1,22 @@
+execute if block ~ ~0 ~-3 #nursery:tree run return 1
+execute if block ~ ~0 ~-2 #nursery:tree run return 1
+execute if block ~ ~0 ~-1 #nursery:tree run return 1
+execute if block ~ ~0 ~0 #nursery:tree run return 1
+execute if block ~ ~0 ~1 #nursery:tree run return 1
+execute if block ~ ~0 ~2 #nursery:tree run return 1
+execute if block ~ ~0 ~3 #nursery:tree run return 1
+execute if block ~ ~1 ~-3 #nursery:tree run return 1
+execute if block ~ ~1 ~-2 #nursery:tree run return 1
+execute if block ~ ~1 ~-1 #nursery:tree run return 1
+execute if block ~ ~1 ~0 #nursery:tree run return 1
+execute if block ~ ~1 ~1 #nursery:tree run return 1
+execute if block ~ ~1 ~2 #nursery:tree run return 1
+execute if block ~ ~1 ~3 #nursery:tree run return 1
+execute if block ~ ~-1 ~-3 #nursery:tree run return 1
+execute if block ~ ~-1 ~-2 #nursery:tree run return 1
+execute if block ~ ~-1 ~-1 #nursery:tree run return 1
+execute if block ~ ~-1 ~0 #nursery:tree run return 1
+execute if block ~ ~-1 ~1 #nursery:tree run return 1
+execute if block ~ ~-1 ~2 #nursery:tree run return 1
+execute if block ~ ~-1 ~3 #nursery:tree run return 1
+return fail

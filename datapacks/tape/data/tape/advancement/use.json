@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:trial_key",
+          "predicates": {
+            "minecraft:custom_data": "{tape: 1b}"
+          }
+        }
+      }
+    },
+    "cover": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "minecraft:trial_key",
+          "predicates": {
+            "minecraft:custom_data": "{tape: 1b}"
+          }
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:interaction",
+            "minecraft:nbt": "{Tags: [\"tape.cover\"]}"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "use",
+      "cover"
+    ]
+  ],
+  "rewards": {
+    "function": "tape:use"
+  }
+}

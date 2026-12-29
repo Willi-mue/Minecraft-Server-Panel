@@ -12,3 +12,4 @@ execute if block ~ ~ ~ #minecraft:slabs at @s run rotate @n[tag=sit.new] ~ 0
 ride @s mount @n[tag=sit.new]
 execute at @n[tag=sit.new] run rotate @s ~ 0
 tag @e[tag=sit.new] remove sit.new
+function server:sit/sat

@@ -1,1 +1,6 @@
-{ "values": ["harvest:load"] }
+{
+  "values": [
+    "harvest:load",
+    "server:harvest/load"
+  ]
+}

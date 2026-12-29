@@ -328,10 +328,10 @@ fn download_vanilla(version_id: &str, log: Log) -> Result<Value> {
 /// (version info, newest build): the newest STABLE build, else the newest of any channel.
 fn latest_paper_build(version_id: &str, log: Log) -> Result<(Value, Value)> {
     let v = http::quote(version_id);
-    let info = http::get_json(&format!("{PAPER_API}/versions/{v}"))?["version"].clone();
-    let mut builds = http::get_json(&format!("{PAPER_API}/versions/{v}/builds?channel=STABLE"))?;
+    let info = cached(&format!("{PAPER_API}/versions/{v}"))?["version"].clone();
+    let mut builds = cached(&format!("{PAPER_API}/versions/{v}/builds?channel=STABLE"))?;
     if arr(&builds).is_empty() {
-        builds = http::get_json(&format!("{PAPER_API}/versions/{v}/builds"))?;
+        builds = cached(&format!("{PAPER_API}/versions/{v}/builds"))?;
         if arr(&builds).is_empty() {
             return invalid!("Paper has no builds for {version_id}");
         }
@@ -430,7 +430,7 @@ fn newest_stable(entries: &[Value], key: impl Fn(&Value) -> &Value) -> Result<St
 
 /// Newest stable Fabric loader for this Minecraft version.
 fn fabric_loader(version_id: &str) -> Result<String> {
-    let loaders = http::get_json(&format!(
+    let loaders = cached(&format!(
         "{FABRIC_API}/versions/loader/{}",
         http::quote(version_id)
     ))?;
@@ -506,6 +506,24 @@ fn update_fabric(version_id: &str, log: Log) -> Result<bool> {
         current.map(|c| format!(" (was {c})")).unwrap_or_default()
     ));
     Ok(true)
+}
+
+/// Whether a downloaded jar already is the newest Paper build / Fabric loader.
+pub fn up_to_date(flavor: &str, version_id: &str) -> Result<bool> {
+    if !jar_path(flavor, version_id)?.exists() {
+        return Err(Error::NotFound(format!(
+            "{flavor} {version_id} is not downloaded"
+        )));
+    }
+    let build = &meta(flavor, version_id)["build"];
+    match flavor {
+        "paper" => {
+            let newest = latest_paper_build(version_id, &|_| ())?.1["id"].as_i64();
+            Ok(build.as_i64().is_some_and(|b| newest.unwrap_or(0) <= b))
+        }
+        "fabric" => Ok(build.as_str() == Some(fabric_loader(version_id)?.as_str())),
+        _ => invalid!("Only Paper and Fabric servers have updates"),
+    }
 }
 
 /// Newest Paper build / Fabric loader for a downloaded jar.
@@ -666,6 +684,40 @@ mod tests {
         assert!(!dir.join("paper-1.21.4.json").exists());
         assert!(matches!(
             delete("paper", "1.21.4", &[]),
+            Err(Error::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn up_to_date_compares_with_the_newest_build() {
+        let _t = crate::testutil::data_dir();
+        let dir = cfg().jars_dir.clone();
+        let put = |url: String, v: Value| {
+            lock(&CACHE).insert(url, (Instant::now(), v));
+        };
+        // a made-up version, answered from the cache: no network
+        let paper = format!("{PAPER_API}/versions/0.0.1");
+        put(paper.clone(), json!({"version": {}}));
+        put(
+            format!("{paper}/builds?channel=STABLE"),
+            json!([{"id": 100}, {"id": 99}]),
+        );
+        put(
+            format!("{FABRIC_API}/versions/loader/0.0.1"),
+            json!([{"loader": {"version": "0.17.0", "stable": true}}]),
+        );
+        let check = |flavor: &str, meta: &str| {
+            fs::write(dir.join(format!("{flavor}-0.0.1.jar")), b"x").unwrap();
+            fs::write(dir.join(format!("{flavor}-0.0.1.json")), meta).unwrap();
+            up_to_date(flavor, "0.0.1").unwrap()
+        };
+        assert!(check("paper", r#"{"build": 100}"#));
+        assert!(!check("paper", r#"{"build": 99}"#));
+        assert!(!check("paper", "{}")); // unknown build: offer the update
+        assert!(check("fabric", r#"{"build": "0.17.0"}"#));
+        assert!(!check("fabric", r#"{"build": "0.16.0"}"#));
+        assert!(matches!(
+            up_to_date("paper", "0.0.2"),
             Err(Error::NotFound(_))
         ));
     }

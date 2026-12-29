@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:area_effect_cloud",
+    "minecraft:arrow",
+    "minecraft:block_display",
+    "minecraft:experience_orb",
+    "minecraft:firework_rocket",
+    "minecraft:fishing_bobber",
+    "minecraft:interaction",
+    "minecraft:item",
+    "minecraft:item_display",
+    "minecraft:marker",
+    "minecraft:spectral_arrow",
+    "minecraft:text_display"
+  ]
+}

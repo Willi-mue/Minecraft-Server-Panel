@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:string",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "id": "minecraft:trial_key",
+    "components": {
+      "minecraft:item_model": "minecraft:lead",
+      "minecraft:item_name": "Maßband",
+      "minecraft:lore": [
+        {
+          "text": "Rechtsklick auf zwei Blöcke: messen",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Schleichen + Rechtsklick: löschen",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "uncommon",
+      "minecraft:max_stack_size": 1,
+      "minecraft:custom_data": {
+        "tape": true
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 1000000,
+        "animation": "none",
+        "sound": {"sound_id": "minecraft:intentionally_empty"},
+        "has_consume_particles": false
+      },
+      "minecraft:use_effects": {
+        "can_sprint": true,
+        "speed_multiplier": 1.0
+      }
+    }
+  }
+}

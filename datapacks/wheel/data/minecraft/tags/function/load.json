@@ -1,1 +1,6 @@
-{ "values": ["wheel:load"] }
+{
+  "values": [
+    "wheel:load",
+    "server:wheel/load"
+  ]
+}

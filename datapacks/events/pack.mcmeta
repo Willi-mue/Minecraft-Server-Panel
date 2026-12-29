@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Etwa jede 5. Nacht ein Ereignis (zufällig, nie zwei gleichzeitig): Blutmond (mehr Mobs, doppelte Beute), Nebelnacht, doppelte XP, goldene Ernte, Glücksstunde beim Angeln oder Sternschnuppennacht. Ansage per Titel und Bossbar, schlechte Nächte verhindern das Überspringen der Nacht.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Nachtereignisse",
+    "category": "Spaß"
+  }
+}

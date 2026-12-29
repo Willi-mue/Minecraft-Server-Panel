@@ -1,0 +1,19 @@
+{
+  "parent": "server:events/blood_moon",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone_block"
+    },
+    "title": "Blutrausch",
+    "description": "Besiege 50 Mobs in einem Blutmond",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:events/got/blood_50"
+  }
+}

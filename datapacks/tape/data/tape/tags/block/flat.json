@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:wool_carpets",
+    "#minecraft:pressure_plates",
+    "#minecraft:rails",
+    "minecraft:moss_carpet",
+    "minecraft:pale_moss_carpet",
+    "minecraft:redstone_wire",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:lily_pad",
+    "minecraft:leaf_litter"
+  ]
+}

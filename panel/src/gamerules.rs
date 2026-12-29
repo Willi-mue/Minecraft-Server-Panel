@@ -25,10 +25,7 @@ static NAME_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z0-9_.\-]+:[a-z0-9_./\-]+$|^[A-Za-z0-9_]{1,64}$").unwrap());
 // "Gamerule keepInventory is currently set to: false" / "... is now set to: true"
 pub static ANSWER_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)\]: (?:System chat: )?Game ?rule ([\w:./-]+) is (?:currently|now) set to:? (\S+)",
-    )
-    .unwrap()
+    crate::server::re(r"(?i){MSG}Game ?rule ([\w:./-]+) is (?:currently|now) set to:? (\S+)")
 });
 
 /// A rule value: boolean or whole number.

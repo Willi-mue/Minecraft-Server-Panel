@@ -1,12 +1,5 @@
-execute if score #active wheel.tmp matches 0 if score #now wheel.tmp matches 0 run return run function wheel:bar_off
-execute if score #now wheel.tmp matches 0 run scoreboard players operation #max wheel.tmp = #minutes wheel.set
-execute if score #now wheel.tmp matches 0 run scoreboard players operation #max wheel.tmp *= #60 wheel.tmp
-execute if score #now wheel.tmp matches 0 run scoreboard players operation #value wheel.tmp = #left wheel.tmp
-execute if score #now wheel.tmp matches 1.. store result score #max wheel.tmp run data get storage wheel:tmp now.seconds
-execute if score #now wheel.tmp matches 1.. run scoreboard players operation #value wheel.tmp = #rest wheel.tmp
-execute store result bossbar wheel:en max run scoreboard players get #max wheel.tmp
-execute store result bossbar wheel:de max run scoreboard players get #max wheel.tmp
-execute store result bossbar wheel:en value run scoreboard players get #value wheel.tmp
-execute store result bossbar wheel:de value run scoreboard players get #value wheel.tmp
-bossbar set wheel:en players @a[scores={lang.de=0}]
-bossbar set wheel:de players @a[scores={lang.de=1}]
+# Row in the list of the pack "run": the running event, else the time until the next spin
+execute if score #now wheel.tmp matches 1.. run return run function wheel:bar_event with storage wheel:tmp now
+execute if score #active wheel.tmp matches 0 run return 0
+function run:hud/label {id: "wheel", pos: 5, en: {text: "Wheel of fortune", color: "yellow"}, de: {text: "Glücksrad", color: "yellow"}}
+function run:hud/left {id: "wheel", of: "#left wheel.tmp"}

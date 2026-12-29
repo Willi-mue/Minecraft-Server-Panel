@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": "Drachentöter-Verein",
+    "description": "Beendet einen Drachen-Run",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:run/got/win"
+  }
+}

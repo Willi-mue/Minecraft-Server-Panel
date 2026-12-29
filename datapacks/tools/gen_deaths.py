@@ -1,7 +1,7 @@
 """Generates datapacks/deaths (Todesbote). Run from the repo root:
 python -I datapacks/tools/gen_deaths.py datapacks/deaths
 
-Messages exist in English (default) and German; players switch with /trigger deutsch and
+Messages exist in German (default) and English; players switch with /trigger deutsch and
 /trigger english (shared `lang.de` score, see datapacks/README.md). Each message is a pair
 (english, german); {p} is the player's name.
 """
@@ -123,13 +123,15 @@ DE = "@a[scores={lang.de=1}]"
 
 # Shared by every pack with chat messages (identical in each, so any one of them handles it)
 LANG_LOAD = """\
-# Language of the chat messages: lang.de 0 = English (default), 1 = German; shared by all packs
+# Language of the chat messages: lang.de 0 = English, 1 = German (default); lang.left = left the
+# server since the last hello; shared by all packs
 scoreboard objectives add lang.de dummy
+scoreboard objectives add lang.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add deutsch trigger
 scoreboard objectives add english trigger
 """
 LANG_TICK = """\
-scoreboard players add @a lang.de 0
+execute as @a unless score @s lang.left matches 0 run function {ns}:hello
 scoreboard players enable @a deutsch
 scoreboard players enable @a english
 execute as @a[scores={deutsch=1..}] run function {ns}:lang {de: 1}
@@ -142,6 +144,12 @@ scoreboard players set @s english 0
 $scoreboard players set @s lang.de $(de)
 tellraw @s[scores={lang.de=0}] {text: "Language: English. Type /trigger deutsch for German.", color: "gray"}
 tellraw @s[scores={lang.de=1}] {text: "Sprache: Deutsch. Mit /trigger english zurück auf Englisch.", color: "gray"}
+"""
+LANG_HELLO = """\
+# A player joined (the same in every pack with chat messages). The first time: German is the default
+execute unless score @s lang.left matches 0.. run scoreboard players set @s lang.de 1
+scoreboard players set @s lang.left 0
+tellraw @s[scores={lang.de=1}] [{text: "Messages on this server are in German. For English, type ", color: "gray"}, {text: "/trigger english", color: "yellow", click_event: {action: "run_command", command: "trigger english"}, hover_event: {action: "show_text", value: "Click to switch to English"}}]
 """
 
 
@@ -182,7 +190,7 @@ def msg_function(pairs):
 if __name__ == "__main__":
     shutil.rmtree(os.path.join(OUT, "data"), ignore_errors=True)  # pack.png / pack.mcmeta stay
 
-    write("data/minecraft/tags/function/load.json", jdump({"values": ["deaths:load"]}))
+    write("data/minecraft/tags/function/load.json", jdump({"values": ["deaths:load", "server:deaths/load"]}))
     write("data/minecraft/tags/function/tick.json", jdump({"values": ["deaths:tick"]}))
     for name, values in DAMAGE_TAGS.items():
         write(f"data/deaths/tags/damage_type/{name}.json", jdump({"values": values}))
@@ -202,11 +210,13 @@ scoreboard players set @a[scores={deaths.t=0}] deaths.cause 0
 execute as @a[scores={deaths.n=1..}] run function deaths:died
 """)
     write("data/deaths/function/lang.mcfunction", LANG_FN)
+    write("data/deaths/function/hello.mcfunction", LANG_HELLO)
     dispatch = ["# As the player who just died: a funny line for everybody, the place for the player",
                 "scoreboard players set @s deaths.n 0",
                 "execute unless score @s deaths.cause matches 1.. run scoreboard players set @s deaths.cause 0"]
     for cid, name, _, _ in CAUSES:
         dispatch.append(f"execute if score @s deaths.cause matches {cid} run function deaths:msg/{name}")
+        dispatch.append(f'execute if score @s deaths.cause matches {cid} run function server:deaths/died {{cause: "{name}"}}')
     dispatch += [
         "execute if score @s deaths.cause matches 0 run function deaths:msg/other",
         "scoreboard players set @s deaths.cause 0",
@@ -251,6 +261,7 @@ scoreboard objectives remove deaths.n
 scoreboard objectives remove deaths.cause
 scoreboard objectives remove deaths.t
 scoreboard objectives remove deaths.tmp
-tellraw @s "Death messages: counters removed. You can switch the pack off now."
+tellraw @s[scores={lang.de=0}] "Death messages: counters removed. You can switch the pack off now."
+tellraw @s[scores={lang.de=1}] "Todesbote: Zähler entfernt. Du kannst das Pack jetzt ausschalten."
 """)
     print("ok")

@@ -15,3 +15,4 @@ $tellraw @a[scores={lang.de=0}] [{"text": "❤ ", "color": "red"}, {"selector": 
 $tellraw @a[scores={lang.de=1}] [{"text": "❤ ", "color": "red"}, {"selector": "@s", "color": "gold"}, {"text": ": ", "color": "gray"}, {"text": "$(de)", "color": "yellow"}, {"text": ". Leben jetzt: ", "color": "gray"}, {"score": {"name": "#lives", "objective": "lives.tmp"}, "color": "white"}]
 function lives:bar
 execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1.2
+advancement grant @s only server:lives/earn

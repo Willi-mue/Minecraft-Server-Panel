@@ -1,9 +1,11 @@
-# Language of the chat messages: lang.de 0 = English (default), 1 = German; shared by all packs
+# Language of the chat messages: lang.de 0 = English, 1 = German (default); lang.left = left the
+# server since the last hello; shared by all packs
 scoreboard objectives add lang.de dummy
+scoreboard objectives add lang.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add deutsch trigger
 scoreboard objectives add english trigger
 # #phase run.state belongs to the pack "run" (0 ready, 1 running, 2 paused, 3 over); without that pack it
-# is not set and the challenge is always on
+# is not set and the challenge never starts
 scoreboard objectives add run.state dummy
 # /trigger lives (or leben) shows the lives and tasks
 scoreboard objectives add lives trigger
@@ -17,5 +19,6 @@ execute unless score #max lives.set matches 1.. run scoreboard players set #max 
 execute unless score #gain lives.set matches 0.. run scoreboard players set #gain lives.set 1
 # #lives left, #used 1 = something was lost or earned, #end 1 = the last life went this tick
 scoreboard objectives add lives.tmp dummy
-bossbar add lives:left {text: "❤", color: "red"}
+# From older versions of this pack
+bossbar remove lives:left
 execute unless score #lives lives.tmp matches 0.. run function lives:run_start

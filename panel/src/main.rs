@@ -92,6 +92,12 @@ async fn main() {
     leaderboard::set_save_hook(server::leaderboard_save);
 
     tokio::task::spawn_blocking(tasks::import_paper_caches);
+    tokio::task::spawn_blocking(|| {
+        let copied = datapacks::sync_bundled(&config::cfg().static_dir.join("../../datapacks"));
+        if !copied.is_empty() {
+            log!("data packs added or updated in the library: {}", copied.join(", "));
+        }
+    });
     let mut loops = vec![
         tokio::spawn(tasks::stats_loop()),
         tokio::spawn(tasks::map_render_loop()),

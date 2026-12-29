@@ -1,10 +1,7 @@
-scoreboard players add @a lang.de 0
-scoreboard players enable @a deutsch
-scoreboard players enable @a english
-execute as @a[scores={deutsch=1..}] run function run:lang {de: 1}
-execute as @a[scores={english=1..}] run function run:lang {de: 0}
-scoreboard players enable @a run
-execute as @a[scores={run=1..}] run function run:button
+execute as @a run function run:player
+execute if score #count run.tmp matches 1.. if entity @a run function run:countdown
+execute if score #keep run.tmp matches 1.. run function run:hud/keep
+execute if score #fw run.tmp matches 1.. run function run:fireworks
 execute if score #phase run.state matches 1 if entity @a run function run:running
 execute unless score #phase run.state matches 1 run scoreboard players set @a run.died 0
 execute if score #phase run.state matches 2 run function run:paused

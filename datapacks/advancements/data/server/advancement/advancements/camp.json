@@ -1,0 +1,49 @@
+{
+  "parent": "server:advancements/wool",
+  "display": {
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": "Campingurlaub",
+    "description": "Schlafe in einem verlassenen Lager",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:slept_in_bed",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:abandoned_camp_bamboo_jungle",
+                "minecraft:abandoned_camp_birch_forest",
+                "minecraft:abandoned_camp_cherry_grove",
+                "minecraft:abandoned_camp_dappled_forest",
+                "minecraft:abandoned_camp_flower_forest",
+                "minecraft:abandoned_camp_forest",
+                "minecraft:abandoned_camp_meadow",
+                "minecraft:abandoned_camp_old_growth_birch_forest",
+                "minecraft:abandoned_camp_old_growth_pine_taiga",
+                "minecraft:abandoned_camp_old_growth_spruce_taiga",
+                "minecraft:abandoned_camp_pale_garden",
+                "minecraft:abandoned_camp_savanna",
+                "minecraft:abandoned_camp_snowy_taiga",
+                "minecraft:abandoned_camp_sparse_jungle",
+                "minecraft:abandoned_camp_swamp",
+                "minecraft:abandoned_camp_taiga",
+                "minecraft:abandoned_camp_windswept_forest",
+                "minecraft:abandoned_camp_wooded_badlands"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/camp"
+  }
+}

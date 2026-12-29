@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "minecraft:potion",
+            "minecraft:honey_bottle",
+            "minecraft:ominous_bottle"
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "handicap:event/potion"
+  }
+}

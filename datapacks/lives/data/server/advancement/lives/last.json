@@ -1,0 +1,19 @@
+{
+  "parent": "server:lives/earn",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": "Auf dem letzten Loch",
+    "description": "Gewinnt einen Run mit nur einem Leben übrig",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:lives/got/last"
+  }
+}

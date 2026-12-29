@@ -1,0 +1,3 @@
+# Succeeds when the 8 blocks around are free too (two high): for mobs wider than a block
+execute if block ~-1 ~ ~-1 #cursed:free if block ~-1 ~ ~ #cursed:free if block ~-1 ~ ~1 #cursed:free if block ~ ~ ~-1 #cursed:free if block ~ ~ ~1 #cursed:free if block ~1 ~ ~-1 #cursed:free if block ~1 ~ ~ #cursed:free if block ~1 ~ ~1 #cursed:free if block ~-1 ~1 ~-1 #cursed:free if block ~-1 ~1 ~ #cursed:free if block ~-1 ~1 ~1 #cursed:free if block ~ ~1 ~-1 #cursed:free if block ~ ~1 ~1 #cursed:free if block ~1 ~1 ~-1 #cursed:free if block ~1 ~1 ~ #cursed:free if block ~1 ~1 ~1 #cursed:free run return 1
+return fail

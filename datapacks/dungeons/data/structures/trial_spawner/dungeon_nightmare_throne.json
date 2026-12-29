@@ -1,0 +1,132 @@
+{
+  "spawn_range": 5,
+  "total_mobs": 18.0,
+  "total_mobs_added_per_player": 6.0,
+  "simultaneous_mobs": 5.0,
+  "simultaneous_mobs_added_per_player": 1.5,
+  "ticks_between_spawn": 25,
+  "loot_tables_to_eject": [
+    {
+      "data": "structures:spawners/dungeon_key_nightmare_throne",
+      "weight": 1
+    }
+  ],
+  "spawn_potentials": [
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:vindicator",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_axe",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "entity": {
+          "id": "minecraft:breeze",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "entity": {
+          "id": "minecraft:wither_skeleton",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 6.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_fighter",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:evoker",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:ravager"
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:zombie",
+          "Health": 80.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 80.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 8.0
+            },
+            {
+              "id": "minecraft:scale",
+              "base": 1.5
+            },
+            {
+              "id": "minecraft:knockback_resistance",
+              "base": 0.8
+            },
+            {
+              "id": "minecraft:movement_speed",
+              "base": 0.25
+            }
+          ],
+          "CustomName": "Koloss"
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_fighter",
+          "slot_drop_chances": 0.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+execute positioned ~ ~ ~-5 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~-4 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~-3 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~-2 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~-1 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~ if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~1 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~2 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~3 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~4 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark
+execute positioned ~ ~ ~5 if block ~ ~ ~ #minecraft:cauldrons align xyz positioned ~0.5 ~0.5 ~0.5 run function rainbarrel:mark

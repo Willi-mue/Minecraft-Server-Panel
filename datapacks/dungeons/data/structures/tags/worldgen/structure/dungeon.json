@@ -1,0 +1,18 @@
+{
+  "values": [
+    "structures:dungeon_easy",
+    "structures:dungeon_hard",
+    "structures:dungeon_tomb",
+    "structures:dungeon_bog",
+    "structures:dungeon_frost",
+    "structures:dungeon_nightmare",
+    "structures:dungeon_mine",
+    "structures:dungeon_cellar",
+    "structures:dungeon_nest",
+    "structures:dungeon_copper",
+    "structures:dungeon_cult",
+    "structures:dungeon_forge",
+    "structures:dungeon_void",
+    "structures:dungeon_abyss"
+  ]
+}

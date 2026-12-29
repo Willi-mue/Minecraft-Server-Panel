@@ -557,8 +557,9 @@ function setFollow(name) {
     state.selected = name;
     const p = (state.lastPlayers || []).find((x) => x.name === name);
     if (p) goTo(p);
-    showToast(`Following ${name}: drag the map to stop`);
+    showToast(`Following ${name}: move the map to stop`, 2500);
   }
+  applySettings(); // 3D: dragging now circles the player
   updatePlayers(state.lastPlayers || []);
 }
 
@@ -744,7 +745,7 @@ function applySettings() {
   drawSliceBar();
   state.view3d?.setOptions({
     players: settings.players, water: settings.water, plants: settings.plants, leaves: settings.leaves, fog: settings.fog,
-    slice: settings.slice ? sliceRange() : null, caves: !!state.maps?.caves, flySpeed: settings.flySpeed,
+    slice: settings.slice ? sliceRange() : null, caves: !!state.maps?.caves, follow: !!state.follow, flySpeed: settings.flySpeed,
   });
 }
 
@@ -953,6 +954,7 @@ async function setMode(mode) {
           coordsEl.textContent = `x ${Math.floor(x)}, z ${Math.floor(z)}` + (y == null ? "" : `, y ${Math.round(y) - 1}`);
         },
         onChange: writeHash,
+        onMove: stopFollow,
         onSpeed: onFlySpeed,
       });
     } catch (e) {
@@ -973,6 +975,9 @@ async function setMode(mode) {
     update3dMarkers();
     applySettings();
     loadHeads();
+    showToast(matchMedia("(pointer: coarse)").matches
+      ? "One finger: look around · Two fingers: move and zoom"
+      : "Drag: look around · WASD or right drag: move · Space / Shift: up / down · Wheel: zoom", 7000);
   } else {
     if (state.view3d) {
       const c = state.view3d.center;
@@ -983,35 +988,25 @@ async function setMode(mode) {
     drawSliceBar();
   }
   modeButton.textContent = state.mode === "3d" ? "2D" : "3D";
-  modeButton.title = state.mode === "3d" ? "Back to the flat map" : "3D view (left drag: move, right drag: look around)";
+  modeButton.title = state.mode === "3d" ? "Back to the flat map" : "3D view (drag: look around, right drag or WASD: move)";
   writeHash();
 }
 
 modeButton.addEventListener("click", () => setMode(state.mode === "3d" ? "2d" : "3d"));
 
-// 3D: a click (no drag) picks the spot under the mouse; panning or flying ends follow mode
+// 3D: a click (no drag) picks the spot under the mouse; turning the view does not end follow mode, moving does (onMove)
 let press = null;
 container3d.addEventListener("pointerdown", (e) => {
-  press = e.button === 0 && !e.ctrlKey ? { x: e.clientX, y: e.clientY, moved: false } : null;
+  press = e.isPrimary && e.button === 0 && !e.ctrlKey ? { x: e.clientX, y: e.clientY, moved: false } : null;
 });
 container3d.addEventListener("pointermove", (e) => {
   if (!press || !(e.buttons & 1)) return;
-  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) {
-    press.moved = true;
-    stopFollow();
-  }
+  if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) press.moved = true;
 });
 container3d.addEventListener("pointerup", () => {
   if (press && !press.moved && lastHover && lastHover.y != null) pick(lastHover.x, lastHover.z, lastHover.y);
   press = null;
 });
-const FLY_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"]);
-window.addEventListener("keydown", (e) => {
-  if (state.mode !== "3d" || !FLY_KEYS.has(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target instanceof Element && e.target.closest("input, select, textarea")) return;
-  stopFollow();
-});
-
 loadServers().then((moved) => {
   if (!moved) loadMaps();
 });

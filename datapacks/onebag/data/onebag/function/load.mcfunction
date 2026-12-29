@@ -1,8 +1,10 @@
-# Language of the chat messages: lang.de 0 = English (default), 1 = German; shared by all packs
+# Language of the chat messages: lang.de 0 = English, 1 = German (default); lang.left = left the
+# server since the last hello; shared by all packs
 scoreboard objectives add lang.de dummy
+scoreboard objectives add lang.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add deutsch trigger
 scoreboard objectives add english trigger
-# #phase run.state belongs to the pack "run"; without that pack it is not set and the challenge is always on
+# #phase run.state belongs to the pack "run"; without that pack it is not set and the challenge never starts
 scoreboard objectives add run.state dummy
 # in 1 = holds a copy of the bag; left 1.. = that copy is out of date (was offline or dead), never compare it
 scoreboard objectives add onebag.in dummy

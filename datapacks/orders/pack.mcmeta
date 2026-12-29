@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Jede Woche (7 Spieltage) ein gemeinsames Ziel, zum Beispiel 1000 Weizen: Ein Fass im Amboss in „Auftrag“ umbenennen, aufstellen, öffnen und hineinlegen. Geschafft? Dann bekommen alle, die mitgemacht haben oder mindestens 10 Minuten dabei waren, eine Belohnung, auch später beim nächsten Beitritt. Stand und Mithelfer: /trigger auftrag",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Server-Aufträge",
+    "category": "Spaß"
+  }
+}

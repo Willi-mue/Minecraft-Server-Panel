@@ -1,0 +1,19 @@
+{
+  "parent": "server:sit/50",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_brick_stairs"
+    },
+    "title": "Heißer Stuhl",
+    "description": "Setz dich im Nether gemütlich hin",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:sit/got/nether"
+  }
+}

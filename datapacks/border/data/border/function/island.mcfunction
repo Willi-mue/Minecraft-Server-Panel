@@ -1,0 +1,1 @@
+$execute in minecraft:overworld positioned $(x) 0 $(z) if loaded ~-8 ~ ~-8 if loaded ~7 ~ ~-8 if loaded ~-8 ~ ~7 if loaded ~7 ~ ~7 positioned over motion_blocking_no_leaves run function border:island_build

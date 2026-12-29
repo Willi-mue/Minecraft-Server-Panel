@@ -1,0 +1,32 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/mine/corridor_1",
+        "processors": "structures:dungeon_mine",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/mine/corridor_2",
+        "processors": "structures:dungeon_mine",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/mine/corridor_3",
+        "processors": "structures:dungeon_mine",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "structures:dungeon/mine/cap"
+}

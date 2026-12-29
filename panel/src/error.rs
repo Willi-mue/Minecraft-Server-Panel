@@ -67,9 +67,11 @@ impl From<serde_json::Error> for Error {
 }
 
 /// Windows keeps files of a running server locked (sharing / lock violation, access denied).
+/// On Linux a missing write permission is not a lock, so it stays `Io`.
 pub fn is_in_use(e: &std::io::Error) -> bool {
-    e.kind() == std::io::ErrorKind::PermissionDenied
-        || matches!(e.raw_os_error(), Some(32 | 33) if cfg!(windows))
+    cfg!(windows)
+        && (e.kind() == std::io::ErrorKind::PermissionDenied
+            || matches!(e.raw_os_error(), Some(32 | 33)))
 }
 
 /// `Err(Error::Invalid(..))` from a format string.

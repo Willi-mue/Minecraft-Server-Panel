@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/stronghold_corridor",
+          "minecraft:chests/stronghold_crossing",
+          "minecraft:chests/stronghold_library",
+          "minecraft:chests/ancient_city",
+          "minecraft:chests/ancient_city_ice_box"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/stronghold"
+  }
+}

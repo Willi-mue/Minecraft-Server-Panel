@@ -1,0 +1,19 @@
+{
+  "parent": "server:sit/50",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": "Balkon mit Aussicht",
+    "description": "Setz dich auf Höhe 300 oder darüber",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:sit/got/high"
+  }
+}

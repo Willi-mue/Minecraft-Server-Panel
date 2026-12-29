@@ -4,7 +4,7 @@
     "minecraft:consumable": {
       "consume_seconds": 1000000,
       "animation": "none",
-      "sound": "minecraft:intentionally_empty",
+      "sound": {"sound_id": "minecraft:intentionally_empty"},
       "has_consume_particles": false
     },
     "minecraft:use_effects": {

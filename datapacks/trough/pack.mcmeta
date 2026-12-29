@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Ein Fass, im Amboss in „Futtertrog“ umbenannt und aufgestellt, füttert Kühe, Pilzkühe, Schafe, Schweine, Hühner, Kaninchen und Ziegen im Umkreis von 8 Blöcken, sodass sie Junge bekommen. Ab 16 Tieren einer Art füttert er diese nicht mehr. Tiere mit Namen oder an der Leine bekommen nichts.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Futtertrog",
+    "category": "Komfort"
+  }
+}

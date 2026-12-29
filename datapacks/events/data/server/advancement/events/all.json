@@ -1,0 +1,34 @@
+{
+  "parent": "server:events/blood_moon",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": "Nachtaktiv",
+    "description": "Erlebe alle sechs Nachtereignisse",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "blood_moon": {
+      "trigger": "minecraft:impossible"
+    },
+    "fog": {
+      "trigger": "minecraft:impossible"
+    },
+    "double_xp": {
+      "trigger": "minecraft:impossible"
+    },
+    "golden_harvest": {
+      "trigger": "minecraft:impossible"
+    },
+    "fishing": {
+      "trigger": "minecraft:impossible"
+    },
+    "shooting_stars": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:events/got/all"
+  }
+}

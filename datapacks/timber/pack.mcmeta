@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Schleichen und mit der Axt einen Stamm abbauen fällt den ganzen Baum. Die Axt nutzt sich pro Stamm ab, geht dabei aber nie kaputt, und das Laub verschwindet gleich mit. Bäume mit angebauten Brettern, Glas oder Türen bleiben stehen. Vorsicht bei Häusern aus reinen Stämmen direkt an einem Baum derselben Holzart.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Baumfäller",
+    "category": "Komfort"
+  }
+}

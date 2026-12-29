@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "Die Weltgrenze ist am Start nur 16 Blöcke breit und wächst mit jedem Fortschritt im Team um 16 Blöcke (jeder zählt einmal). Der Start liegt zwischen Bäumen bei einer Endportal-Festung, der Nether ist genauso groß, das Ende ist offen. Am besten in einer neuen Welt.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Wachsende Grenze",
+    "category": "Challenge",
+    "requires": "run"
+  }
+}

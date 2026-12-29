@@ -1,0 +1,27 @@
+# Every neighbour, also diagonal, of the same wood that has no marker yet
+$execute positioned ~-1 ~-1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~-1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~-1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~-1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~-1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~-1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~-1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~-1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~-1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~ ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~ ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~ ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~ ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~ ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~ ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~ ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~ ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~-1 ~1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~ ~1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~1 ~-1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~1 ~ if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}
+$execute positioned ~1 ~1 ~1 if block ~ ~ ~ $(id) unless entity @e[type=minecraft:marker, tag=timber.log, distance=..0.4] run function timber:scan {id: "$(id)"}

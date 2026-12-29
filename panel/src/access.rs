@@ -127,27 +127,12 @@ pub fn online_mode(inst: &Instance) -> bool {
 
 // ---------- UUIDs ----------
 
-fn dashed(hex32: &str) -> String {
-    let u = hex32.replace('-', "").to_lowercase();
-    if u.len() != 32 {
-        return u;
-    }
-    format!(
-        "{}-{}-{}-{}-{}",
-        &u[..8],
-        &u[8..12],
-        &u[12..16],
-        &u[16..20],
-        &u[20..]
-    )
-}
-
 /// Same as Java's UUID.nameUUIDFromBytes("OfflinePlayer:" + name)
 pub fn offline_uuid(name: &str) -> String {
     let mut d: [u8; 16] = Md5::digest(format!("OfflinePlayer:{name}").as_bytes()).into();
     d[6] = (d[6] & 0x0F) | 0x30;
     d[8] = (d[8] & 0x3F) | 0x80;
-    dashed(&hex::encode(d))
+    crate::players::dashed(&hex::encode(d))
 }
 
 /// Name -> {"uuid", "name"} with the correct spelling.
@@ -168,7 +153,7 @@ pub fn resolve(inst: &Instance, name: &str) -> Result<(String, String)> {
         data.get("id").and_then(Value::as_str),
         data.get("name").and_then(Value::as_str),
     ) {
-        (Some(id), Some(n)) => Ok((dashed(id), n.to_string())),
+        (Some(id), Some(n)) => Ok((crate::players::dashed(id), n.to_string())),
         _ => Err(Error::Remote("Unexpected answer from Mojang".into())),
     }
 }

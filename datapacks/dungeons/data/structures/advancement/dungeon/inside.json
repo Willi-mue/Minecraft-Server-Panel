@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "inside": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "#structures:dungeon",
+              "can_see_sky": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "structures:dungeon/inside"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "Timer für den Lauf zum Enderdrachen: Start, Pause und Zurücksetzen mit /trigger run, Zwischenzeiten (Nether, Lohenrute, Festung, Ende), Stopp beim Tod des Drachen. Auf Wunsch beendet der erste Tod den Run. Die anderen Challenge-Packs laufen nur, solange der Timer läuft.",
+    "description": "Speedrun zum Enderdrachen mit Countdown, Zwischenzeiten, Rekord, Feuerwerk und Auszeichnungen. Eine Liste rechts zeigt Zeit, erledigte und offene Ziele und die anderen Challenge-Packs. In einer neuen Welt steht alles still, bis ein Admin den ersten Run startet (/function run:start). Start, Pause und Zurücksetzen mit /trigger run. Auf Wunsch beendet der erste Tod den Run. Die anderen Challenge-Packs brauchen dieses Pack und laufen nur, solange der Timer läuft.",
     "min_format": 121,
     "max_format": 121
   },

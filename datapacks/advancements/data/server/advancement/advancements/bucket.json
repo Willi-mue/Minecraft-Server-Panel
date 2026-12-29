@@ -1,0 +1,52 @@
+{
+  "parent": "server:advancements/magma",
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": "Freiwillige Feuerwehr",
+    "description": "Verbrenne, während du einen Wassereimer dabeihast",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:nbt": "{Health:0.0f}"
+              }
+            },
+            {
+              "type": "minecraft:entity_scores",
+              "entity": "this",
+              "scores": {
+                "server.bucket": {
+                  "min": 1
+                }
+              }
+            }
+          ]
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:on_fire",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/bucket"
+  }
+}

@@ -12,15 +12,20 @@ Seit 2026-11-11 ist das Backend Rust (`panel/`), das Python-Backend (`app/*.py`)
 
 ## Offen
 
-Zurzeit nichts (die Punkte aus dem Code-Audit 2026-12-22 sind erledigt).
+- [ ] **Ruhmeshalle: Rubrik für die Server-Advancements** (`leaderboard.rs`, `static/map/leaderboard.js`)
+  - Namespace `server:` (Packs in `datapacks/*/data/server/advancement/`, Aufbau: `datapacks/README.md` → „Advancements“).
+    Entschieden: nicht in die Tier-Liste, eigene Rubrik.
+  - Titel, Text und `frame` stehen direkt im JSON (`display`, kein `translate`). Nur Packs zählen, die in der Welt an sind
+    (`Data.DataPacks.Enabled` in level.dat; Ordner oder `<name>.zip`), damit 100 % erreichbar bleibt.
+  - Ohne `display` überspringen (`restore`, `died*`, `enderman_killed`), `server:root` nicht mitzählen.
+  - Ohne Client-Jar zählt `done()` heute alles außer Rezepten, also auch `server:`: dort herausfiltern.
 
 ## Später (Optimierungen)
 
 - [ ] **mapgen weiter beschleunigen** (`chunk.rs`, `render.rs`; Ausgabe bleibt gleich, kein Neu-Rendern)
-  - Erledigt 2026-12-22: `Vec<Cell>` pro Section + Farbe/Wasser pro Blockname gemerkt: 18,8 → 16,1 s
-    (34 Regionen, 1 Thread, `--all-caves`, je 3 Läufe), Kacheln und Stapel byteweise gleich.
-  - Mögliche nächste Schritte, vorher messen: `block_state_id` ohne String pro Aufruf, `PaletteEntry` ohne
-    `#[serde(untagged)]`, geteilte Randspalten der Nachbarregionen (~15–20 % geschätzt, größerer Umbau).
+  - Gemessen und verworfen 2026-12-28 (8 Regionen, 1 Thread, CPU-Zeit): `PaletteEntry` ohne `#[serde(untagged)]` und
+    `block_state_id` ohne String pro Aufruf bringen nichts Messbares.
+  - Übrig: geteilte Randspalten der Nachbarregionen (~15–20 % geschätzt, nie gemessen, größerer Umbau) — vorher profilen.
 - [ ] Chunk-genaues inkrementelles Rendern — **zurückgestellt, lohnt sich zurzeit nicht** (Messung 2026-11-13)
   - Messung an der echten Welt (`data/server`, 34 Overworld-Regionen, Zeitstempel-Tabellen der `.mca`):
     die letzten Speichervorgänge schrieben 101 Chunks in 2 Regionen, 262 in 4 und 1254 in 4 Regionen.

@@ -1,0 +1,59 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_1",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_2",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_3",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_4",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_5",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/nest/room_6",
+        "processors": "structures:dungeon_nest",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "structures:dungeon/nest/cap"
+}

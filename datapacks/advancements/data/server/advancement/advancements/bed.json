@@ -1,0 +1,41 @@
+{
+  "parent": "server:advancements/cactus",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": "Schlechtes Bett",
+    "description": "Versuche, im Nether zu schlafen, und bereue es",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{Health:0.0f}",
+            "minecraft:location": {
+              "dimension": "minecraft:the_nether"
+            }
+          }
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:bad_respawn_point",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/bed"
+  }
+}

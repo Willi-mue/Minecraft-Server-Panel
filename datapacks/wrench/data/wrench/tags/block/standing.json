@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:pressure_plates",
+    "#minecraft:rails",
+    "#minecraft:candles",
+    "minecraft:torch",
+    "minecraft:soul_torch",
+    "minecraft:copper_torch",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wire",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:snow",
+    "minecraft:scaffolding",
+    "minecraft:sea_pickle",
+    "minecraft:tripwire"
+  ]
+}

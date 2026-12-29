@@ -1,1 +1,6 @@
-{ "values": ["sit:load"] }
+{
+  "values": [
+    "sit:load",
+    "server:sit/load"
+  ]
+}

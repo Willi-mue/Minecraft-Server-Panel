@@ -1,0 +1,205 @@
+{
+  "type": "minecraft:any_of",
+  "terms": [
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "chest": {
+            "items": [
+              "minecraft:netherite_chestplate"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "legs": {
+            "items": [
+              "minecraft:netherite_leggings"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "feet": {
+            "items": [
+              "minecraft:netherite_boots"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:netherite_helmet"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "legs": {
+            "items": [
+              "minecraft:netherite_leggings"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "feet": {
+            "items": [
+              "minecraft:netherite_boots"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:netherite_helmet"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "chest": {
+            "items": [
+              "minecraft:netherite_chestplate"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "feet": {
+            "items": [
+              "minecraft:netherite_boots"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:netherite_helmet"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "chest": {
+            "items": [
+              "minecraft:netherite_chestplate"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          },
+          "legs": {
+            "items": [
+              "minecraft:netherite_leggings"
+            ],
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "server:advancements/baby",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": "Bester Freund a. D.",
+    "description": "Lass dich von einem Wolf erledigen",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:wolf"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/wolf"
+  }
+}

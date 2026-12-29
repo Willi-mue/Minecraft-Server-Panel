@@ -1,0 +1,19 @@
+{
+  "parent": "server:nightly/kills",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": "Pechvogel der Nacht",
+    "description": "Stirb in einer Nacht am häufigsten",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:nightly/got/deaths"
+  }
+}

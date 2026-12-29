@@ -1,0 +1,9 @@
+execute positioned ~-1 ~ ~-1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~-1 ~ ~ if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~-1 ~ ~1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~ ~ ~-1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~ ~ ~ if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~ ~ ~1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~1 ~ ~-1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~1 ~ ~ if block ~ ~ ~ minecraft:farmland run function scarecrow:swap
+execute positioned ~1 ~ ~1 if block ~ ~ ~ minecraft:farmland run function scarecrow:swap

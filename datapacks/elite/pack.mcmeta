@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Etwa jeder 200. Monster ist ein Elite-Mob: eigener Name, dreifaches Leben, Ausrüstung, Bossbar im Kampf und gute Beute. Wer oft von einer Art getötet wird, trifft seinen eigenen Albtraum.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Elite-Mobs",
+    "category": "Spaß"
+  }
+}

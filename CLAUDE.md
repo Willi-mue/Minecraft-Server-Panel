@@ -108,7 +108,8 @@ console command server-side from a validated name — never pass client text int
 
 **Configuration layering** (`panel/src/config.rs`): env vars are static defaults; anything changed in the
 UI (flavor, version, RAM, map toggle) is persisted to the server's `settings.json` and overrides
-them. `settings.json` also records `world_version`/`world_flavor` (written when the server reaches
+them. Change it only through `config::update_settings(inst, |s| …)` (read-modify-write under one lock).
+`settings.json` also records `world_version`/`world_flavor` (written when the server reaches
 "Done") which drives the downgrade warning in the UI.
 
 **Jars** (`panel/src/versions.rs`): stored as `<JARS_DIR>/<flavor>-<version>.jar` with a sidecar
@@ -227,8 +228,10 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   viewer's display settings hide them without a rebuild. Height slice (`setOptions({slice: {lo, hi}})`,
   band ≤ 64 blocks, moved over the world height): clipping planes at once, then the tiles are
   rebuilt with `slice` (blocks outside skipped, top faces at the cut, plain dark cut faces over FILL,
-  coarse boxes clamped; `heightAt` is clamped too, so the camera can go down). Right drag (Ctrl + left) turns the camera about itself (`turn`, MapControls only pans/zooms). WASD/arrows fly along the
-  view direction (several keys at once), Space/Shift up/down, mouse wheel while a fly key is held =
+  coarse boxes clamped; `heightAt` is clamped too, so the camera can go down). Controls are our own (no MapControls): left drag looks around (`turn`), right/middle/Ctrl drag pans (`pan`), wheel zooms
+  to the mouse (`zoom`), touch: one finger looks, two pan + zoom. Camera position + `viewDir` are the truth, `place()` derives
+  `target`/`dist` (from the height above ground); with the option `follow` it is the other way round (drag circles the player).
+  WASD/arrows fly level (several keys at once), Space/Shift up/down, mouse wheel while a fly key is held =
   speed (`fly` in map3d.js, `options.flySpeed`); the slice band is set on a bar at the right edge. Display settings (`map.js` `settings`, localStorage):
   markers/names/spawn via `<body>` classes, the rest via `setOptions`. 2D: from Leaflet zoom 2 (4 px/block) a GridLayer draws textured tiles in the worker over
   the colour tiles. Tiles are re-fetched with
@@ -238,7 +241,7 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   Players: 2D markers and far 3D markers show the head; within `MODEL_NEAR` blocks the 3D view shows
   a 3D model built from the skin (`player3d.js`, turned towards the camera: no facing is tracked).
   Clicking a player in the list opens a card (whole skin from the front, position, Follow, Copy
-  /tp); follow mode glides the view (`goTo(p, FOLLOW_MS)`, `view3d.glide`) and ends on drag/fly.
+  /tp); follow mode glides the view (`goTo(p, FOLLOW_MS)`, `view3d.glide`) and ends on moving (2D drag, 3D pan/fly).
   A click on the map picks a spot (y from the height tiles, worker message `height`); clicking the
   coordinate box copies `/execute in <dim> run tp @s x y z` (execCommand fallback on plain http).
 - `panel/src/mapserver.rs` serves viewer (Leaflet and three.js vendored), tiles, `maps.json`,
@@ -261,6 +264,9 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   the player picked in this browser (localStorage `lb-me:<path>`), else `me.json`: the player whose
   last login (`LOGIN_RE` in server.rs -> `leaderboard::remember_login`, memory only) came from the
   visitor's address, if exactly one. Addresses are never stored or sent.
+  Mob hunt (data pack `hunt`): rounds won, points and the crown's owner (`HUNT`, `CROWN`) come from the scores
+  in `world/data/minecraft/scoreboard.dat` (`hunt.wins`, `hunt.total`, `hunt.crown`; only these are read); the
+  record group "Hunt" is only sent once a player has points.
 - Waypoints (`panel/src/waypoints.rs`, viewer `static/map/waypoints.js`): per server in
   `<Instance.root>/waypoints.json` (never under the public map folder). The map port's only writes:
   `GET waypoints.json`, `POST waypoints`, `PUT/DELETE waypoints/<id>` (JSON content type + same
@@ -278,18 +284,23 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
 
 **Other modules:** `servericon.rs` (`server-icon.png` for Minecraft's server list: the logo
 `app/static/map/logo.svg` as a 64×64 PNG drawn from `LOGO_RECTS` (a test keeps both equal), put in
-place before each start when missing; upload via `PUT /icon`, the page scales the image), `datapacks.rs` (library `<DATA_DIR>/datapacks/` = source of truth, copies
-installed into `<world>/datapacks/`; enabled state lives per world in level.dat
+place before each start when missing; upload via `PUT /icon`, the page scales the image), `datapacks.rs` (library `<DATA_DIR>/datapacks/` = source of truth, filled at
+each start with the repo's `datapacks/` from the image (`sync_bundled`: replaces changed packs of the same name), copies
+installed into `<world>/datapacks/`, folder packs as `<name>.zip` because `/reload` of many small files freezes
+Paper on a Docker Desktop mount: the panel keeps calling them `<name>` (`world_file` / `world_entries` map the two,
+`zip_folders` converts folders before each start); enabled state lives per world in level.dat
 `Data.DataPacks.Enabled/Disabled` — online via `minecraft:datapack` + `save-all` until level.dat shows
 it, offline by editing level.dat with `nbt.rs`, a byte-exact NBT round-trip codec (Java modified UTF-8); "New world"
-installs the selected packs before generation; optional pack.mcmeta section `panel: {title, category}` +
+installs the selected packs before generation; optional pack.mcmeta section `panel: {title, category, requires}`
+(`requires` = id of a pack that must be on first, `datapacks::check_switch_on`; switching that one off or removing it switches its `dependents` off first) +
 `pack.png` give the list its name, grouping and icon; the server's own packs live in the repo's `datapacks/`,
 see its README), `properties.rs` (whitelisted, validated subset of `server.properties` for the
 game settings dialog), `world.rs` (minimal NBT reader: `level.dat` → `Data.Version.Name`, used when
 `settings.json` has no `world_version`), `backup.rs` (`restore()` validates zip member paths, makes a
 `_before-restore` safety backup and protects the restored file from retention cleanup).
-`archive_*.zip` files (written by "New world", `ServerManager::new_world`) must never be deleted:
-`cleanup()` only globs `backup_*.zip` — keep it that way. `backup.add_upload()` turns an uploaded world
+`archive_*.zip` files (written by "New world", `ServerManager::new_world`) must never be deleted automatically:
+`cleanup()` only globs `backup_*.zip` — keep it that way; only the user deletes one (`DELETE …/backups/{name}`,
+`delete_archive`, archives only). `backup.add_upload()` turns an uploaded world
 zip (server world, or single-player save with level.dat in the root / one folder) into
 `backup_<stamp>_upload.zip` with this server's folder names, checked like a restore.
 `addons.rs`: mods (Fabric, `server/mods/`) and plugins (Paper, `server/plugins/`), kind from the

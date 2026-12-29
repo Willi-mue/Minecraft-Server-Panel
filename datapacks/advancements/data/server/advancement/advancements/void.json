@@ -1,0 +1,41 @@
+{
+  "parent": "server:advancements/magma",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": "Nach unten ist auch ein Weg",
+    "description": "Fall im End ins Leere",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{Health:0.0f}",
+            "minecraft:location": {
+              "dimension": "minecraft:the_end"
+            }
+          }
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:out_of_world",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/void"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "server:advancements/baby",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_carpet"
+    },
+    "title": "Ausgespuckt",
+    "description": "Lass dich von einem Lama zu Tode spucken",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": [
+              "minecraft:llama",
+              "minecraft:trader_llama"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/llama"
+  }
+}

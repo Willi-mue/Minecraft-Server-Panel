@@ -53,6 +53,54 @@ execute if score @s hc.butter matches 1.. run scoreboard players add #n hc.tmp 1
 execute if score @s hc.butter matches 1.. run scoreboard players operation #min hc.tmp < @s hc.butter
 execute if score @s hc.scatter matches 1.. run scoreboard players add #n hc.tmp 1
 execute if score @s hc.scatter matches 1.. run scoreboard players operation #min hc.tmp < @s hc.scatter
+execute if score @s hc.paper matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.paper matches 1.. run scoreboard players operation #min hc.tmp < @s hc.paper
+execute if score @s hc.balloon matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.balloon matches 1.. run scoreboard players operation #min hc.tmp < @s hc.balloon
+execute if score @s hc.flea matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.flea matches 1.. run scoreboard players operation #min hc.tmp < @s hc.flea
+execute if score @s hc.turbo matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.turbo matches 1.. run scoreboard players operation #min hc.tmp < @s hc.turbo
+execute if score @s hc.stiff matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.stiff matches 1.. run scoreboard players operation #min hc.tmp < @s hc.stiff
+execute if score @s hc.tinder matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.tinder matches 1.. run scoreboard players operation #min hc.tmp < @s hc.tinder
+execute if score @s hc.creaky matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.creaky matches 1.. run scoreboard players operation #min hc.tmp < @s hc.creaky
+execute if score @s hc.soles matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.soles matches 1.. run scoreboard players operation #min hc.tmp < @s hc.soles
+execute if score @s hc.lungs matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.lungs matches 1.. run scoreboard players operation #min hc.tmp < @s hc.lungs
+execute if score @s hc.barefoot matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.barefoot matches 1.. run scoreboard players operation #min hc.tmp < @s hc.barefoot
+execute if score @s hc.rain matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.rain matches 1.. run scoreboard players operation #min hc.tmp < @s hc.rain
+execute if score @s hc.heat matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.heat matches 1.. run scoreboard players operation #min hc.tmp < @s hc.heat
+execute if score @s hc.heights matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.heights matches 1.. run scoreboard players operation #min hc.tmp < @s hc.heights
+execute if score @s hc.depths matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.depths matches 1.. run scoreboard players operation #min hc.tmp < @s hc.depths
+execute if score @s hc.clingy matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.clingy matches 1.. run scoreboard players operation #min hc.tmp < @s hc.clingy
+execute if score @s hc.hoarder matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.hoarder matches 1.. run scoreboard players operation #min hc.tmp < @s hc.hoarder
+execute if score @s hc.paranoia matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.paranoia matches 1.. run scoreboard players operation #min hc.tmp < @s hc.paranoia
+execute if score @s hc.helium matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.helium matches 1.. run scoreboard players operation #min hc.tmp < @s hc.helium
+execute if score @s hc.hole matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.hole matches 1.. run scoreboard players operation #min hc.tmp < @s hc.hole
+execute if score @s hc.spin matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.spin matches 1.. run scoreboard players operation #min hc.tmp < @s hc.spin
+execute if score @s hc.forget matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.forget matches 1.. run scoreboard players operation #min hc.tmp < @s hc.forget
+execute if score @s hc.hands matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.hands matches 1.. run scoreboard players operation #min hc.tmp < @s hc.hands
+execute if score @s hc.cramp matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.cramp matches 1.. run scoreboard players operation #min hc.tmp < @s hc.cramp
+execute if score @s hc.flicker matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.flicker matches 1.. run scoreboard players operation #min hc.tmp < @s hc.flicker
 execute if score @s hc.jumpy matches 1.. run scoreboard players add #n hc.tmp 1
 execute if score @s hc.jumpy matches 1.. run scoreboard players operation #min hc.tmp < @s hc.jumpy
 execute if score @s hc.sweet matches 1.. run scoreboard players add #n hc.tmp 1
@@ -61,3 +109,15 @@ execute if score @s hc.bread matches 1.. run scoreboard players add #n hc.tmp 1
 execute if score @s hc.bread matches 1.. run scoreboard players operation #min hc.tmp < @s hc.bread
 execute if score @s hc.meat matches 1.. run scoreboard players add #n hc.tmp 1
 execute if score @s hc.meat matches 1.. run scoreboard players operation #min hc.tmp < @s hc.meat
+execute if score @s hc.potion matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.potion matches 1.. run scoreboard players operation #min hc.tmp < @s hc.potion
+execute if score @s hc.fish matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.fish matches 1.. run scoreboard players operation #min hc.tmp < @s hc.fish
+execute if score @s hc.veggie matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.veggie matches 1.. run scoreboard players operation #min hc.tmp < @s hc.veggie
+execute if score @s hc.rebound matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.rebound matches 1.. run scoreboard players operation #min hc.tmp < @s hc.rebound
+execute if score @s hc.guilt matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.guilt matches 1.. run scoreboard players operation #min hc.tmp < @s hc.guilt
+execute if score @s hc.builder matches 1.. run scoreboard players add #n hc.tmp 1
+execute if score @s hc.builder matches 1.. run scoreboard players operation #min hc.tmp < @s hc.builder

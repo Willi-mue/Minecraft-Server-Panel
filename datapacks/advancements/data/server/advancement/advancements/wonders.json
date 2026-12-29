@@ -1,0 +1,96 @@
+{
+  "parent": "server:advancements/wool",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": "Weltwunder",
+    "description": "Besuche Wüstenpyramide, Dschungeltempel, Ozeanmonument, Waldanwesen und Antike Stadt",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "desert_pyramid": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:desert_pyramid"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "jungle_pyramid": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:jungle_pyramid"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "monument": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:monument"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "mansion": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:mansion"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ancient_city": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "minecraft:ancient_city"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/wonders"
+  }
+}

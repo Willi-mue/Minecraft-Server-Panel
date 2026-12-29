@@ -6,6 +6,7 @@
   },
   "panel": {
     "title": "Zehn Leben",
-    "category": "Challenge"
+    "category": "Challenge",
+    "requires": "run"
   }
 }

@@ -1,0 +1,48 @@
+{
+  "spawn_range": 5,
+  "total_mobs": 11.0,
+  "total_mobs_added_per_player": 4.0,
+  "simultaneous_mobs": 3.0,
+  "simultaneous_mobs_added_per_player": 1.5,
+  "ticks_between_spawn": 25,
+  "loot_tables_to_eject": [
+    {
+      "data": "structures:spawners/dungeon_key_bog",
+      "weight": 1
+    }
+  ],
+  "spawn_potentials": [
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:bogged"
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/normal_archer",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "entity": {
+          "id": "minecraft:zombie"
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/normal_fighter",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:witch"
+        }
+      }
+    }
+  ]
+}

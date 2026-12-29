@@ -1,0 +1,38 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:zombie_head"
+    },
+    "title": "Sammlerstück",
+    "description": "Kauf einem fahrenden Händler einen Mob-Kopf ab",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:wandering_trader"
+          }
+        },
+        "item": {
+          "items": [
+            "minecraft:skeleton_skull",
+            "minecraft:zombie_head",
+            "minecraft:creeper_head",
+            "minecraft:piglin_head",
+            "minecraft:wither_skeleton_skull",
+            "minecraft:dragon_head"
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:trader/got/head"
+  }
+}

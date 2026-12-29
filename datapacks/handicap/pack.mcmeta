@@ -1,11 +1,12 @@
 {
   "pack": {
-    "description": "Alle 10 Minuten bekommt jeder ein zufälliges Handicap (30 verschiedene, höchstens 3 gleichzeitig). Eigene Liste: /trigger handicap. Einstellungen für Operatoren: /function handicap:menu",
+    "description": "Alle 5 Minuten bekommt jeder ein zufälliges Handicap, mit etwas Glück auch mal keins (60 verschiedene, höchstens 3 gleichzeitig, keine Wiederholung, bis alle dran waren). Eigene Liste: /trigger handicap. Einstellungen für Operatoren: /function handicap:menu",
     "min_format": 121,
     "max_format": 121
   },
   "panel": {
     "title": "Handicap",
-    "category": "Challenge"
+    "category": "Challenge",
+    "requires": "run"
   }
 }

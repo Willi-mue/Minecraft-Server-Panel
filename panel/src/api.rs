@@ -220,6 +220,11 @@ async fn list_versions(Query(q): Query<VersionsQuery>) -> ApiResult {
     }
 }
 
+async fn version_up_to_date(Path((flavor, version)): Path<(String, String)>) -> ApiResult {
+    let current = blocking(move || versions::up_to_date(&flavor, &version)).await??;
+    json_ok(json!({"up_to_date": current}))
+}
+
 async fn delete_version(Path((flavor, version)): Path<(String, String)>) -> ApiResult {
     for m in server::all() {
         let (rf, rv) = m.running();
@@ -377,7 +382,10 @@ async fn delete_server(Path(sid): Path<String>) -> ApiResult {
     }
     server::remove(&m.inst.id);
     let inst = m.inst.clone();
-    blocking(move || instances::remove(&inst)).await??;
+    let removed = blocking(move || instances::remove(&inst)).await;
+    // A request that ran between the two calls may have recreated the manager from the registry
+    server::remove(&m.inst.id);
+    removed??;
     ok()
 }
 
@@ -397,7 +405,7 @@ fn state_of(m: &ServerManager) -> Value {
         "server": {"id": m.inst.id, "name": instances::name_of(&m.inst), "port": instances::game_port(&m.inst), "has_map": true},
         "status": m.status(),
         "settings": {"flavor": s.flavor, "version": s.version, "min_ram": s.min_ram, "max_ram": s.max_ram,
-                     "map_enabled": s.map_enabled},
+                     "map_enabled": s.map_enabled, "advancement_fireworks": s.advancement_fireworks},
         "world": {
             "version": opt(&world_version),
             "flavor": opt(&s.world_flavor),
@@ -521,6 +529,7 @@ async fn update_jar(Path((sid, flavor, version)): Path<(String, String, String)>
 #[derive(Deserialize)]
 struct SettingsBody {
     map_enabled: Option<bool>,
+    advancement_fireworks: Option<bool>,
     flavor: Option<String>,
     version: Option<String>,
     min_ram: Option<String>,
@@ -530,34 +539,35 @@ struct SettingsBody {
 async fn update_settings(Path(sid): Path<String>, body: Bytes) -> ApiResult {
     let m = server(&sid)?;
     let b: SettingsBody = parse(&body)?;
-    let mut s = config::load_settings(&m.inst);
-    if let Some(v) = &b.min_ram {
-        s.min_ram = config::validate_ram(v)?;
-    }
-    if let Some(v) = &b.max_ram {
-        s.max_ram = config::validate_ram(v)?;
-    }
-    if config::ram_mb(&s.min_ram) > config::ram_mb(&s.max_ram) {
+    let s = config::load_settings(&m.inst);
+    let min_ram = b.min_ram.as_deref().map(config::validate_ram).transpose()?;
+    let max_ram = b.max_ram.as_deref().map(config::validate_ram).transpose()?;
+    let min = min_ram.as_deref().unwrap_or(&s.min_ram);
+    let max = max_ram.as_deref().unwrap_or(&s.max_ram);
+    if config::ram_mb(min) > config::ram_mb(max) {
         return Err(ApiError::new(
             StatusCode::BAD_REQUEST,
             "Min RAM must not exceed max RAM",
         ));
     }
-    let new_flavor = b.flavor.clone().unwrap_or_else(|| s.flavor.clone());
-    let new_version = b.version.clone().unwrap_or_else(|| s.version.clone());
-    if (new_flavor.as_str(), new_version.as_str()) != (s.flavor.as_str(), s.version.as_str()) {
+    // Flavor/version are written only after the backup below (it can take minutes): see update_settings
+    let mut new_version = None;
+    let mut new_flavor_set = None;
+    let want_flavor = b.flavor.clone().unwrap_or_else(|| s.flavor.clone());
+    let want_version = b.version.clone().unwrap_or_else(|| s.version.clone());
+    if (want_flavor.as_str(), want_version.as_str()) != (s.flavor.as_str(), s.version.as_str()) {
         if m.is_alive() {
             return Err(ApiError::new(
                 StatusCode::CONFLICT,
                 "Stop the server before changing the version",
             ));
         }
-        let new_flavor = versions::validate_flavor(&new_flavor)?.to_string();
-        s.version = if new_version.is_empty() {
+        let new_flavor = versions::validate_flavor(&want_flavor)?.to_string();
+        new_version = Some(if want_version.is_empty() {
             String::new()
         } else {
-            config::validate_version(&new_version)?
-        };
+            config::validate_version(&want_version)?
+        });
         if new_flavor != s.flavor {
             // Another server type changes the world layout / drops mod blocks: keep a way back
             let mm = m.clone();
@@ -572,14 +582,36 @@ async fn update_settings(Path(sid): Path<String>, body: Bytes) -> ApiResult {
                     ));
                 }
             }
-            s.flavor = new_flavor;
+            new_flavor_set = Some(new_flavor);
         }
     }
     if let Some(on) = b.map_enabled {
-        s.map_enabled = on;
         m.map_enabled.store(on, std::sync::atomic::Ordering::SeqCst); // public map page follows immediately
     }
-    config::save_settings(&s, &m.inst).map_err(Error::from)?;
+    if let Some(on) = b.advancement_fireworks {
+        m.fireworks.store(on, std::sync::atomic::Ordering::SeqCst);
+    }
+    config::update_settings(&m.inst, move |s| {
+        if let Some(v) = min_ram {
+            s.min_ram = v;
+        }
+        if let Some(v) = max_ram {
+            s.max_ram = v;
+        }
+        if let Some(v) = new_version {
+            s.version = v;
+        }
+        if let Some(v) = new_flavor_set {
+            s.flavor = v;
+        }
+        if let Some(on) = b.map_enabled {
+            s.map_enabled = on;
+        }
+        if let Some(on) = b.advancement_fireworks {
+            s.advancement_fireworks = on;
+        }
+    })
+    .map_err(Error::from)?;
     m.emit_status();
     ok()
 }
@@ -910,6 +942,18 @@ async fn download_backup(Path((sid, name)): Path<(String, String)>) -> ApiResult
         .ok_or_else(|| ApiError::new(StatusCode::NOT_FOUND, "Backup not found"))
 }
 
+async fn delete_backup(Path((sid, name)): Path<(String, String)>) -> ApiResult {
+    let m = server(&sid)?;
+    json_ok(
+        blocking(move || -> crate::error::Result<Value> {
+            backup::delete_archive(&m.inst, &name)?;
+            m.info(&format!("Archived world {name} deleted."));
+            Ok(json!({"backups": backup::list_backups(&m.inst)}))
+        })
+        .await??,
+    )
+}
+
 async fn restore_backup(Path((sid, name)): Path<(String, String)>) -> ApiResult {
     let m = server(&sid)?;
     match m.restore(&name) {
@@ -1019,18 +1063,23 @@ async fn new_world(Path(sid): Path<String>, body: Bytes) -> ApiResult {
 
 // ---------- data packs ----------
 
+fn check_idle(m: &Arc<ServerManager>) -> Result<(), ApiError> {
+    match m.task() {
+        Some(task) => Err(ApiError::new(
+            StatusCode::CONFLICT,
+            format!("Another action is running: {task}"),
+        )),
+        None => Ok(()),
+    }
+}
+
 /// Send a /datapack or /reload command, then save until level.dat shows the result.
 async fn apply_online(
     m: &Arc<ServerManager>,
     cmd: &str,
     expect: impl Fn(&datapacks::PackState) -> bool,
 ) -> Result<bool, ApiError> {
-    if let Some(task) = m.task() {
-        return Err(ApiError::new(
-            StatusCode::CONFLICT,
-            format!("Another action is running: {task}"),
-        ));
-    }
+    check_idle(m)?;
     m.send_command(cmd)?;
     for _ in 0..3 {
         // the reload behind the command runs asynchronously
@@ -1050,13 +1099,26 @@ async fn apply_online(
     Ok(false)
 }
 
+/// Refuse switching on a pack while the one it needs is off. Updating an installed copy is no switch.
+async fn check_switch_on(m: &Arc<ServerManager>, name: &str, update: bool) -> Result<(), ApiError> {
+    let (inst, n) = (m.inst.clone(), name.to_string());
+    blocking(move || {
+        if update && datapacks::path_of(&inst, &n).is_ok() {
+            return Ok(());
+        }
+        datapacks::check_switch_on(&inst, &n)
+    })
+    .await??;
+    Ok(())
+}
+
 /// Copy library -> world; while running, /reload so Minecraft picks it up.
 async fn install_pack(m: &Arc<ServerManager>, name: &str) -> Result<(), ApiError> {
     let is_online = online(m)?;
     let (inst, n) = (m.inst.clone(), name.to_string());
     blocking(move || datapacks::install(&inst, &n)).await??;
     if is_online {
-        let pid = datapacks::pack_id(name);
+        let pid = datapacks::pack_id(&m.inst, name);
         // /reload discovers new packs and enables them (a pack disabled before stays disabled)
         let ok = apply_online(m, "minecraft:reload", |st| {
             st.0.contains(&pid) || st.1.contains(&pid)
@@ -1122,13 +1184,38 @@ async fn upload_datapack(
     let _ = std::fs::remove_file(&tmp);
     result?;
     m.info(&format!("Data pack {} added to the library.", q.name));
-    install_pack(&m, &q.name).await?;
+    // A pack whose required pack is off only goes into the library
+    if check_switch_on(&m, &q.name, true).await.is_ok() {
+        install_pack(&m, &q.name).await?;
+    }
     packs(&m).await
 }
 
 async fn install_datapack(Path((sid, name)): Path<(String, String)>) -> ApiResult {
     let m = server(&sid)?;
+    check_switch_on(&m, &name, true).await?;
     install_pack(&m, &name).await?;
+    packs(&m).await
+}
+
+/// Update every outdated pack of this world with a single /reload (each one freezes the server briefly).
+async fn update_datapacks(Path(sid): Path<String>) -> ApiResult {
+    let m = server(&sid)?;
+    let is_online = online(&m)?;
+    check_idle(&m)?; // before copying: afterwards the packs no longer count as outdated
+    let inst = m.inst.clone();
+    let (done, result) = blocking(move || datapacks::update_all(&inst)).await?;
+    if !done.is_empty() {
+        let note = if !is_online {
+            ", loaded on next start."
+        } else if apply_online(&m, "minecraft:reload", |_| true).await? {
+            " and reloaded."
+        } else {
+            ": see the console for errors."
+        };
+        m.info(&format!("Data packs updated ({}){note}", done.join(", ")));
+    }
+    result?;
     packs(&m).await
 }
 
@@ -1144,11 +1231,22 @@ async fn toggle_datapack(Path((sid, name)): Path<(String, String)>, body: Bytes)
     let m = server(&sid)?;
     let b: EnabledBody = parse(&body)?;
     datapacks::path_of(&m.inst, &name)?;
-    if online(&m)? {
-        let pid = datapacks::pack_id(&name);
-        let verb = if b.enabled { "enable" } else { "disable" };
-        let enabled = b.enabled;
-        let ok = apply_online(&m, &format!("minecraft:datapack {verb} \"{pid}\""), |st| {
+    let is_online = online(&m)?;
+    if b.enabled {
+        check_switch_on(&m, &name, false).await?;
+    } else {
+        switch_off_dependents(&m, is_online, &name).await?;
+    }
+    set_pack(&m, is_online, &name, b.enabled).await?;
+    packs(&m).await
+}
+
+/// Switch an installed pack on or off: by command while running, else in level.dat.
+async fn set_pack(m: &Arc<ServerManager>, is_online: bool, name: &str, enabled: bool) -> Result<(), ApiError> {
+    if is_online {
+        let pid = datapacks::pack_id(&m.inst, name);
+        let verb = if enabled { "enable" } else { "disable" };
+        let ok = apply_online(m, &format!("minecraft:datapack {verb} \"{pid}\""), |st| {
             st.0.contains(&pid) == enabled
         })
         .await?;
@@ -1160,11 +1258,20 @@ async fn toggle_datapack(Path((sid, name)): Path<(String, String)>, body: Bytes)
         }
         m.info(&format!("Data pack {name} {verb}d."));
     } else {
-        let (inst, n) = (m.inst.clone(), name.clone());
-        let msg = blocking(move || datapacks::set_enabled_offline(&inst, &n, b.enabled)).await??;
+        let (inst, n) = (m.inst.clone(), name.to_string());
+        let msg = blocking(move || datapacks::set_enabled_offline(&inst, &n, enabled)).await??;
         m.info(&msg);
     }
-    packs(&m).await
+    Ok(())
+}
+
+/// Packs that need `name` go off before it does; an error leaves `name` on.
+async fn switch_off_dependents(m: &Arc<ServerManager>, is_online: bool, name: &str) -> Result<(), ApiError> {
+    let (inst, n) = (m.inst.clone(), name.to_string());
+    for user in blocking(move || datapacks::dependents(&inst, &n)).await? {
+        set_pack(m, is_online, &user, false).await?;
+    }
+    Ok(())
 }
 
 async fn uninstall_datapack(Path((sid, name)): Path<(String, String)>) -> ApiResult {
@@ -1175,6 +1282,8 @@ async fn uninstall_datapack(Path((sid, name)): Path<(String, String)>) -> ApiRes
             "Stop the server before removing a data pack from the world (or disable it)",
         ));
     }
+    datapacks::path_of(&m.inst, &name)?;
+    switch_off_dependents(&m, false, &name).await?;
     let (inst, n) = (m.inst.clone(), name.clone());
     blocking(move || datapacks::uninstall(&inst, &n)).await??;
     m.info(&format!("Data pack {name} removed from the world."));
@@ -1622,7 +1731,7 @@ pub fn router() -> Router {
         .route("/players/{name}/action", post(player_action))
         .route("/backups", post(create_backup).get(get_backups))
         .route("/backups/upload", post(upload_world))
-        .route("/backups/{name}", get(download_backup))
+        .route("/backups/{name}", get(download_backup).delete(delete_backup))
         .route("/backups/{name}/restore", post(restore_backup))
         .route("/map/render", post(render_map))
         .route("/waypoints", get(list_waypoints).post(create_waypoint))
@@ -1633,6 +1742,7 @@ pub fn router() -> Router {
         .route("/world/new", post(new_world))
         .route("/datapacks", get(list_datapacks))
         .route("/datapacks/upload", post(upload_datapack))
+        .route("/datapacks/update-all", post(update_datapacks))
         .route("/datapacks/{name}/icon", get(datapack_icon))
         .route("/datapacks/{name}/install", post(install_datapack))
         .route("/datapacks/{name}/adopt", post(adopt_datapack))
@@ -1656,6 +1766,10 @@ pub fn router() -> Router {
     let protected = Router::new()
         .route("/api/versions", get(list_versions))
         .route("/api/versions/{flavor}/{version}", delete(delete_version))
+        .route(
+            "/api/versions/{flavor}/{version}/up-to-date",
+            get(version_up_to_date),
+        )
         .route("/api/servers", get(list_servers).post(create_server))
         .route(
             "/api/servers/{sid}",

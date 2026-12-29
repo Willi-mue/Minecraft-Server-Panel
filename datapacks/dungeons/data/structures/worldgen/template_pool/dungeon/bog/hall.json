@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/bog/hall_1",
+        "processors": "structures:dungeon_bog",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "structures:dungeon/bog/cap"
+}

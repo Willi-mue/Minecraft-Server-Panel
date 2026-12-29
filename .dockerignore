@@ -5,5 +5,7 @@
 data
 screenshots
 *.md
+datapacks/tools
+datapacks/*.md
 mapgen/target
 panel/target

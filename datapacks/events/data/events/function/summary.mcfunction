@@ -1,0 +1,6 @@
+# Morning after a blood moon: our kill count, plus the top names of `nightly` when that pack is installed
+tellraw @a[scores={lang.de=1}] [{text: "☾ ", color: "dark_red"}, {text: "Blutmond-Bilanz: ", color: "yellow"}, {score: {name: "#bm", objective: "events.state"}, color: "white"}, {text: " Mobs besiegt", color: "gray"}]
+tellraw @a[scores={lang.de=0}] [{text: "☾ ", color: "dark_red"}, {text: "Blood moon report: ", color: "yellow"}, {score: {name: "#bm", objective: "events.state"}, color: "white"}, {text: " mobs defeated", color: "gray"}]
+execute if data storage nightly:last r.kills run tellraw @a[scores={lang.de=1}] [{text: "  ⚔ Meiste Mobs besiegt: ", color: "gray"}, {nbt: "r.kills.name", storage: "nightly:last", interpret: true, color: "gold"}, {text: " (", color: "gray"}, {nbt: "r.kills.n", storage: "nightly:last", color: "white"}, {text: ")", color: "gray"}]
+execute if data storage nightly:last r.kills run tellraw @a[scores={lang.de=0}] [{text: "  ⚔ Most mobs defeated: ", color: "gray"}, {nbt: "r.kills.name", storage: "nightly:last", interpret: true, color: "gold"}, {text: " (", color: "gray"}, {nbt: "r.kills.n", storage: "nightly:last", color: "white"}, {text: ")", color: "gray"}]
+scoreboard players set #bm events.state 0

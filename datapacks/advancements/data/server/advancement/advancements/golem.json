@@ -1,0 +1,28 @@
+{
+  "parent": "server:advancements/baby",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_block"
+    },
+    "title": "Der Klügere gibt nach",
+    "description": "Lass dich von einem Eisengolem verprügeln",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:iron_golem"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/golem"
+  }
+}

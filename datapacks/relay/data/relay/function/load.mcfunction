@@ -1,5 +1,7 @@
-# Language of the chat messages: lang.de 0 = English (default), 1 = German; shared by all packs
+# Language of the chat messages: lang.de 0 = English, 1 = German (default); lang.left = left the
+# server since the last hello; shared by all packs
 scoreboard objectives add lang.de dummy
+scoreboard objectives add lang.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add deutsch trigger
 scoreboard objectives add english trigger
 # #phase run.state belongs to the pack "run" (0 ready, 1 running, 2 paused, 3 over); without that pack it is not set
@@ -26,5 +28,5 @@ scoreboard players add #left relay.tmp 0
 # own[] = the players' own belongings, due[] = items still to be handed out
 execute unless data storage relay:bag own run data modify storage relay:bag own set value []
 execute unless data storage relay:bag due run data modify storage relay:bag due set value []
-bossbar add relay:turn {text: "Relay"}
-bossbar set relay:turn color yellow
+# From older versions of this pack
+bossbar remove relay:turn

@@ -33,7 +33,9 @@ scoreboard players set #tries relay.tmp 200
 tag @s add relay.food
 function relay:respawn with storage relay:bag body.respawn
 execute at @s run tp @a[tag=relay.w, tag=!relay.new] ^ ^2 ^-4
-bossbar set relay:turn name [{text: "➜ ", color: "gold"}, {selector: "@s", color: "yellow"}]
+# Row in the list of the pack "run"
+function run:hud/label {id: "relay", pos: 4, en: [{text: "⚑ ", color: "gold"}, {selector: "@s", color: "yellow"}], de: [{text: "⚑ ", color: "gold"}, {selector: "@s", color: "yellow"}]}
 tellraw @a[scores={lang.de=0}] [{"text": "➜ ", "color": "gold"}, {"selector": "@s", "color": "gold"}, {"text": " is running now!", "color": "yellow"}]
 tellraw @a[scores={lang.de=1}] [{"text": "➜ ", "color": "gold"}, {"selector": "@s", "color": "gold"}, {"text": " läuft jetzt!", "color": "yellow"}]
 execute as @a at @s run playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1.4
+function server:relay/took

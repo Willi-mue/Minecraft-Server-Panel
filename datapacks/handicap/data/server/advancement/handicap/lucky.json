@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:rabbit_foot"
+    },
+    "title": "Glück gehabt",
+    "description": "Werde alle Handicaps auf einmal los",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:handicap/got/lucky"
+  }
+}

@@ -186,6 +186,10 @@ fn slug(name: &str) -> String {
     if s.is_empty() { "server".into() } else { s }
 }
 
+fn taken_on_disk(sid: &str) -> bool {
+    Instance::new(sid).root().exists()
+}
+
 /// Register a new instance and create its folders. The caller writes its settings.
 pub fn create(name: &str) -> Result<Instance> {
     let name = validate_name(name)?;
@@ -193,7 +197,9 @@ pub fn create(name: &str) -> Result<Instance> {
     let mut entries = read();
     let base = slug(&name);
     let (mut sid, mut n) = (base.clone(), 2);
-    while entries.iter().any(|e| e.id == sid) || sid == MAIN_ID {
+    // A world left behind by a failed delete must not be inherited. Kept backups are: a new server
+    // with the old name is how to get at them in the panel.
+    while entries.iter().any(|e| e.id == sid) || sid == MAIN_ID || taken_on_disk(&sid) {
         sid = format!("{base}-{n}");
         n += 1;
     }
@@ -226,8 +232,24 @@ pub fn remove(inst: &Instance) -> Result<()> {
         let entries: Vec<Entry> = read().into_iter().filter(|e| e.id != inst.id).collect();
         write(&entries)?;
     }
-    let _ = std::fs::remove_dir_all(inst.root());
-    Ok(())
+    // The entry is already gone, so a failure leaves an unlisted folder: say where it is, and
+    // that `create` won't reuse it (`taken_on_disk`).
+    match std::fs::remove_dir_all(inst.root()) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => {
+            let msg = format!(
+                "Server was removed from the list, but its folder {} could not be deleted ({e}). \
+                 Delete it by hand; a new server with this name will get a different id.",
+                inst.root().display()
+            );
+            Err(if crate::error::is_in_use(&e) {
+                Error::InUse(msg)
+            } else {
+                Error::Invalid(msg)
+            })
+        }
+    }
 }
 
 // ---------- game ports ----------
@@ -328,6 +350,16 @@ mod tests {
         assert!(get(&a.id).is_err());
         assert!(remove(&Instance::main()).is_err());
         assert_eq!(slug("!!!"), "server");
+    }
+
+    #[test]
+    fn create_skips_leftover_folders() {
+        let _t = crate::testutil::data_dir();
+        // a folder a failed delete left behind; backups that a delete keeps stay reachable
+        std::fs::create_dir_all(Instance::new("old-world").root()).unwrap();
+        std::fs::create_dir_all(Instance::new("kept").backup_dir()).unwrap();
+        assert_eq!(create("Old World").unwrap().id, "old-world-2");
+        assert_eq!(create("Kept").unwrap().id, "kept");
     }
 
     #[test]

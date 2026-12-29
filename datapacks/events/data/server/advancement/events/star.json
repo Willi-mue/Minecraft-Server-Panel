@@ -1,0 +1,19 @@
+{
+  "parent": "server:events/blood_moon",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": "Sternenfänger",
+    "description": "Heb die Beute einer Sternschnuppe auf",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:events/got/star"
+  }
+}

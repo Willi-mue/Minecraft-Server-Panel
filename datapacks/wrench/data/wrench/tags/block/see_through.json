@@ -1,0 +1,23 @@
+{
+  "values": [
+    "#minecraft:air",
+    "#minecraft:replaceable",
+    "#minecraft:buttons",
+    "#minecraft:all_signs",
+    "#minecraft:rails",
+    "#minecraft:flowers",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:copper_torch",
+    "minecraft:copper_wall_torch",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:redstone_wire",
+    "minecraft:tripwire",
+    "minecraft:lever",
+    "minecraft:ladder",
+    "minecraft:structure_void"
+  ]
+}

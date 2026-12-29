@@ -1,0 +1,3 @@
+# A trial key inside: it has no recipe and no use of its own, so a filled bottle cannot be crafted
+# away, brewed or thrown. With a full inventory it drops at the player's feet.
+$give @s minecraft:trial_key[minecraft:item_model="minecraft:experience_bottle", minecraft:item_name="XP-Flasche", minecraft:lore=[{text: "$(xp) XP", color: "green", italic: false}, {text: "Reicht von 0 bis Level $(level)", color: "gray", italic: false}], minecraft:rarity="uncommon", minecraft:enchantment_glint_override=true, minecraft:max_stack_size=1, minecraft:consumable={animation: "drink", sound: "minecraft:entity.generic.drink", has_consume_particles: false}, minecraft:use_remainder={id: "minecraft:glass_bottle"}, minecraft:custom_data={xpbottle: {xp: $(xp)}}]

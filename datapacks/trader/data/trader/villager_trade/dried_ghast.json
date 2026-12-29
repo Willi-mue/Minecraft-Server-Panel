@@ -1,0 +1,27 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 56
+  },
+  "additional_wants": {
+    "id": "minecraft:diamond",
+    "count": 3
+  },
+  "gives": {
+    "id": "minecraft:dried_ghast",
+    "count": 1
+  },
+  "max_uses": 1,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:entity_tags": {
+        "any_of": [
+          "trader.dried_ghast"
+        ]
+      }
+    }
+  }
+}

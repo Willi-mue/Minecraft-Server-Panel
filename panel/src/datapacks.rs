@@ -3,16 +3,21 @@
 //! - Library: `<DATA_DIR>/datapacks/` keeps every uploaded pack, independent of the world (survives
 //!   "New world" and restores) and shared by all servers of the panel.
 //! - World: `<world>/datapacks/` holds copies of the installed packs; this is what Minecraft loads.
+//!   A folder pack is put there as `<name>.zip`: Minecraft reads every single file of a folder on each
+//!   `/reload`, which takes so long on a Docker Desktop mount that Paper stops the server. The panel
+//!   still calls the pack `<name>`. `zip_folders` converts folders before each start.
 //! - Enabled/disabled is per world and lives in level.dat (`Data.DataPacks.Enabled/Disabled`, ids
 //!   like `file/<name>`). A pack in the world folder that is in neither list is new and gets enabled
 //!   on the next start or `/reload`. While the server runs, packs are switched with `/datapack`;
 //!   while it is stopped, level.dat is edited directly.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{LazyLock, Mutex};
+use std::time::SystemTime;
 
 use regex::Regex;
 use serde_json::{Value, json};
@@ -22,8 +27,8 @@ use crate::config::cfg;
 use crate::error::{Error, Result};
 use crate::instances::Instance;
 use crate::nbt::{self, Compound, Tag};
-use crate::util::{copy_tree, remove_path, strip_bom, walk_files, with_suffix};
-use crate::{backup, invalid, world};
+use crate::util::{copy_tree, lock, remove_path, strip_bom, with_suffix};
+use crate::{backup, invalid, warn, world};
 
 pub const MAX_UPLOAD: u64 = 100 * 1024 * 1024;
 // No quotes or backslashes (the name goes into a quoted console command), no path separators
@@ -41,8 +46,39 @@ pub fn folder(inst: &Instance) -> PathBuf {
         .join("datapacks")
 }
 
-pub fn pack_id(name: &str) -> String {
-    format!("file/{name}")
+/// The pack's id in level.dat and for `/datapack`.
+pub fn pack_id(inst: &Instance, name: &str) -> String {
+    file_id(&world_file(inst, name))
+}
+
+fn file_id(path: &Path) -> String {
+    format!("file/{}", path.file_name().unwrap_or_default().to_string_lossy())
+}
+
+/// Where a pack lies in the world: a folder pack of the library as zip, unless the world still has the folder.
+fn world_file(inst: &Instance, name: &str) -> PathBuf {
+    let path = folder(inst).join(name);
+    if library().join(name).is_dir() && !path.is_dir() {
+        return with_suffix(&path, ".zip");
+    }
+    path
+}
+
+/// The world's packs by their name in the panel (the reverse of `world_file`).
+fn world_entries(inst: &Instance) -> BTreeMap<String, PathBuf> {
+    let packs = entries(&folder(inst));
+    let name_of = |file: &String| match file.strip_suffix(".zip") {
+        Some(n) if library().join(n).is_dir() && !packs.contains_key(n) => n.to_string(),
+        _ => file.clone(),
+    };
+    packs.iter().map(|(f, p)| (name_of(f), p.clone())).collect()
+}
+
+/// The library's packs. A folder wins over a zip of the same name: both would be the same file in the world.
+fn library_entries() -> BTreeMap<String, PathBuf> {
+    let packs = entries(&library());
+    let hidden = |f: &str| f.strip_suffix(".zip").is_some_and(|n| packs.get(n).is_some_and(|p| p.is_dir()));
+    packs.iter().filter(|(f, _)| !hidden(f)).map(|(f, p)| (f.clone(), p.clone())).collect()
 }
 
 pub fn validate_name(name: &str) -> Result<String> {
@@ -56,8 +92,8 @@ pub fn validate_name(name: &str) -> Result<String> {
     Ok(name.to_string())
 }
 
-fn existing(base: &Path, name: &str, where_: &str) -> Result<PathBuf> {
-    let path = base.join(validate_name(name)?);
+fn existing(path: PathBuf, name: &str, where_: &str) -> Result<PathBuf> {
+    validate_name(name)?;
     if !path.exists() {
         return Err(Error::NotFound(format!(
             "Data pack {name} is not in the {where_}"
@@ -68,11 +104,11 @@ fn existing(base: &Path, name: &str, where_: &str) -> Result<PathBuf> {
 
 /// Installed copy in the world.
 pub fn path_of(inst: &Instance, name: &str) -> Result<PathBuf> {
-    existing(&folder(inst), name, "world")
+    existing(world_file(inst, name), name, "world")
 }
 
 pub fn library_path(name: &str) -> Result<PathBuf> {
-    existing(&library(), name, "library")
+    existing(library().join(name), name, "library")
 }
 
 // ---------- reading ----------
@@ -134,7 +170,7 @@ pub fn icon(inst: &Instance, name: &str) -> Result<Vec<u8>> {
     }
 }
 
-/// Optional `"panel": {"title", "category"}` section of pack.mcmeta (ignored by Minecraft).
+/// Optional `"panel": {"title", "category", "requires"}` section of pack.mcmeta (ignored by Minecraft).
 fn panel_field(meta: Option<&Value>, key: &str) -> String {
     meta.and_then(|m| m.get("panel"))
         .and_then(|p| p.get(key))
@@ -143,38 +179,114 @@ fn panel_field(meta: Option<&Value>, key: &str) -> String {
         .unwrap_or_default()
 }
 
-fn files(path: &Path) -> Vec<PathBuf> {
-    if path.is_file() {
-        vec![path.to_path_buf()]
-    } else {
-        walk_files(path)
-    }
-}
+/// Files of a pack with mtime and size, sorted by path: unchanged stamps mean unchanged content.
+type Files = Vec<(PathBuf, Option<SystemTime>, u64)>;
 
-fn size(path: &Path) -> u64 {
-    files(path)
-        .iter()
-        .filter_map(|p| fs::metadata(p).ok())
-        .map(|m| m.len())
-        .sum()
-}
-
-fn digest(path: &Path) -> String {
-    let mut h = Sha1::new();
-    let is_dir = path.is_dir();
-    for p in files(path) {
-        if is_dir {
-            h.update(
-                p.strip_prefix(path)
-                    .unwrap_or(&p)
-                    .to_string_lossy()
-                    .replace('\\', "/")
-                    .as_bytes(),
-            );
+fn files(path: &Path) -> Files {
+    fn walk(dir: &Path, out: &mut Files) {
+        let Ok(rd) = fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            // Not fs::metadata(path): on a Docker Desktop mount that looks up every parent folder again
+            match e.metadata() {
+                Ok(m) if m.is_dir() => walk(&e.path(), out),
+                Ok(m) if m.is_file() => out.push((e.path(), m.modified().ok(), m.len())),
+                _ => {}
+            }
         }
-        h.update(fs::read(&p).unwrap_or_default());
     }
-    hex::encode(h.finalize())
+    let mut out = vec![];
+    match fs::metadata(path) {
+        Ok(m) if m.is_file() => out.push((path.to_path_buf(), m.modified().ok(), m.len())),
+        _ => walk(path, &mut out),
+    }
+    out.sort();
+    out
+}
+
+fn size(files: &Files) -> u64 {
+    files.iter().map(|f| f.2).sum()
+}
+
+/// Whether two packs differ. Two folders (or two zips) of different size do, without reading
+/// anything; a folder and a zip are compared by the files in them.
+fn differs(a: (&Path, &Files), b: (&Path, &Files)) -> bool {
+    (a.0.is_dir() == b.0.is_dir() && size(a.1) != size(b.1)) || digest(a.0, a.1) != digest(b.0, b.1)
+}
+
+/// Last digest per pack path, valid while the pack's files keep their stamps.
+static DIGESTS: LazyLock<Mutex<HashMap<PathBuf, (Files, String)>>> =
+    LazyLock::new(Default::default);
+
+fn digest(path: &Path, files: &Files) -> String {
+    if let Some((_, d)) = lock(&DIGESTS).get(path).filter(|(f, _)| f == files) {
+        return d.clone();
+    }
+    let parts = if path.is_dir() {
+        parallel(files, |(p, _, _)| hash_file(&inner_name(path, p), fs::File::open(p).ok()?))
+            .into_iter()
+            .collect()
+    } else {
+        zip_parts(path)
+    };
+    // An unreadable file must not be remembered: it may be readable next time
+    let Some(parts) = parts else {
+        return String::new();
+    };
+    let mut h = Sha1::new();
+    for part in parts {
+        h.update(part);
+    }
+    let d = hex::encode(h.finalize());
+    lock(&DIGESTS).insert(path.to_path_buf(), (files.clone(), d.clone()));
+    d
+}
+
+/// Name of a folder pack's file as it is in a zip.
+fn inner_name(pack: &Path, file: &Path) -> String {
+    file.strip_prefix(pack).unwrap_or(file).to_string_lossy().replace('\\', "/")
+}
+
+/// Hash of one file of a pack with its name. Streams, so big packs never sit in RAM.
+fn hash_file(name: &str, mut content: impl Read) -> Option<Vec<u8>> {
+    let mut h = Sha1::new();
+    h.update(name.as_bytes());
+    h.update([0]);
+    std::io::copy(&mut content, &mut h).ok()?;
+    Some(h.finalize().to_vec())
+}
+
+/// `hash_file` of every file in a zip, in the order `files` gives them for the same folder.
+fn zip_parts(path: &Path) -> Option<Vec<Vec<u8>>> {
+    let mut zf = zip::ZipArchive::new(fs::File::open(path).ok()?).ok()?;
+    let mut names: Vec<String> = zf.file_names().filter_map(|n| n.ok().map(|n| n.to_string())).collect();
+    names.retain(|n| !n.ends_with('/'));
+    names.sort_by(|a, b| Path::new(a).cmp(Path::new(b)));
+    names.iter().map(|n| hash_file(n, zf.by_name(n).ok()?)).collect()
+}
+
+/// Map over `items` on up to 8 threads, keeping the order. Opening a file on a Docker Desktop mount
+/// takes milliseconds of waiting, and packs have hundreds of small files.
+fn parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = AtomicUsize::new(0);
+    let mut out: Vec<(usize, R)> = std::thread::scope(|s| {
+        let workers: Vec<_> = (0..items.len().min(8))
+            .map(|_| {
+                s.spawn(|| {
+                    let mut part = vec![];
+                    loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        let Some(item) = items.get(i) else {
+                            return part;
+                        };
+                        part.push((i, f(item)));
+                    }
+                })
+            })
+            .collect();
+        workers.into_iter().flat_map(|w| w.join().unwrap()).collect()
+    });
+    out.sort_by_key(|(i, _)| *i);
+    out.into_iter().map(|(_, r)| r).collect()
 }
 
 fn entries(base: &Path) -> BTreeMap<String, PathBuf> {
@@ -186,8 +298,8 @@ fn entries(base: &Path) -> BTreeMap<String, PathBuf> {
         .filter_map(|p| {
             let name = p.file_name()?.to_str()?.to_string();
             let zip = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
-            ((p.is_dir() || zip) && NAME_RE.is_match(&name) && !name.starts_with('.'))
-                .then_some((name, p))
+            // Also leaves out `.tmp`: a copy in progress
+            ((p.is_dir() || zip) && validate_name(&name).is_ok()).then_some((name, p))
         })
         .collect()
 }
@@ -266,8 +378,8 @@ fn experiments(st: &Option<PackState>) -> Value {
 /// start) / None (not installed in this world).
 pub fn list_packs(inst: &Instance) -> Value {
     let st = state(inst).ok().flatten();
-    let lib = entries(&library());
-    let in_world = entries(&folder(inst));
+    let lib = library_entries();
+    let in_world = world_entries(inst);
     let mut names: Vec<&String> = lib
         .keys()
         .chain(in_world.keys())
@@ -275,52 +387,114 @@ pub fn list_packs(inst: &Instance) -> Value {
         .into_iter()
         .collect();
     names.sort_by_key(|n| n.to_lowercase());
-    let packs: Vec<Value> = names
-        .into_iter()
-        .map(|name| {
-            let src = lib.get(name).or_else(|| in_world.get(name)).unwrap();
-            let meta = mcmeta(src);
-            let pid = pack_id(name);
-            let status = if !in_world.contains_key(name) {
-                Value::Null
-            } else {
-                match &st {
-                    Some((en, dis)) if en.contains(&pid) || dis.contains(&pid) => {
-                        json!(if en.contains(&pid) {
-                            "enabled"
-                        } else {
-                            "disabled"
-                        })
-                    }
-                    _ => json!("new"),
+    let mut packs = parallel(&names, |&name| {
+        let (in_lib, installed) = (lib.get(name), in_world.get(name));
+        let src = in_lib.or(installed).unwrap();
+        let src_files = files(src);
+        let meta = mcmeta(src);
+        let status = if let Some(path) = installed {
+            let pid = file_id(path);
+            match &st {
+                Some((en, dis)) if en.contains(&pid) || dis.contains(&pid) => {
+                    json!(if en.contains(&pid) {
+                        "enabled"
+                    } else {
+                        "disabled"
+                    })
                 }
-            };
-            let desc = meta
-                .as_ref()
-                .and_then(|m| m.get("pack"))
-                .filter(|p| p.is_object())
-                .map(|p| text(p.get("description").unwrap_or(&json!(""))))
-                .unwrap_or_default();
-            json!({
-                "name": name,
-                "in_library": lib.contains_key(name),
-                "installed": in_world.contains_key(name),
-                "status": status,
-                // Library has a different version than the world: offer to update the world copy
-                "outdated": match (lib.get(name), in_world.get(name)) {
-                    (Some(a), Some(b)) => digest(a) != digest(b),
-                    _ => false,
-                },
-                "valid": meta.is_some(),
-                "title": panel_field(meta.as_ref(), "title"),
-                "category": panel_field(meta.as_ref(), "category"),
-                "icon": has_icon(src),
-                "description": desc.chars().take(300).collect::<String>(),
-                "size_kb": (size(src) as f64 / 1024.0).round() as u64,
-            })
+                _ => json!("new"),
+            }
+        } else {
+            Value::Null
+        };
+        let desc = meta
+            .as_ref()
+            .and_then(|m| m.get("pack"))
+            .filter(|p| p.is_object())
+            .map(|p| text(p.get("description").unwrap_or(&json!(""))))
+            .unwrap_or_default();
+        json!({
+            "name": name,
+            "in_library": lib.contains_key(name),
+            "installed": in_world.contains_key(name),
+            "status": status,
+            // Library has a different version than the world: offer to update the world copy
+            "outdated": match (in_lib, installed) {
+                (Some(a), Some(b)) => differs((a, &src_files), (b, &files(b))),
+                _ => false,
+            },
+            "valid": meta.is_some(),
+            "title": panel_field(meta.as_ref(), "title"),
+            "category": panel_field(meta.as_ref(), "category"),
+            "requires": panel_field(meta.as_ref(), "requires"),
+            "icon": has_icon(src),
+            "description": desc.chars().take(300).collect::<String>(),
+            "size_kb": (size(&src_files) as f64 / 1024.0).round() as u64,
         })
-        .collect();
+    });
+    // `requires` names a folder pack; one that was uploaded as zip will do as well
+    for p in &mut packs {
+        let need = p["requires"].as_str().unwrap_or_default().to_string();
+        let as_zip = format!("{need}.zip");
+        if !names.contains(&&need) && names.contains(&&as_zip) {
+            p["requires"] = json!(as_zip);
+        }
+    }
     json!({"world": st.is_some(), "packs": packs, "experiments": experiments(&st)})
+}
+
+/// On in this world, or will be on the next start.
+fn is_on(p: &Value) -> bool {
+    p["installed"] == json!(true) && p["status"] != json!("disabled")
+}
+
+/// `panel.requires` names a pack that must be on first: refuse switching a pack on without it.
+pub fn check_switch_on(inst: &Instance, name: &str) -> Result<()> {
+    let list = list_packs(inst);
+    let packs = list["packs"].as_array().unwrap();
+    let need = packs
+        .iter()
+        .find(|p| p["name"] == json!(name))
+        .and_then(|p| p["requires"].as_str())
+        .unwrap_or_default();
+    let needed = packs.iter().find(|p| p["name"] == json!(need));
+    if need.is_empty() || needed.is_some_and(is_on) {
+        return Ok(());
+    }
+    let title = needed.and_then(|p| p["title"].as_str()).filter(|t| !t.is_empty());
+    invalid!("Switch on first: {}", title.unwrap_or(need))
+}
+
+/// The packs that are on and need `name` (directly or through another pack), in the order to
+/// switch them off: a pack always comes before the one it needs.
+pub fn dependents(inst: &Instance, name: &str) -> Vec<String> {
+    let list = list_packs(inst);
+    let mut found = vec![name.to_string()];
+    let mut i = 0;
+    while i < found.len() {
+        for p in list["packs"].as_array().unwrap() {
+            let user = p["name"].as_str().unwrap_or_default().to_string();
+            if p["requires"] == json!(found[i]) && is_on(p) && !found.contains(&user) {
+                found.push(user);
+            }
+        }
+        i += 1;
+    }
+    found.remove(0);
+    found.reverse();
+    found
+}
+
+/// The packs chosen for a new world must include the ones they require.
+pub fn check_selection(inst: &Instance, names: &[String]) -> Result<()> {
+    for p in list_packs(inst)["packs"].as_array().unwrap() {
+        let field = |key: &str| p[key].as_str().unwrap_or_default().to_string();
+        let (name, need) = (field("name"), field("requires"));
+        if names.contains(&name) && !need.is_empty() && !names.contains(&need) {
+            return invalid!("Data pack {name} needs {need}: select it too");
+        }
+    }
+    Ok(())
 }
 
 // ---------- library ----------
@@ -334,10 +508,10 @@ pub fn add_upload(name: &str, src: &Path) -> Result<PathBuf> {
     }
     check_zip(src)?;
     let target = library().join(name);
-    if target.is_dir() {
-        return Err(Error::Exists(format!(
-            "A folder pack named {name} is already in the library"
-        )));
+    for dir in [name, &name[..name.len() - 4]] {
+        if library().join(dir).is_dir() {
+            return Err(Error::Exists(format!("A folder pack named {dir} is already in the library")));
+        }
     }
     fs::create_dir_all(library())?;
     if fs::rename(src, &target).is_err() {
@@ -386,9 +560,54 @@ fn copy(src: &Path, target: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Zip a folder pack, replacing the target via a temporary name.
+fn zip_folder(src: &Path, target: &Path) -> Result<()> {
+    validate_name(&target.file_name().unwrap_or_default().to_string_lossy())?; // the suffix may make it too long
+    let tmp = with_suffix(target, ".tmp");
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let mut zw = zip::ZipWriter::new(fs::File::create(&tmp)?);
+    // Chunks, so a big pack never sits in RAM
+    for chunk in files(src).chunks(64) {
+        for (file, data) in chunk.iter().zip(parallel(chunk, |f| fs::read(&f.0))) {
+            zw.start_file(inner_name(src, &file.0), zip::write::SimpleFileOptions::default())?;
+            zw.write_all(&data?)?;
+        }
+    }
+    zw.finish()?.sync_all()?;
+    remove_path(target)?;
+    fs::rename(&tmp, target)?;
+    Ok(())
+}
+
 /// Copy a pack that only exists in the world (e.g. from a restored backup) into the library.
 pub fn adopt(inst: &Instance, name: &str) -> Result<()> {
-    copy(&path_of(inst, name)?, &library().join(name))
+    let path = path_of(inst, name)?;
+    if library().join(name).is_dir() {
+        return Err(Error::Exists(format!("Data pack {name} is already in the library")));
+    }
+    copy(&path, &library().join(name))
+}
+
+/// The packs that come with the panel (`datapacks/` next to `app/`) -> library: new ones are added,
+/// changed ones replaced. The user's own packs have other names and stay. Returns the names copied.
+pub fn sync_bundled(source: &Path) -> Vec<String> {
+    let mut copied = vec![];
+    for (name, src) in entries(source) {
+        if mcmeta(&src).is_none() {
+            continue; // tools/
+        }
+        let target = library().join(&name);
+        if target.exists() && !differs((&src, &files(&src)), (&target, &files(&target))) {
+            continue;
+        }
+        match copy(&src, &target) {
+            Ok(()) => copied.push(name),
+            Err(e) => warn!("data pack {name} not copied to the library: {e}"),
+        }
+    }
+    copied
 }
 
 pub fn delete_from_library(name: &str) -> Result<()> {
@@ -400,7 +619,69 @@ pub fn delete_from_library(name: &str) -> Result<()> {
 
 /// Copy the library version into the world (also updates an older installed copy).
 pub fn install(inst: &Instance, name: &str) -> Result<()> {
-    copy(&library_path(name)?, &folder(inst).join(name))
+    let (src, target) = (library_path(name)?, world_file(inst, name));
+    if src.is_dir() && !target.is_dir() {
+        return zip_folder(&src, &target);
+    }
+    copy(&src, &target)
+}
+
+/// Install the library version of every outdated pack in the world. Returns the updated names; an
+/// error ends it, the packs before it stay updated.
+pub fn update_all(inst: &Instance) -> (Vec<String>, Result<()>) {
+    let mut done = vec![];
+    for p in list_packs(inst)["packs"].as_array().unwrap() {
+        if p["outdated"] == json!(true) {
+            let name = p["name"].as_str().unwrap();
+            if let Err(e) = install(inst, name) {
+                return (done, Err(e));
+            }
+            done.push(name.to_string());
+        }
+    }
+    (done, Ok(()))
+}
+
+/// Before a start: turn the world's folder packs into zips (worlds and backups from before, or packs
+/// put there by hand), keeping their place in level.dat's lists. Returns how many were converted.
+pub fn zip_folders(inst: &Instance) -> Result<usize> {
+    let mut done = 0;
+    for (name, path) in entries(&folder(inst)) {
+        let target = with_suffix(&path, ".zip");
+        if !path.is_dir() || mcmeta(&path).is_none() || validate_name(&format!("{name}.zip")).is_err() {
+            continue;
+        }
+        if !target.exists() {
+            zip_folder(&path, &target)?;
+        } else if differs((&path, &files(&path)), (&target, &files(&target))) {
+            continue; // another pack; the same one is left from a conversion that was cut off
+        }
+        rename_id(inst, &format!("file/{name}"), &file_id(&target))?;
+        remove_path(&path)?;
+        done += 1;
+    }
+    Ok(done)
+}
+
+fn rename_id(inst: &Instance, old: &str, new: &str) -> Result<()> {
+    let dat = world::level_dat(inst);
+    if !dat.exists() {
+        return Ok(());
+    }
+    let (root_name, mut root) = nbt::load(&dat)?;
+    let (en, dis) = lists(&mut root);
+    let is = |t: &Tag, id: &str| matches!(t, Tag::String(s) if s == id);
+    if !en.iter().chain(dis.iter()).any(|t| is(t, old)) {
+        return Ok(());
+    }
+    for list in [en, dis] {
+        list.retain(|t| !is(t, new)); // left from an earlier pack of that name
+        for t in list.iter_mut().filter(|t| is(t, old)) {
+            *t = Tag::String(new.to_string());
+        }
+    }
+    nbt::save(&dat, &root_name, &root)?;
+    Ok(())
 }
 
 pub fn uninstall(inst: &Instance, name: &str) -> Result<()> {
@@ -411,8 +692,8 @@ pub fn uninstall(inst: &Instance, name: &str) -> Result<()> {
 /// Before the old world is removed: copy packs that only exist in the world into the library, so
 /// the selected ones can be installed into the new world. Returns the names that are available.
 pub fn prepare_new_world(inst: &Instance, names: &[String]) -> Result<Vec<String>> {
-    let lib = entries(&library());
-    let in_world = entries(&folder(inst));
+    let lib = library_entries();
+    let in_world = world_entries(inst);
     for name in names {
         if !lib.contains_key(name) && in_world.contains_key(name) {
             adopt(inst, name)?;
@@ -435,7 +716,7 @@ pub fn install_many(inst: &Instance, names: &[String]) -> Result<()> {
 /// Edit level.dat while the server is stopped. Returns a message for the log.
 pub fn set_enabled_offline(inst: &Instance, name: &str, enabled: bool) -> Result<String> {
     path_of(inst, name)?;
-    let pid = pack_id(name);
+    let pid = pack_id(inst, name);
     let dat = world::level_dat(inst);
     if !dat.exists() {
         if enabled {
@@ -468,7 +749,6 @@ pub fn set_enabled_offline(inst: &Instance, name: &str, enabled: bool) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
 
     fn pack_zip(path: &Path, mcmeta: Option<&str>) {
         let mut zw = zip::ZipWriter::new(fs::File::create(path).unwrap());
@@ -480,6 +760,30 @@ mod tests {
         zw.start_file("data/x/function/a.mcfunction", o).unwrap();
         zw.write_all(b"say hi").unwrap();
         zw.finish().unwrap();
+    }
+
+    #[test]
+    fn differs_same_size_different_content() {
+        let dir = tempfile::tempdir().unwrap();
+        let (a, b, c) = (dir.path().join("a"), dir.path().join("b"), dir.path().join("c"));
+        for (p, text) in [(&a, "aaaa"), (&b, "bbbb"), (&c, "aaaa")] {
+            fs::create_dir_all(p.join("data")).unwrap();
+            fs::write(p.join("data/f.mcfunction"), text).unwrap();
+        }
+        let differs = |a: &Path, b: &Path| super::differs((a, &files(a)), (b, &files(b)));
+        assert!(differs(&a, &b), "same size, different bytes");
+        assert!(!differs(&a, &c), "identical packs");
+        fs::write(c.join("data/f.mcfunction"), "aaab").unwrap();
+        // Set, not waited for: the clock of some file systems is coarse
+        let f = fs::File::options().write(true).open(c.join("data/f.mcfunction")).unwrap();
+        f.set_modified(SystemTime::now() + std::time::Duration::from_secs(5)).unwrap();
+        assert!(differs(&a, &c), "edited after its digest was remembered");
+        let zip = dir.path().join("z.zip");
+        pack_zip(&zip, None);
+        assert!(differs(&zip, &a));
+        fs::write(a.join("data.txt"), "sorts differently as text than as path").unwrap();
+        zip_folder(&a, &zip).unwrap();
+        assert!(!differs(&zip, &a), "same files, one zipped");
     }
 
     fn level_dat(inst: &Instance) {
@@ -579,6 +883,152 @@ mod tests {
             vec!["mypack"]
         );
         assert!(library().join("mypack/pack.mcmeta").is_file());
+    }
+
+    #[test]
+    fn required_pack() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        for (name, panel) in [
+            ("run", r#"{"title": "Run"}"#),
+            ("extra", r#"{"requires": "run"}"#),
+            ("more", r#"{"requires": "extra"}"#),
+        ] {
+            let p = library().join(name);
+            fs::create_dir_all(&p).unwrap();
+            fs::write(p.join("pack.mcmeta"), format!(r#"{{"pack": {{}}, "panel": {panel}}}"#)).unwrap();
+        }
+        let ok = |name: &str| check_switch_on(&inst, name).is_ok();
+        assert!(ok("run") && !ok("extra"));
+        level_dat(&inst);
+        install(&inst, "run").unwrap();
+        assert!(ok("extra"));
+        assert!(dependents(&inst, "run").is_empty(), "not installed");
+        set_enabled_offline(&inst, "run", false).unwrap();
+        assert!(!ok("extra"), "installed but off is not enough");
+        set_enabled_offline(&inst, "run", true).unwrap();
+        install(&inst, "extra").unwrap();
+        install(&inst, "more").unwrap();
+        assert_eq!(dependents(&inst, "run"), ["more", "extra"]);
+        assert_eq!(dependents(&inst, "extra"), ["more"]);
+        set_enabled_offline(&inst, "more", false).unwrap();
+        assert_eq!(dependents(&inst, "run"), ["extra"], "already off");
+
+        assert!(check_selection(&inst, &["extra".into()]).is_err());
+        assert!(check_selection(&inst, &["extra".into(), "run".into()]).is_ok());
+    }
+
+    fn folder_pack(path: &Path, panel: &str) {
+        fs::create_dir_all(path.join("data/x")).unwrap();
+        fs::write(path.join("pack.mcmeta"), format!(r#"{{"pack": {{}}, "panel": {panel}}}"#)).unwrap();
+        fs::write(path.join("data/x/a.txt"), "a").unwrap();
+    }
+
+    #[test]
+    fn folder_packs_are_zipped_in_the_world() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        folder_pack(&library().join("run"), "{}");
+        level_dat(&inst);
+        install(&inst, "run").unwrap();
+        assert!(folder(&inst).join("run.zip").is_file() && !folder(&inst).join("run").exists());
+        assert_eq!(pack_id(&inst, "run"), "file/run.zip");
+        set_enabled_offline(&inst, "run", false).unwrap();
+        let l = list_packs(&inst);
+        assert_eq!(l["packs"].as_array().unwrap().len(), 1);
+        let p = &l["packs"][0];
+        assert_eq!((p["name"].as_str(), p["status"].as_str()), (Some("run"), Some("disabled")));
+        assert_eq!(p["outdated"], json!(false));
+        fs::write(library().join("run/data/x/a.txt"), "changed").unwrap();
+        assert_eq!(list_packs(&inst)["packs"][0]["outdated"], json!(true));
+        install(&inst, "run").unwrap();
+        assert_eq!(list_packs(&inst)["packs"][0]["outdated"], json!(false));
+
+        let up = cfg().data_dir.join("up");
+        pack_zip(&up, Some(r#"{"pack": {}}"#));
+        assert!(add_upload("run.zip", &up).is_err(), "would be the same file in the world");
+        assert!(adopt(&inst, "run").is_err());
+
+        // Gone from the library: a zip like any other, and still what `requires: run` means
+        delete_from_library("run").unwrap();
+        folder_pack(&library().join("extra"), r#"{"requires": "run"}"#);
+        set_enabled_offline(&inst, "run.zip", true).unwrap();
+        assert!(check_switch_on(&inst, "extra").is_ok());
+        install(&inst, "extra").unwrap();
+        assert_eq!(dependents(&inst, "run.zip"), ["extra"]);
+        assert!(check_selection(&inst, &["extra".into(), "run.zip".into()]).is_ok());
+        uninstall(&inst, "extra").unwrap();
+        assert!(!folder(&inst).join("extra.zip").exists());
+    }
+
+    #[test]
+    fn bundled_packs_reach_the_library() {
+        let _t = crate::testutil::data_dir();
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path();
+        folder_pack(&src.join("run"), "{}");
+        folder_pack(&src.join("hunt"), "{}");
+        fs::create_dir_all(src.join("tools")).unwrap();
+        folder_pack(&library().join("run"), "{}");
+        folder_pack(&library().join("mine"), "{}");
+        fs::write(library().join("run/old.txt"), "gone after the update").unwrap();
+        assert_eq!(sync_bundled(src), ["hunt", "run"]);
+        assert!(!library().join("run/old.txt").exists() && !library().join("tools").exists());
+        assert!(library().join("mine/pack.mcmeta").is_file());
+        assert!(sync_bundled(src).is_empty(), "nothing changed");
+        assert!(sync_bundled(&src.join("missing")).is_empty());
+    }
+
+    #[test]
+    fn update_all_only_touches_outdated_packs() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        level_dat(&inst);
+        for name in ["a", "b", "same", "library_only"] {
+            folder_pack(&library().join(name), "{}");
+        }
+        for name in ["a", "b", "same"] {
+            install(&inst, name).unwrap();
+        }
+        for name in ["a", "b", "library_only"] {
+            fs::write(library().join(name).join("data/x/a.txt"), "changed").unwrap();
+        }
+        let (done, result) = update_all(&inst);
+        assert!(result.is_ok());
+        assert_eq!(done, ["a", "b"]);
+        assert!(!folder(&inst).join("library_only.zip").exists());
+        assert!(update_all(&inst).0.is_empty(), "nothing left to update");
+    }
+
+    #[test]
+    fn old_folders_become_zips() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        level_dat(&inst);
+        let world = folder(&inst);
+        for name in ["a", "b", "off", "two"] {
+            folder_pack(&world.join(name), "{}");
+        }
+        for name in ["a", "b", "two"] {
+            set_enabled_offline(&inst, name, true).unwrap();
+        }
+        set_enabled_offline(&inst, "off", false).unwrap();
+        fs::create_dir_all(world.join("notes")).unwrap(); // no pack
+        pack_zip(&world.join("two.zip"), Some(r#"{"pack": {}}"#)); // another pack
+        zip_folder(&world.join("b"), &world.join("b.zip")).unwrap(); // conversion cut off
+
+        assert_eq!(zip_folders(&inst).unwrap(), 3);
+        assert_eq!(zip_folders(&inst).unwrap(), 0);
+        assert!(world.join("notes").is_dir() && world.join("two").is_dir());
+        assert!(!world.join("a").exists() && !world.join("b").exists());
+        let (_, mut root) = nbt::load(&world::level_dat(&inst)).unwrap();
+        let (en, dis) = lists(&mut root);
+        let ids = |l: &[Tag]| -> Vec<String> {
+            l.iter().map(|t| if let Tag::String(s) = t { s.clone() } else { String::new() }).collect()
+        };
+        assert_eq!(ids(en)[2..], ["file/a.zip", "file/b.zip", "file/two"], "order kept");
+        assert_eq!(ids(dis), ["file/off.zip"]);
+        assert_eq!(read_top(&world.join("a.zip"), "data/x/a.txt", 9).unwrap(), b"a");
     }
 
     #[test]

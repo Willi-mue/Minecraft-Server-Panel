@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Alle 3 Tage ist ein anderer Mob gesucht. Eine Liste rechts zeigt, wer die meisten erlegt hat; der Sieger bekommt die Wanderkrone (mindestens 3 Punkte, Elite-Mobs zählen 5). Nether- und End-Mobs erst, wenn jemand dort war. Liste ausblenden: /trigger jagd_aus, wieder einblenden: /trigger jagd_an.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Mob-Jagd",
+    "category": "Spaß"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 40
+  },
+  "additional_wants": {
+    "id": "minecraft:diamond",
+    "count": 1
+  },
+  "gives": {
+    "id": "minecraft:spore_blossom",
+    "count": 4
+  },
+  "max_uses": 2,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:entity_tags": {
+        "any_of": [
+          "trader.spore_blossom"
+        ]
+      }
+    }
+  }
+}

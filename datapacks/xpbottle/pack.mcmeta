@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Schleichen + Rechtsklick mit einer Glasflasche auf einen Zaubertisch füllt deine ganze Erfahrung in die Flasche. Wer sie austrinkt, bekommt genau diese XP: zum Lagern oder Verschenken.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "XP-Flaschen",
+    "category": "Komfort"
+  }
+}

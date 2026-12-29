@@ -1,0 +1,20 @@
+{
+  "values": [
+    "#minecraft:air",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:redstone_wire",
+    "minecraft:tripwire",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:vine",
+    "minecraft:glow_lichen",
+    "minecraft:sculk_vein",
+    "minecraft:structure_void",
+    "#minecraft:rails"
+  ]
+}

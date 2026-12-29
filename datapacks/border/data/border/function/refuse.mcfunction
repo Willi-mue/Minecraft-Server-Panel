@@ -1,0 +1,2 @@
+tellraw @a[scores={lang.de=0}] [{text: "⬜ ", color: "aqua"}, {text: "Growing border stays off: this world already has its own world border. Remove it first (overworld and Nether): /worldborder set 59999968", color: "red"}]
+tellraw @a[scores={lang.de=1}] [{text: "⬜ ", color: "aqua"}, {text: "Wachsende Grenze bleibt aus: Diese Welt hat schon eine eigene Weltgrenze. Erst entfernen (Oberwelt und Nether): /worldborder set 59999968", color: "red"}]

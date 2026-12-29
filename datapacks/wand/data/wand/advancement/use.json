@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:trial_key",
+          "predicates": {
+            "minecraft:custom_data": "{wand: 1b}"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "wand:use"
+  }
+}

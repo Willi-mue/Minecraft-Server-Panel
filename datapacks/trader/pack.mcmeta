@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Jeder fahrende Händler hat zusätzlich zwei zufällige seltene Blöcke (Schwamm, Sniffer-Ei, Amethyst-Knospenblock, Froschlichter …) und einen Mob-Kopf dabei. Teuer: 32–64 Smaragde plus Diamanten.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Seltene Händlerware",
+    "category": "Komfort"
+  }
+}

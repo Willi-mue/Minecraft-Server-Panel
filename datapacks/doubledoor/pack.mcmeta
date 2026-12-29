@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Ein Rechtsklick öffnet oder schließt beide Flügel einer Doppeltür, bei allen Holz- und Kupfertüren. Beim Schleichen mit leerer Hand bewegt sich nur der angeklickte Flügel.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Doppeltüren",
+    "category": "Komfort"
+  }
+}

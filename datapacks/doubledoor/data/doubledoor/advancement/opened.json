@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": { "minecraft:flags": { "is_sneaking": false } }
+        },
+        "location": {
+          "type": "minecraft:location_check",
+          "predicate": { "block": { "blocks": "#doubledoor:doors", "state": { "open": "true" } } }
+        }
+      }
+    }
+  },
+  "rewards": { "function": "doubledoor:opened" }
+}

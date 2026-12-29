@@ -1,0 +1,19 @@
+{
+  "parent": "server:run/win",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone_block"
+    },
+    "title": "Das ging schnell",
+    "description": "Beende einen Run durch den ersten Tod",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:run/got/first_death"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "structures:watchtower_oak",
+    "structures:farmhouse_oak",
+    "structures:well_oak",
+    "structures:watchtower_spruce",
+    "structures:farmhouse_spruce",
+    "structures:well_spruce",
+    "structures:watchtower_acacia",
+    "structures:farmhouse_acacia",
+    "structures:well_acacia",
+    "structures:watchtower_sand",
+    "structures:farmhouse_sand",
+    "structures:well_sand",
+    "structures:watchtower_moss",
+    "structures:farmhouse_moss",
+    "structures:well_moss"
+  ]
+}

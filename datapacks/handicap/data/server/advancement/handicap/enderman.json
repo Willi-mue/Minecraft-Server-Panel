@@ -1,0 +1,19 @@
+{
+  "parent": "server:handicap/lucky",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_chain"
+    },
+    "title": "Jetzt erst recht",
+    "description": "Besiege einen Enderman mit drei Handicaps gleichzeitig",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:handicap/got/enderman"
+  }
+}

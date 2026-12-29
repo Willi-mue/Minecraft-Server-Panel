@@ -1,0 +1,59 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_1",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_2",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_3",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_4",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_5",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/cellar/room_6",
+        "processors": "structures:dungeon_cellar",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "structures:dungeon/cellar/cap"
+}

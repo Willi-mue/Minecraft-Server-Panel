@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/igloo_chest"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/snow"
+  }
+}

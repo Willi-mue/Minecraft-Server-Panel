@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:lava",
+    "minecraft:water",
+    "minecraft:magma_block",
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:powder_snow",
+    "minecraft:cobweb",
+    "#minecraft:fire",
+    "#minecraft:campfires",
+    "#minecraft:fences",
+    "#minecraft:walls",
+    "#minecraft:fence_gates"
+  ]
+}

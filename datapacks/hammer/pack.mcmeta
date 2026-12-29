@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Ein Hammer, der 3×3 Blöcke auf einmal abbaut: für Tunnel und Keller. Beim Schleichen nur einen. Rezept: fünf Eisenbarren oder Diamanten und zwei Stöcke. Er baut nur ab, was eine Spitzhacke aus demselben Material abbaut, und lässt Truhen und Öfen stehen.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Abrisshammer",
+    "category": "Komfort"
+  }
+}

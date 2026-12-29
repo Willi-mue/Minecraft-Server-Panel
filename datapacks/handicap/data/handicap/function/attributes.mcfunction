@@ -24,3 +24,21 @@ execute if score @s hc.arms matches 1.. run attribute @s minecraft:entity_intera
 execute unless score @s hc.arms matches 1.. run attribute @s minecraft:entity_interaction_range modifier remove handicap:arms
 execute if score @s hc.sluggish matches 1.. run attribute @s minecraft:attack_speed modifier add handicap:sluggish -0.5 add_multiplied_total
 execute unless score @s hc.sluggish matches 1.. run attribute @s minecraft:attack_speed modifier remove handicap:sluggish
+execute if score @s hc.paper matches 1.. run attribute @s minecraft:armor modifier add handicap:paper -0.5 add_multiplied_total
+execute unless score @s hc.paper matches 1.. run attribute @s minecraft:armor modifier remove handicap:paper
+execute if score @s hc.paper matches 1.. run attribute @s minecraft:armor_toughness modifier add handicap:paper -0.5 add_multiplied_total
+execute unless score @s hc.paper matches 1.. run attribute @s minecraft:armor_toughness modifier remove handicap:paper
+execute if score @s hc.balloon matches 1.. run attribute @s minecraft:gravity modifier add handicap:balloon -0.75 add_multiplied_total
+execute unless score @s hc.balloon matches 1.. run attribute @s minecraft:gravity modifier remove handicap:balloon
+execute if score @s hc.flea matches 1.. run attribute @s minecraft:jump_strength modifier add handicap:flea 0.8 add_multiplied_total
+execute unless score @s hc.flea matches 1.. run attribute @s minecraft:jump_strength modifier remove handicap:flea
+execute if score @s hc.turbo matches 1.. run attribute @s minecraft:movement_speed modifier add handicap:turbo 1.5 add_multiplied_total
+execute unless score @s hc.turbo matches 1.. run attribute @s minecraft:movement_speed modifier remove handicap:turbo
+execute if score @s hc.stiff matches 1.. run attribute @s minecraft:step_height modifier add handicap:stiff -1 add_multiplied_total
+execute unless score @s hc.stiff matches 1.. run attribute @s minecraft:step_height modifier remove handicap:stiff
+execute if score @s hc.tinder matches 1.. run attribute @s minecraft:burning_time modifier add handicap:tinder 2 add_multiplied_total
+execute unless score @s hc.tinder matches 1.. run attribute @s minecraft:burning_time modifier remove handicap:tinder
+execute if score @s hc.creaky matches 1.. run attribute @s minecraft:sneaking_speed modifier add handicap:creaky -0.7 add_multiplied_total
+execute unless score @s hc.creaky matches 1.. run attribute @s minecraft:sneaking_speed modifier remove handicap:creaky
+execute if score @s hc.soles matches 1.. run attribute @s minecraft:safe_fall_distance modifier add handicap:soles -2 add_value
+execute unless score @s hc.soles matches 1.. run attribute @s minecraft:safe_fall_distance modifier remove handicap:soles

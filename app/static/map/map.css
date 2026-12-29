@@ -42,7 +42,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* 3D view above Leaflet (incl. its zoom buttons), below the panels */
 #map3d { position: fixed; inset: 0; z-index: 900; background: var(--bg); touch-action: none; }
-#map3d canvas { display: block; }
+#map3d canvas { display: block; cursor: grab; }
+#map3d { user-select: none; -webkit-user-select: none; }
+#map3d[data-drag=look] canvas { cursor: all-scroll; }
+#map3d[data-drag=pan] canvas { cursor: grabbing; }
 .overlay3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .marker3d { position: absolute; left: 0; top: 0; will-change: transform; }
 
@@ -301,6 +304,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   color: var(--text); background: #1c2027; border: 1px solid var(--border); transition: transform .12s, border-color .12s; }
 .lb-chip:hover { transform: translateY(-1px); border-color: var(--t, var(--accent)); }
 .lb-chip-name { font-weight: 600; }
+.lb-crown { color: #b07d10; font-size: 1.15em; line-height: 1; }
 .lb-chip-val { color: var(--muted); font-family: var(--mono); font-size: 11px; }
 
 /* records: top 3 per record */

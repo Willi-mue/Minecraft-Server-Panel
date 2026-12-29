@@ -1,0 +1,109 @@
+{
+  "type": "minecraft:any_of",
+  "terms": [
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "chest": {
+            "items": [
+              "minecraft:diamond_chestplate",
+              "minecraft:netherite_chestplate"
+            ]
+          },
+          "legs": {
+            "items": [
+              "minecraft:diamond_leggings",
+              "minecraft:netherite_leggings"
+            ]
+          },
+          "feet": {
+            "items": [
+              "minecraft:diamond_boots",
+              "minecraft:netherite_boots"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:diamond_helmet",
+              "minecraft:netherite_helmet"
+            ]
+          },
+          "legs": {
+            "items": [
+              "minecraft:diamond_leggings",
+              "minecraft:netherite_leggings"
+            ]
+          },
+          "feet": {
+            "items": [
+              "minecraft:diamond_boots",
+              "minecraft:netherite_boots"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:diamond_helmet",
+              "minecraft:netherite_helmet"
+            ]
+          },
+          "chest": {
+            "items": [
+              "minecraft:diamond_chestplate",
+              "minecraft:netherite_chestplate"
+            ]
+          },
+          "feet": {
+            "items": [
+              "minecraft:diamond_boots",
+              "minecraft:netherite_boots"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "minecraft:equipment": {
+          "head": {
+            "items": [
+              "minecraft:diamond_helmet",
+              "minecraft:netherite_helmet"
+            ]
+          },
+          "chest": {
+            "items": [
+              "minecraft:diamond_chestplate",
+              "minecraft:netherite_chestplate"
+            ]
+          },
+          "legs": {
+            "items": [
+              "minecraft:diamond_leggings",
+              "minecraft:netherite_leggings"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

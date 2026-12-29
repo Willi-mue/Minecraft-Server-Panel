@@ -1,0 +1,53 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "location": {
+          "type": "minecraft:any_of",
+          "terms": [
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:barrel",
+                  "nbt": "{CustomName:\"Auftrag\"}"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:barrel",
+                  "nbt": "{CustomName:\"auftrag\"}"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:barrel",
+                  "nbt": "{CustomName:\"Order\"}"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:barrel",
+                  "nbt": "{CustomName:\"order\"}"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "orders:opened"
+  }
+}

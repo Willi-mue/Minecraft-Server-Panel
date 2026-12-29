@@ -1,0 +1,30 @@
+{
+  "parent": "server:advancements/baby",
+  "display": {
+    "icon": {
+      "id": "minecraft:chicken"
+    },
+    "title": "Vom Huhn überfahren",
+    "description": "Lass dich von einem Hühnerreiter erledigen",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "minecraft:chicken"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/chicken"
+  }
+}

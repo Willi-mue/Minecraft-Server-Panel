@@ -1,0 +1,14 @@
+{
+  "criteria": {
+    "drink": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:trial_key",
+          "predicates": { "minecraft:custom_data": "{xpbottle: {}}" }
+        }
+      }
+    }
+  },
+  "rewards": { "function": "xpbottle:drink" }
+}

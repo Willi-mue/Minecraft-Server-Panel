@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "planted": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            { "type": "minecraft:location_check", "predicate": { "block": { "blocks": "#minecraft:crops" } } },
+            { "type": "minecraft:location_check", "offsetY": -1, "predicate": { "block": { "blocks": "minecraft:dirt_path" } } }
+          ]
+        }
+      }
+    }
+  },
+  "rewards": { "function": "scarecrow:planted" }
+}

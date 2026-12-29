@@ -1,0 +1,12 @@
+execute positioned ~ ~-4 ~ run function rainbarrel:find_z
+execute positioned ~ ~-3 ~ run function rainbarrel:find_z
+execute positioned ~ ~-2 ~ run function rainbarrel:find_z
+execute positioned ~ ~-1 ~ run function rainbarrel:find_z
+execute positioned ~ ~ ~ run function rainbarrel:find_z
+execute positioned ~ ~1 ~ run function rainbarrel:find_z
+execute positioned ~ ~2 ~ run function rainbarrel:find_z
+execute positioned ~ ~3 ~ run function rainbarrel:find_z
+execute positioned ~ ~4 ~ run function rainbarrel:find_z
+execute positioned ~ ~5 ~ run function rainbarrel:find_z
+execute positioned ~ ~6 ~ run function rainbarrel:find_z
+execute positioned ~ ~7 ~ run function rainbarrel:find_z

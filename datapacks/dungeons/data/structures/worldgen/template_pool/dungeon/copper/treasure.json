@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structures:dungeon/copper/treasure_1",
+        "processors": "structures:dungeon_copper",
+        "projection": "rigid"
+      },
+      "weight": 1
+    }
+  ],
+  "fallback": "structures:dungeon/copper/cap"
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bundle"
+    },
+    "title": "Wer war das?!",
+    "description": "Leere durch deinen Tod das Inventar aller",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:onebag/got/empty"
+  }
+}

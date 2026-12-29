@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Schöne Bauwerke in neu erzeugten Chunks: Riesenstatue, Hexengarten, Jagdhütte, Pilzhaus, Steinkreis, Wüstenoase und heiße Quelle.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Schöne Orte",
+    "category": "Welt"
+  }
+}

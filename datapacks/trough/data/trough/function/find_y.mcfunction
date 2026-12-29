@@ -1,0 +1,14 @@
+execute positioned ~ ~-5 ~ run function trough:find_z
+execute positioned ~ ~-4 ~ run function trough:find_z
+execute positioned ~ ~-3 ~ run function trough:find_z
+execute positioned ~ ~-2 ~ run function trough:find_z
+execute positioned ~ ~-1 ~ run function trough:find_z
+execute positioned ~ ~ ~ run function trough:find_z
+execute positioned ~ ~1 ~ run function trough:find_z
+execute positioned ~ ~2 ~ run function trough:find_z
+execute positioned ~ ~3 ~ run function trough:find_z
+execute positioned ~ ~4 ~ run function trough:find_z
+execute positioned ~ ~5 ~ run function trough:find_z
+execute positioned ~ ~6 ~ run function trough:find_z
+execute positioned ~ ~7 ~ run function trough:find_z
+execute positioned ~ ~8 ~ run function trough:find_z

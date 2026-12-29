@@ -1,0 +1,31 @@
+{
+  "parent": "server:dungeons/dungeon",
+  "display": {
+    "icon": {
+      "id": "minecraft:vault"
+    },
+    "title": "Nie wieder schlafen",
+    "description": "Erkämpfe das Siegel des Albtraums in der Albtraum-Festung",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ominous_trial_key",
+            "predicates": {
+              "minecraft:custom_data": {
+                "dungeon": "nightmare_throne"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:dungeons/got/nightmare"
+  }
+}

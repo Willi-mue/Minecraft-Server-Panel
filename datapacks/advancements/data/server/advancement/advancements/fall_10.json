@@ -1,0 +1,19 @@
+{
+  "parent": "server:advancements/magma",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": "Schwerkraft: 10, Du: 0",
+    "description": "Stirb zehnmal durch einen Sturz",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/fall_10"
+  }
+}

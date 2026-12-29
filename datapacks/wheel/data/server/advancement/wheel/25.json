@@ -1,0 +1,19 @@
+{
+  "parent": "server:wheel/jackpot",
+  "display": {
+    "icon": {
+      "id": "minecraft:target"
+    },
+    "title": "Dauergast",
+    "description": "Erlebe 25 verschiedene Ereignisse am Glücksrad",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:wheel/got/25"
+  }
+}

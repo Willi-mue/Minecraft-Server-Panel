@@ -1,0 +1,19 @@
+{
+  "parent": "server:wheel/jackpot",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": "Niete",
+    "description": "Erwische das Ereignis, bei dem nichts passiert",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:wheel/got/blank"
+  }
+}

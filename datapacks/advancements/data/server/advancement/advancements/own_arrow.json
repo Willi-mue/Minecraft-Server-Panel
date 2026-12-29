@@ -1,0 +1,46 @@
+{
+  "parent": "server:advancements/cactus",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": "Eigentor",
+    "description": "Stirb durch deinen eigenen Pfeil",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{Health:0.0f}"
+          }
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:arrow",
+                "expected": true
+              }
+            ]
+          },
+          "source_entity": {
+            "minecraft:entity_type": "minecraft:player",
+            "minecraft:distance": {
+              "absolute": {
+                "max": 0.01
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/own_arrow"
+  }
+}

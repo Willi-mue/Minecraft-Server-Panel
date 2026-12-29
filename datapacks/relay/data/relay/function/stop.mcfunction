@@ -1,7 +1,7 @@
 # Ends the relay: from the pack "run", or by an operator with /function relay:stop
 execute if score #on relay.tmp matches 0 run return 0
 scoreboard players set #on relay.tmp 0
-bossbar set relay:turn players
+function run:hud/remove {id: "relay"}
 # Loose items still on their way to the runner belong to the last runner now
 execute if data storage relay:bag due[{run: 1b}] run data modify storage relay:bag due[{run: 1b}].owner set from storage relay:bag body.owner
 data remove storage relay:bag due[].run

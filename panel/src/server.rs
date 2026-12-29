@@ -11,7 +11,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use regex::Regex;
 use serde_json::{Value, json};
@@ -27,27 +27,38 @@ use crate::{
 };
 
 static ANSI_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1B\[[0-?]*[ -/]*[@-~]").unwrap());
-// Since 26.x, system messages and command feedback are logged as "]: System chat: ..."
-const MSG: &str = r"\]: (?:System chat: )?";
-fn re(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{MSG}", MSG)).unwrap()
+// Log prefix (Paper: "[12:00:00 INFO]: ", vanilla: "[12:00:00] [Server thread/INFO]: "). Anchored at the start
+// of the line: chat is logged as "]: <Name> text", so a player quoting a log line in the chat never matches.
+const LOG: &str = r"^\[\d{2}:\d{2}:\d{2}[^\]]*\](?: \[[^\]]*\])*: ";
+/// Regex for a console line: `{LOG}` = log prefix, `{MSG}` = the same for system messages and command feedback
+/// (logged as "]: System chat: ..." since 26.x).
+pub fn re(pattern: &str) -> Regex {
+    let pattern = pattern.replace("{MSG}", "{LOG}(?:System chat: )?");
+    Regex::new(&pattern.replace("{LOG}", LOG)).unwrap()
 }
-static DONE_RE: LazyLock<Regex> = LazyLock::new(|| re(r"\]: Done \("));
+static DONE_RE: LazyLock<Regex> = LazyLock::new(|| re(r"{LOG}Done \("));
 static JOIN_RE: LazyLock<Regex> =
     LazyLock::new(|| re(r"{MSG}(\w{1,16})(?: \(formerly known as \w{1,16}\))? joined the game"));
 static LEFT_RE: LazyLock<Regex> = LazyLock::new(|| re(r"{MSG}(\w{1,16}) left the game"));
 // "Name[/1.2.3.4:5678] logged in with entity id ..." (IPv6: "Name[/[::1]:5678] ...")
 static LOGIN_RE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\]: (\w{1,16})\[/(.+):\d+\] logged in with entity id"));
+    LazyLock::new(|| re(r"{LOG}(\w{1,16})\[/(.+):\d+\] logged in with entity id"));
 static CHAT_RE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\]: (?:\[Not Secure\] )?<(\w{1,16})> (.*)"));
+    LazyLock::new(|| re(r"{LOG}(?:\[Not Secure\] )?<(\w{1,16})> (.*)"));
 static LIST_RE: LazyLock<Regex> =
     LazyLock::new(|| re(r"{MSG}There are \d+ of a max(?: of)? \d+ players online:(.*)"));
 static SAVED_RE: LazyLock<Regex> = LazyLock::new(|| re(r"{MSG}Saved the game"));
-static EULA_RE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)agree to the EULA"));
+static EULA_RE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?:{LOG}|^)You need to agree to the EULA"));
 // "Disconnecting Name (/1.2.3.4:5678): You are not whitelisted on this server!"
 static REJECTED_RE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\]: Disconnecting (\w{1,16}) \(.*\): You are not white-?listed"));
+    LazyLock::new(|| re(r"{LOG}Disconnecting (\w{1,16}) \(.*\): You are not white-?listed"));
+static ADVANCEMENT_RE: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"{MSG}(\w{1,16}) has (made the advancement|reached the goal|completed the challenge) \[",
+    )
+});
+/// Minimum time between two firework salvos on one server (a burst of advancements fires once).
+const FIREWORK_GAP: Duration = Duration::from_secs(1);
 
 const COUNTDOWN_MARKS: [u64; 9] = [60, 30, 15, 10, 5, 4, 3, 2, 1];
 
@@ -62,7 +73,7 @@ static MSPT_RE: LazyLock<Regex> = LazyLock::new(|| re(r"Average time per tick: (
 static TARGET_RE: LazyLock<Regex> = LazyLock::new(|| re(r"Target tick rate: ([\d.]+)"));
 // Paper: `tps` -> "TPS from last 1m, 5m, 15m: 20.0, ...", `mspt` -> header + "◴ 1.2/0.4/5.1, ..."
 static PAPER_TICK_RE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\]: (?:System chat: )?(TPS from last|Server tick times|◴)"));
+    LazyLock::new(|| re(r"{MSG}(TPS from last|Server tick times|◴)"));
 static PAPER_TPS_RE: LazyLock<Regex> = LazyLock::new(|| re(r"TPS from last [^:]*: \*?([\d.]+)"));
 static PAPER_MSPT_RE: LazyLock<Regex> = LazyLock::new(|| re(r"◴ ([\d.]+)/"));
 pub const HISTORY_POINTS: usize = 120; // every 30 s: one hour
@@ -153,6 +164,7 @@ struct St {
     tick: Option<Tick>,       // last tick rate while somebody watches the panel
     tick_supported: bool,
     generation: u64,
+    firework_at: Option<Instant>,
 }
 
 pub struct ServerManager {
@@ -162,6 +174,7 @@ pub struct ServerManager {
     stdin: Mutex<Option<ChildStdin>>,
     action: AtomicBool,
     pub map_enabled: AtomicBool, // kept in sync by the settings API
+    pub fireworks: AtomicBool,   // advancement_fireworks, same rule
     queries: Mutex<Vec<Arc<Query>>>,
     saved: Event,
     list_event: Event, // set when a `list` answer was parsed
@@ -186,7 +199,8 @@ fn push_limited<T>(q: &mut VecDeque<T>, item: T, max: usize) {
 
 impl ServerManager {
     fn new(inst: Instance) -> Arc<ServerManager> {
-        let map_enabled = config::load_settings(&inst).map_enabled;
+        let settings = config::load_settings(&inst);
+        let (map_enabled, fireworks) = (settings.map_enabled, settings.advancement_fireworks);
         Arc::new(ServerManager {
             inst,
             st: Mutex::new(St {
@@ -205,11 +219,13 @@ impl ServerManager {
                 tick: None,
                 tick_supported: true,
                 generation: 0,
+                firework_at: None,
             }),
             child: Mutex::new(None),
             stdin: Mutex::new(None),
             action: AtomicBool::new(false),
             map_enabled: AtomicBool::new(map_enabled),
+            fireworks: AtomicBool::new(fireworks),
             queries: Mutex::new(vec![]),
             saved: Event::new(),
             list_event: Event::new(),
@@ -350,7 +366,10 @@ impl ServerManager {
         let name = name.to_string();
         std::thread::spawn(move || {
             me.set_task(Some(&name));
-            if let Err(e) = f(&me) {
+            // A panic must still reach the reset below, or `action` stays set and every later action gets 409
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&me)))
+                .unwrap_or_else(|_| Err(Error::Invalid("internal error (panic)".into())));
+            if let Err(e) = result {
                 me.info(&format!("{name} failed: {e}"));
             }
             me.action.store(false, Ordering::SeqCst);
@@ -429,10 +448,10 @@ impl ServerManager {
                 ));
             }
             // The restored world may come from another version: let level.dat tell
-            let mut s = config::load_settings(&m.inst);
-            s.world_version.clear();
-            s.world_flavor.clear();
-            config::save_settings(&s, &m.inst)?;
+            config::update_settings(&m.inst, |s| {
+                s.world_version.clear();
+                s.world_flavor.clear();
+            })?;
             m.info(&format!("Backup {name} restored."));
             Ok(())
         })
@@ -450,6 +469,7 @@ impl ServerManager {
             .iter()
             .map(|n| datapacks::validate_name(n))
             .collect::<Result<_>>()?;
+        datapacks::check_selection(&self.inst, &packs)?;
         self.exclusive("new world", move |m| m.do_new_world(&seed, &packs))
     }
 
@@ -478,10 +498,10 @@ impl ServerManager {
         // In place before the first start, so world generation already uses them
         datapacks::install_many(inst, &packs)?;
         livemap::clear(inst);
-        let mut s = config::load_settings(inst);
-        s.world_version.clear();
-        s.world_flavor.clear();
-        config::save_settings(&s, inst)?;
+        config::update_settings(inst, |s| {
+            s.world_version.clear();
+            s.world_flavor.clear();
+        })?;
         self.info(&format!(
             "New world prepared{}{}. It is generated on the next start.",
             if seed.is_empty() {
@@ -524,14 +544,16 @@ impl ServerManager {
                 self.task().unwrap_or_default()
             )));
         }
-        let result = (|| -> Result<()> {
+        // like exclusive(): a panic must not leave `action` set
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<()> {
             if !backup::world_dirs(&self.inst).is_empty() {
                 self.info("Creating a backup first ...");
                 let path = backup::create_backup(&self.inst, suffix, None)?;
                 self.info(&format!("Backup saved: {}", file_name(&path)));
             }
             Ok(())
-        })();
+        }))
+        .unwrap_or_else(|_| Err(Error::Invalid("internal error (panic)".into())));
         self.action.store(false, Ordering::SeqCst);
         result
     }
@@ -618,6 +640,17 @@ impl ServerManager {
             ),
             Ok(false) => {}
             Err(e) => self.info(&format!("Could not remove the old squaremap plugin: {e}")), // never blocks the start
+        }
+        match datapacks::zip_folders(inst) {
+            Ok(0) => {}
+            Ok(n) => self.info(&format!("Zipped {n} data pack folder(s) in the world: Minecraft loads them faster.")),
+            Err(e) => self.info(&format!("Could not zip the data pack folders: {e}")), // they work as folders too
+        }
+
+        match properties::allow_tick_command(inst) {
+            Ok(true) => self.info("Set function-permission-level=3: the data pack 'run' freezes a new world until the run starts."),
+            Ok(false) => {}
+            Err(e) => self.info(&format!("Could not set function-permission-level: {e}")), // then only the players are held
         }
 
         let required = versions::required_java(&flavor, &version);
@@ -983,6 +1016,8 @@ impl ServerManager {
             lock(&self.st).players.remove(&c[1]);
             players::record(&self.inst, &c[1], false, None);
             self.chat_entry(&format!("← {} left", &c[1]));
+        } else if let Some(c) = ADVANCEMENT_RE.captures(line) {
+            self.advancement_fireworks(&c[1], &c[2]);
         } else if let Some(c) = CHAT_RE.captures(line) {
             self.chat_entry(&format!("<{}> {}", &c[1], &c[2]));
         } else if let Some(c) = LIST_RE.captures(line) {
@@ -1010,6 +1045,36 @@ impl ServerManager {
         }
     }
 
+    /// Firework salvo for an advancement (one rocket) or challenge (four). Runs on the reader thread:
+    /// only a few stdin writes, no waiting.
+    fn advancement_fireworks(&self, name: &str, kind: &str) {
+        if !self.fireworks.load(Ordering::SeqCst) {
+            return;
+        }
+        let Ok(name) = access::validate_name(name) else {
+            return;
+        };
+        // Rockets are an item component since 1.20.5; older servers are skipped quietly
+        let (_, version) = self.running();
+        if !fireworks_supported(version.as_deref().unwrap_or("")) {
+            return;
+        }
+        {
+            let mut g = lock(&self.st);
+            // Only online players: a line quoting the phrase from anything else does nothing
+            if !g.players.contains(&name) {
+                return;
+            }
+            if g.firework_at.is_some_and(|t| t.elapsed() < FIREWORK_GAP) {
+                return;
+            }
+            g.firework_at = Some(Instant::now());
+        }
+        for cmd in firework_commands(&name, kind == "completed the challenge") {
+            let _ = self.send_command(&cmd);
+        }
+    }
+
     fn chat_entry(&self, text: &str) {
         let entry = json!({"time": local_now("%H:%M:%S"), "text": text});
         push_limited(&mut lock(&self.st).chat, entry.clone(), 300);
@@ -1020,10 +1085,10 @@ impl ServerManager {
     /// The world has now been loaded (and converted) by this version.
     fn remember_world_version(&self) {
         let (flavor, version) = self.running();
-        let mut s = config::load_settings(&self.inst);
-        s.world_version = version.unwrap_or_default();
-        s.world_flavor = flavor.unwrap_or_default();
-        let _ = config::save_settings(&s, &self.inst);
+        let _ = config::update_settings(&self.inst, |s| {
+            s.world_version = version.unwrap_or_default();
+            s.world_flavor = flavor.unwrap_or_default();
+        });
     }
 
     fn eula_accepted(&self) -> bool {
@@ -1074,6 +1139,16 @@ fn file_name(p: &std::path::Path) -> String {
 
 /// `/tick query` exists since 1.20.3 (and in every 26.x release); snapshots: assume yes.
 pub fn tick_command_supported(version: &str) -> bool {
+    released_since(version, (20, 3))
+}
+
+/// Firework rockets take item components (not the old `tag`) from 1.20.5 on.
+pub fn fireworks_supported(version: &str) -> bool {
+    released_since(version, (20, 5))
+}
+
+/// Is `version` ("1.20.5", "26.1") at or after minor.patch `since`? Unknown ids (snapshots): yes.
+fn released_since(version: &str, since: (u64, u64)) -> bool {
     static V: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^(\d+)\.(\d+)(?:\.(\d+))?$").unwrap());
     let Some(c) = V.captures(version) else {
@@ -1084,7 +1159,35 @@ pub fn tick_command_supported(version: &str) -> bool {
             .and_then(|m| m.as_str().parse::<u64>().ok())
             .unwrap_or(0)
     };
-    n(1) > 1 || (n(2), n(3)) >= (20, 3)
+    n(1) > 1 || (n(2), n(3)) >= since
+}
+
+/// Console commands for one advancement (one rocket) or challenge (a salvo of four). Rockets start
+/// 10 blocks above the player: a burst hurts within 5 blocks, even one that goes off at once under a
+/// roof. Item component syntax: 1.20.5+ only.
+pub fn firework_commands(name: &str, challenge: bool) -> Vec<String> {
+    // (east, south offset, shape, colours, ticks until the burst)
+    let rockets: &[(i32, i32, &str, &[u32], u32)] = if challenge {
+        &[
+            (4, 0, "large_ball", &[0xFF5555, 0xFFD700], 8),
+            (0, 4, "star", &[0x55FF55, 0x55FFFF], 12),
+            (-4, 0, "burst", &[0x5555FF, 0xFF55FF], 16),
+            (0, -4, "large_ball", &[0xFFFF55, 0xFFFFFF], 20),
+        ]
+    } else {
+        &[(0, 0, "small_ball", &[0xFFD700], 8)]
+    };
+    rockets
+        .iter()
+        .map(|&(dx, dz, shape, colors, life)| {
+            let colors = colors.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+            format!(
+                "execute at {name} run summon firework_rocket ~{dx} ~10 ~{dz} \
+                 {{LifeTime:{life},FireworksItem:{{id:\"minecraft:firework_rocket\",count:1,components:{{\"minecraft:fireworks\":\
+                 {{explosions:[{{shape:\"{shape}\",colors:[I;{colors}],fade_colors:[I;16777215]}}]}}}}}}}}"
+            )
+        })
+        .collect()
 }
 
 // ---------- all servers ----------
@@ -1192,6 +1295,70 @@ mod tests {
     }
 
     #[test]
+    fn quoted_log_lines_do_not_count() {
+        let _t = crate::testutil::data_dir();
+        let m = manager();
+        m.handle_line("[12:00:00 INFO]: Steve joined the game"); // Paper prefix
+        assert_eq!(m.players(), vec!["Steve"]);
+        // Chat of a player, with the thread name (vanilla) and without (Paper); /me and /say
+        for start in [
+            "[12:00:01] [Server thread/INFO]: <Evil> ",
+            "[12:00:01 INFO]: [Not Secure] <Evil> ",
+            "[12:00:01] [Server thread/INFO]: * Evil ",
+            "[12:00:01] [Server thread/INFO]: [Evil] ",
+        ] {
+            for quote in [
+                "Ghost joined the game",
+                "Steve left the game",
+                "There are 1 of a max of 20 players online: Ghost",
+                "Ghost[/10.9.8.7:5678] logged in with entity id 7 at (1, 2, 3)",
+                "Disconnecting Ghost (/1.2.3.4:5678): You are not whitelisted on this server!",
+                "Saved the game",
+                "You need to agree to the EULA",
+            ] {
+                let line = format!("{start}]: {quote}");
+                m.handle_line(&line);
+                assert_eq!(m.players(), vec!["Steve"], "{line}");
+                assert_eq!(m.status()["rejected"], json!([]), "{line}");
+                assert_eq!(m.status()["eula_missing"], json!(false), "{line}");
+                assert!(!m.saved.is_set(), "{line}");
+                assert_eq!(leaderboard::me(&m.inst, Some("10.9.8.7")), None, "{line}");
+            }
+            // Answers to the panel's own queries
+            for (pattern, quote) in [
+                (&TICK_LINE_RE, "Average time per tick: 3.2ms"),
+                (&PAPER_TICK_RE, "TPS from last 1m, 5m, 15m: 1.0, 1.0, 1.0"),
+                (&crate::gamerules::ANSWER_RE, "Gamerule pvp is now set to: true"),
+            ] {
+                assert!(pattern.is_match(&format!("[12:00:01 INFO]: {quote}")), "{quote}");
+                assert!(!pattern.is_match(&format!("{start}]: {quote}")), "{start}{quote}");
+            }
+        }
+        assert!(players::seen(&m.inst, "ghost").get("online").is_none(), "never recorded");
+        // A quoted chat line does not speak for somebody else
+        m.handle_line("[12:00:02] [Server thread/INFO]: * Evil ]: <Steve> hi");
+        assert_ne!(m.chat().last().unwrap()["text"], json!("<Steve> hi"));
+    }
+
+    #[test]
+    fn panicking_action_releases_the_action_flag() {
+        let _t = crate::testutil::data_dir();
+        let m = manager();
+        let _ = m.exclusive("boom", |_| -> Result<()> { panic!("test panic") });
+        // The action runs on its own thread; the flag is cleared last
+        for _ in 0..500 {
+            if !m.action.load(Ordering::SeqCst) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!m.action.load(Ordering::SeqCst));
+        assert!(m.task().is_none());
+        assert!(m.log_lines().last().unwrap().contains("boom failed"));
+        assert!(m.exclusive("again", |_| Ok(())).is_ok());
+    }
+
+    #[test]
     fn done_switches_to_running_and_remembers_the_world_version() {
         let _t = crate::testutil::data_dir();
         let m = manager();
@@ -1273,6 +1440,62 @@ mod tests {
         assert!(tick_command_supported("26.1"));
         assert!(tick_command_supported("25w14a"));
         assert!(!tick_command_supported("1.8.9"));
+    }
+
+    #[test]
+    fn fireworks_need_item_components() {
+        assert!(!fireworks_supported("1.20.4"));
+        assert!(fireworks_supported("1.20.5"));
+        assert!(fireworks_supported("1.21.4"));
+        assert!(fireworks_supported("26.1"));
+    }
+
+    #[test]
+    fn advancement_lines_only_match_at_the_start_of_a_log_line() {
+        let parse = |s: &str| {
+            ADVANCEMENT_RE
+                .captures(s)
+                .map(|c| (c[1].to_string(), c[2].to_string()))
+        };
+        let got = |name: &str, kind: &str| Some((name.to_string(), kind.to_string()));
+        // vanilla, Paper (no thread name), challenge, goal, 26.x system message
+        let vanilla = "[12:00:01] [Server thread/INFO]: Steve has made the advancement [Stone Age]";
+        assert_eq!(parse(vanilla), got("Steve", "made the advancement"));
+        let paper = "[12:00:01 INFO]: Alex has reached the goal [Hot Stuff]";
+        assert_eq!(parse(paper), got("Alex", "reached the goal"));
+        let challenge = "[12:00:01] [Server thread/INFO]: Alex has completed the challenge [Ender]";
+        assert_eq!(parse(challenge), got("Alex", "completed the challenge"));
+        let system = "[12:00:01] [Server thread/INFO]: System chat: Alex has made the advancement [X]";
+        assert_eq!(parse(system), got("Alex", "made the advancement"));
+        // chat is "]: <Name> text": a quoted phrase in the text must not count
+        let chat = "[12:00:01] [Server thread/INFO]: <Evil> Steve has made the advancement [Stone Age]";
+        assert_eq!(parse(chat), None);
+        let chat_quote = "[12:00:01] [Server thread/INFO]: <Evil> ]: Steve has made the advancement [X]";
+        assert_eq!(parse(chat_quote), None);
+        // /say, /me and whispers start with other text; a phrase without the title is not an advancement
+        let say = "[12:00:01] [Server thread/INFO]: [Server] Steve has made the advancement [X]";
+        assert_eq!(parse(say), None);
+        let me = "[12:00:01] [Server thread/INFO]: * Steve has made the advancement [X]";
+        assert_eq!(parse(me), None);
+        let no_title = "[12:00:01] [Server thread/INFO]: Steve has made the advancement";
+        assert_eq!(parse(no_title), None);
+    }
+
+    #[test]
+    fn firework_commands_stay_clear_of_the_player() {
+        let one = firework_commands("Steve", false);
+        assert_eq!(one.len(), 1);
+        assert!(one[0].starts_with(
+            "execute at Steve run summon firework_rocket ~0 ~10 ~0 {LifeTime:8,FireworksItem:{"
+        ));
+        assert!(one[0].contains(r#"shape:"small_ball""#));
+        let salvo = firework_commands("Steve", true);
+        assert_eq!(salvo.len(), 4);
+        assert!(salvo[2].contains("firework_rocket ~-4 ~10 ~0 "));
+        for c in one.iter().chain(&salvo) {
+            assert_eq!(c.matches('{').count(), c.matches('}').count(), "{c}");
+            assert!(!c.contains('\n'));
+        }
     }
 
     #[test]

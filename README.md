@@ -49,7 +49,7 @@ textures, so you can fly over your world block by block.
   world was last saved with shows a warning** and asks for confirmation (also for imported worlds,
   read from `level.dat`). A missing Java runtime is flagged too
 - 🗑️ Manage downloaded server jars (build, size, Java version; update Paper to its newest build or
-  Fabric to its newest loader; delete old ones). The Mojang jar Paper downloads on first start is verified and offered as a Vanilla
+  Fabric to its newest loader, also with "Update build" next to Start while the server is stopped, greyed out when it already is the newest; delete old ones). The Mojang jar Paper downloads on first start is verified and offered as a Vanilla
   server too (hard link, no extra space)
 - ☕ The matching Java runtime is selected per version (Docker image: Java 25 + 21 by default, 17/8 optional)
 
@@ -86,7 +86,7 @@ textures, so you can fly over your world block by block.
 - 🧱 Real Minecraft block textures and biome colours, in 2D and in a 3D view built from actual blocks
 - 🌍 Overworld, Nether and End, zoom levels, world border, shareable links, live player positions
   with skin heads (polled only while someone has the map open; skins come from Mojang)
-- 🕹️ 3D: fly with WASD where the camera looks (mouse wheel while flying sets the speed), hide
+- 🕹️ 3D: drag to look around, fly with WASD as in creative mode (mouse wheel while flying sets the speed), hide
   water, plants, leaves, markers or fog, and look at any height through a movable slice of up to
   64 blocks (bar on the right edge); settings and the last view are remembered per browser
 - 🕳️ Fair to players: the 3D view shows caves only as far as they are open to the sky (32 blocks
@@ -99,14 +99,15 @@ textures, so you can fly over your world block by block.
 
 - 💾 Live backups without stopping the server, optional schedule, retention, download, and
   **one-click restore** (the current world is backed up first)
-- 🌱 **New world** button: archives the current world (`archive_*.zip`, never deleted automatically),
-  optional seed, resets the live map
+- 🌱 **New world** button: archives the current world (`archive_*.zip`, deleted only by you on
+  the World page), optional seed, resets the live map
 - ⬆️ **Upload a world** as `.zip` (from another server or a single-player save): it is checked, renamed
   to this server's world folders and added as a backup you can restore
 - 📦 **Data packs**: uploaded `.zip` packs are kept in a library (`data/datapacks/`) and copied into
   the world. Switch them on/off per world (via `/datapack` while running, no restart; `level.dat` is
   edited while stopped), update the world copy, and pick which packs a **new world** starts with
-  (in place before generation, so world-gen packs work)
+  (in place before generation, so world-gen packs work). The packs in [`datapacks/`](datapacks/README.md) come with
+  the panel and are added to the library at every start
 
 ## Quick start with Docker
 
@@ -133,7 +134,7 @@ data/
 ├── server/        # worlds, server.properties, logs, ops/whitelist ...
 ├── map/           # rendered live map tiles (can be deleted, re-rendered automatically)
 ├── jars/          # downloaded server jars, e.g. vanilla-1.21.4.jar, paper-26.3.jar
-├── backups/       # backup_*.zip (rotated) and archive_*.zip (kept forever), or BACKUP_DIR
+├── backups/       # backup_*.zip (rotated) and archive_*.zip (kept until you delete them), or BACKUP_DIR
 │   └── <id>/      # backups of an additional server
 ├── servers/<id>/  # additional servers: server/, settings.json (same layout as the first one)
 ├── servers.json   # names of all servers

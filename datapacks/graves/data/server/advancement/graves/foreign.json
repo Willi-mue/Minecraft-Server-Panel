@@ -1,0 +1,19 @@
+{
+  "parent": "server:graves/own",
+  "display": {
+    "icon": {
+      "id": "minecraft:barrier"
+    },
+    "title": "Finger weg!",
+    "description": "Versuch, ein fremdes Grab zu öffnen",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:graves/got/foreign"
+  }
+}

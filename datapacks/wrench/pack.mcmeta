@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Rechtsklick mit dem Drehschlüssel dreht Treppen, Stufen, Stämme, Öfen, Trichter, Kolben, einzelne Truhen und mehr weiter, ohne sie abzubauen; der Inhalt bleibt drin. Schleichen + Rechtsklick stellt Treppen auf den Kopf. Rezept: zwei Kupferbarren oben links und rechts, darunter zwei Stöcke in der Mitte.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Drehschlüssel",
+    "category": "Bauen & Deko"
+  }
+}

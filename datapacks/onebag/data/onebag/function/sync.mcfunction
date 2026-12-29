@@ -4,6 +4,7 @@ execute as @a[scores={onebag.in=1, onebag.left=0}] run function onebag:check
 # Only living players match @e. The dead were compared one last time above
 scoreboard players set @a onebag.up 0
 scoreboard players set @e[type=minecraft:player] onebag.up 1
+execute if entity @a[scores={onebag.in=1, onebag.up=1}] run advancement grant @a[scores={onebag.in=1, onebag.left=0, onebag.up=0}] only server:onebag/empty
 scoreboard players set @a[scores={onebag.in=1, onebag.left=0, onebag.up=0}] onebag.left 1
 execute as @a[gamemode=creative, scores={onebag.in=1, onebag.up=1}] run function onebag:leave
 execute as @a[gamemode=spectator, scores={onebag.in=1, onebag.up=1}] run function onebag:leave

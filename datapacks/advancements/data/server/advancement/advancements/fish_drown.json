@@ -1,0 +1,52 @@
+{
+  "parent": "server:advancements/magma",
+  "display": {
+    "icon": {
+      "id": "minecraft:cod"
+    },
+    "title": "Fisch auf dem Trockenen",
+    "description": "Ertrinke mit einem Fisch im Inventar",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:nbt": "{Health:0.0f}"
+              }
+            },
+            {
+              "type": "minecraft:entity_scores",
+              "entity": "this",
+              "scores": {
+                "server.fish": {
+                  "min": 1
+                }
+              }
+            }
+          ]
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:drown",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/fish_drown"
+  }
+}

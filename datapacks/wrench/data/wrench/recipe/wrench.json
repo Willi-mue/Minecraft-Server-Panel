@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:stick",
+    "X": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "X X",
+    " # ",
+    " # "
+  ],
+  "result": {
+    "id": "minecraft:trial_key",
+    "components": {
+      "minecraft:item_model": "minecraft:tripwire_hook",
+      "minecraft:item_name": "Drehschlüssel",
+      "minecraft:lore": [
+        {
+          "text": "Rechtsklick: Block drehen",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Schleichen: Treppe auf den Kopf stellen",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "uncommon",
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:max_stack_size": 1,
+      "minecraft:custom_data": {
+        "wrench": true
+      },
+      "minecraft:consumable": {
+        "consume_seconds": 1000000,
+        "animation": "none",
+        "sound": {"sound_id": "minecraft:intentionally_empty"},
+        "has_consume_particles": false
+      },
+      "minecraft:use_effects": {
+        "can_sprint": true,
+        "speed_multiplier": 1.0
+      }
+    }
+  }
+}

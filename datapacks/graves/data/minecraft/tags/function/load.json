@@ -1,5 +1,6 @@
 {
   "values": [
-    "graves:load"
+    "graves:load",
+    "server:graves/load"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Rechtsklick mit dem Bauzauberstab setzt auf die ganze zusammenhängende Fläche eine weitere Reihe aus demselben Block, bis zu 64 auf einmal, mit Blöcken aus deinem Inventar. Rezept: Smaragd und zwei Stöcke, schräg gelegt.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Bauzauberstab",
+    "category": "Bauen & Deko"
+  }
+}

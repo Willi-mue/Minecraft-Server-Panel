@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Ein Kessel unter freiem Himmel füllt sich bei Regen jede Minute um eine Stufe. Steht Wasser darin, bleibt Ackerboden bis 4 Blöcke daneben feucht, ohne Wasser zu verbrauchen. Gilt für jeden Kessel, den du aufstellst; bei älteren einmal Wasser hineinfüllen oder herausnehmen.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Regentonne",
+    "category": "Komfort"
+  }
+}

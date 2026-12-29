@@ -1,0 +1,326 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/zombie",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:zombie"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/husk",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:husk"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/drowned",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:drowned"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/skeleton",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:skeleton"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/stray",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:stray"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/bogged",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:bogged"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/parched",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:parched"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/creeper",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:creeper"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/spider",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:spider"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/cave_spider",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:cave_spider"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/wither_skeleton",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:wither_skeleton"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/blaze",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:blaze"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/hoglin",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:hoglin"
+                }
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": "minecraft:entities/piglin_brute",
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:entity_type": "minecraft:piglin_brute"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 2,
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 30
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_sword",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 15,
+                "max": 25
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_chestplate",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 15,
+                "max": 25
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_custom_data",
+              "tag": "{elite_token:1b}"
+            },
+            {
+              "type": "minecraft:copy_custom_data",
+              "source": "this",
+              "ops": [
+                {
+                  "source": "data.elite",
+                  "target": "elite",
+                  "op": "replace"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "selector": "@s"
+              },
+              "entity": "attacking_player",
+              "target": "custom_name"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

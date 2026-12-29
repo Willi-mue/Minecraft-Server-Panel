@@ -11,3 +11,4 @@ execute if data entity @s {Invisible: 1b} run return run function frames:show
 data merge entity @s {Invisible: 1b}
 execute at @s as @p[gamemode=!creative] if items entity @s weapon.mainhand minecraft:glass_pane run function frames:pay
 playsound minecraft:block.glass.place block @a ~ ~ ~ 0.8 1.2
+execute at @s as @p run function server:frames/hidden

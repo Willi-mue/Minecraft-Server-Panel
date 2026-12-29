@@ -18,6 +18,7 @@ const ui = {
   settings: null,     // saved settings of the selected server
   world: {},          // { version, flavor, rank } that last ran the world
   installed: [],      // [{ flavor, version, build, size_mb, rank }] (shared by all servers)
+  upToDate: new Set(), // jarKey() of the jars that are the newest build / loader
   sel: null,          // unsaved selection { flavor, version }
   versions: [],       // version list for the selected flavor
   latest: null,
@@ -28,7 +29,6 @@ const ui = {
   atab: store("panel.addonTab") || "datapacks",
   history: [],
   historyPos: 0,
-  ptab: "online",
   spark: { cpu: [], ram: [] },
   logCounts: {},
   ws: null,
@@ -156,12 +156,13 @@ function nameColor(name) {
 
 // Skin heads: the panel hands out the skin PNG (from Mojang, cached), the face is cut out here
 const heads = new Map(); // "<server>/<name>" -> Promise<data URL | null>
+const HEAD_RETRY_MS = 3 * 60 * 1000; // a failed skin is retried later, not on every chat line
 
 function headUrl(name) {
   if (!/^\w{3,16}$/.test(name)) return Promise.resolve(null);
   const key = `${ui.sid}/${name.toLowerCase()}`;
   if (!heads.has(key)) {
-    heads.set(key, (async () => {
+    const p = (async () => {
       const res = await fetch(S(`/players/${encodeURIComponent(name)}/skin`), { credentials: "same-origin" });
       if (!res.ok) return null;
       const skin = await createImageBitmap(await res.blob());
@@ -176,7 +177,9 @@ function headUrl(name) {
       g.drawImage(skin, 8, 8, 8, 8, 0, 0, 8, 8);    // face
       if (!(skin.height === 32 && opaque)) g.drawImage(skin, 40, 8, 8, 8, 0, 0, 8, 8);
       return c.toDataURL();
-    })().catch(() => null));
+    })().catch(() => null);
+    heads.set(key, p);
+    p.then((url) => { if (!url) setTimeout(() => heads.delete(key), HEAD_RETRY_MS); });
   }
   return heads.get(key);
 }
@@ -257,7 +260,10 @@ async function route() {
   if (!ui.servers.some((s) => s.id === sid)) sid = ui.servers.some((s) => s.id === ui.sid) ? ui.sid : "main";
   const changed = sid !== ui.sid;
   ui.page = page;
-  if (changed) await switchServer(sid);
+  if (changed) {
+    await switchServer(sid);
+    if (ui.sid !== sid) return; // another hash change took over meanwhile
+  }
   showPage();
   if (location.hash !== `#/${sid}/${page}`) history.replaceState(null, "", `#/${sid}/${page}`);
 }
@@ -294,6 +300,7 @@ async function switchServer(sid) {
   ui.addons = null;
   ui.addonUpdates = null;
   $("#mr-results").replaceChildren();
+  $("#jars").replaceChildren(); // rows of the previous server, possibly mid-action
   ui.spark = { cpu: [], ram: [] };
   $("#history-card").classList.add("hidden");
   closeProfile(); // the profile belongs to the previous server
@@ -312,21 +319,41 @@ async function loadServers() {
   renderServerList();
 }
 
+/** Tile in the server's own colour (with its state dot), name and a line of facts. */
+function serverFace(s, facts) {
+  const tile = el("span", { className: "server-icon", textContent: s.name[0].toUpperCase() },
+    el("span", { className: `dot-state ${s.state}` }));
+  tile.setAttribute("aria-hidden", "true");
+  tile.style.background = nameColor(s.name);
+  return [tile, el("span", { className: "server-text" },
+    el("b", { textContent: s.name }),
+    el("span", { textContent: facts.filter(Boolean).join(" · ") }))];
+}
+
+const serverMenu = $("#server-menu");
+serverMenu.addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open") return;
+  const r = $("#server-current").getBoundingClientRect();
+  serverMenu.style.top = `${r.bottom + scrollY + 8}px`;
+  // 380 px wide (style.css), or the window minus its margins: stay inside on small screens
+  serverMenu.style.left = `${Math.max(14, Math.min(r.left, document.documentElement.clientWidth - 394))}px`;
+});
+$("#server-list").addEventListener("click", (e) => { if (e.target.closest("a")) serverMenu.hidePopover(); });
+
 function renderServerList() {
   const ul = $("#server-list");
   ul.replaceChildren(...ui.servers.map((s) => {
-    const a = el("a", {
-      className: "server-item", href: `#/${s.id}/${ui.page}`,
-      title: `${s.name} — ${s.state}${s.port ? ` · port ${s.port}` : ""}`,
-    },
-    el("span", { className: `server-icon ${s.flavor}`, textContent: s.name[0].toUpperCase() }),
-    el("span", { className: "server-text" },
-      el("b", { textContent: s.name }),
-      el("span", { textContent: [s.version ? flavorLabel(s.flavor, s.version) : FLAVOR_NAME[s.flavor], `:${s.port}`].join(" · ") })),
-    el("span", { className: `dot-state ${s.state}`, title: s.state }));
-    if (s.id === ui.sid) a.setAttribute("aria-current", "true");
+    const current = s.id === ui.sid;
+    const a = el("a", { className: "server-item", href: `#/${s.id}/${ui.page}` },
+      ...serverFace(s, [s.version ? flavorLabel(s.flavor, s.version) : FLAVOR_NAME[s.flavor], `port ${s.port}`,
+        s.players ? `${s.players} online` : null]),
+      el("span", { className: "server-state", textContent: s.task || s.state }),
+      current ? icon("check") : null);
+    if (current) a.setAttribute("aria-current", "true");
     return el("li", {}, a);
   }));
+  const s = ui.servers.find((x) => x.id === ui.sid);
+  if (s) $("#server-current").replaceChildren(...serverFace(s, [s.task || s.state, `port ${s.port}`]), icon("caret-down"));
   $("#server-count").textContent = ui.servers.length === 1 ? "1 server" : `${ui.servers.length} servers`;
 }
 
@@ -466,11 +493,23 @@ function lineClass(line) {
 
 const logQuery = () => $("#log-search").value.trim().toLowerCase();
 
+// Lines are queued and drawn in one batch per tick: one DOM/layout pass instead of one per line.
+// A timer rather than requestAnimationFrame, which stops in background tabs.
+const logQueue = [];
+let logTimer = 0;
+
 function appendLog(lines) {
+  logQueue.push(...lines);
+  logTimer ||= setTimeout(flushLog, 50);
+}
+
+function flushLog() {
+  clearTimeout(logTimer);
+  logTimer = 0;
   const con = $("#console");
   const q = logQuery();
   const frag = document.createDocumentFragment();
-  for (const line of lines) {
+  for (const line of logQueue.splice(0)) {
     const cls = lineClass(line);
     ui.logCounts[cls] = (ui.logCounts[cls] || 0) + 1;
     const span = el("span", { className: cls, textContent: line });
@@ -489,9 +528,14 @@ function appendLog(lines) {
 }
 
 function resetLog(lines) {
+  // queued lines belong to the previous server
+  clearTimeout(logTimer);
+  logTimer = 0;
+  logQueue.length = 0;
   $("#console").replaceChildren();
   ui.logCounts = {};
   appendLog(lines);
+  flushLog(); // the snapshot shows at once, not 50 ms later
 }
 
 function renderLogCounts() {
@@ -580,6 +624,17 @@ function renderStatus(s) {
   btn("stop").disabled = !alive || busy;
   btn("restart").disabled = !alive || busy;
   btn("backup").disabled = busy;
+  const upd = $("#update-btn"), sel = ui.settings; // same version, newer build
+  upd.classList.toggle("hidden", alive || !sel || sel.flavor === "vanilla" || !isInstalled(sel.flavor, sel.version));
+  const jar = sel && ui.installed.find((v) => v.flavor === sel.flavor && v.version === sel.version);
+  const current = !!jar && ui.upToDate.has(jarKey(jar));
+  upd.disabled = busy || current;
+  upd.querySelector("span").textContent = current ? "Build up to date" : "Update build";
+  if (sel) {
+    const what = sel.flavor === "fabric" ? "Fabric loader" : "Paper build";
+    upd.title = current ? `Already the newest ${what} for ${sel.version}`
+      : `Install the newest ${what} for ${sel.version} (the Minecraft version stays the same)`;
+  }
   btn("kill").classList.toggle("hidden", !alive);
   btn("cancel").classList.toggle("hidden", !["stop", "restart"].includes(s.task));
   $("#install-btn").disabled = busy;
@@ -821,7 +876,6 @@ $("#wl-enabled").addEventListener("change", async (e) => {
 });
 
 function showPlayerTab(tab) {
-  ui.ptab = tab;
   for (const t of $$("[data-ptab]")) t.setAttribute("aria-selected", String(t.dataset.ptab === tab));
   for (const p of $$(".players-card .tab-panel")) p.classList.toggle("hidden", p.dataset.tab !== tab);
 }
@@ -1041,6 +1095,11 @@ function renderDatapacks(d) {
   ui.datapacks = d;
   const ul = $("#datapacks");
   ul.replaceChildren();
+  const outdated = d.packs.filter((p) => p.outdated).length;
+  const updateAll = $("#packs-update");
+  updateAll.classList.toggle("hidden", !outdated);
+  updateAll.disabled = false;
+  updateAll.replaceChildren(icon("download-simple"), `Update all (${outdated})`);
   $("#addon-note").textContent = d.experiments?.enabled.length
     ? `Experiments in this world: ${d.experiments.enabled.join(", ")} (chosen when the world was created).`
     : "";
@@ -1060,39 +1119,121 @@ function renderDatapacks(d) {
   const order = [...groups.keys()].sort((a, b) => (a === other) - (b === other) || a.localeCompare(b));
   const showHeads = order.length > 1 || order[0] !== other;
   for (const c of order) {
-    if (showHeads) ul.append(el("li", { className: "group-head", textContent: c }));
-    for (const p of groups.get(c)) renderDatapack(ul, p, alive);
+    if (showHeads) ul.append(packGroupHead(c, groups.get(c)));
+    // Packs that need another one (panel.requires) are nested below it
+    const group = groups.get(c);
+    const parentOf = (p) => group.find((x) => x !== p && x.name === p.requires);
+    for (const p of group.filter((x) => !parentOf(x))) {
+      renderDatapack(ul, p, alive, d.packs);
+      for (const k of group.filter((x) => parentOf(x) === p)) renderDatapack(ul, k, alive, d.packs, true);
+    }
   }
+  for (const [show, n] of [["all", d.packs.length], ["on", d.packs.filter(packOn).length], ["off", d.packs.filter((p) => !packOn(p)).length]]) {
+    $(`.pack-tools [data-count="${show}"]`).textContent = n;
+  }
+  filterDatapacks();
 }
 
-function renderDatapack(ul, p, alive) {
-  {
-    const label = p.title || p.name.replace(/\.zip$/i, "");
-    // Every pack gets a switch: switching on a library pack that is not in the world installs it first
-    const on = p.installed && p.status !== "disabled";
-    const toggle = p.installed || p.in_library
-      ? switchInput(on, on ? `Disable ${label} in this world` : `Enable ${label} in this world`,
-          (input) => toggleDatapack(p, input), !p.valid)
-      : null;
-    // On/off is what the switch shows; only say what it cannot (waiting for the next start)
-    const meta = [p.status === "new" ? PACK_STATUS.new : null, p.in_library ? null : "only in this world", `${p.size_kb} KB`].filter(Boolean).join(" · ");
-    let iconBox;
-    if (p.icon) {
-      // pack.png; the size in the URL refreshes it after an update
-      iconBox = el("img", { className: "pack-icon pixel", alt: "", loading: "lazy",
-        src: S(`/datapacks/${encodeURIComponent(p.name)}/icon?v=${p.size_kb}`) });
-    } else {
-      iconBox = el("span", { className: "pack-icon", textContent: label[0]?.toUpperCase() || "?" });
-      iconBox.style.background = nameColor(label);
+const packsClosed = new Set(store("panel.packsClosed") || []); // collapsed categories
+const packsOpen = new Set(); // names of the packs whose details are shown
+
+function packGroupHead(name, group) {
+  const btn = el("button", { type: "button", className: "group-toggle" }, icon("caret-down"), name,
+    el("span", { className: "n", textContent: `${group.filter(packOn).length} of ${group.length} on` }));
+  btn.addEventListener("click", () => {
+    if (!packsClosed.delete(name)) packsClosed.add(name);
+    store("panel.packsClosed", [...packsClosed]);
+    filterDatapacks();
+  });
+  return el("li", { className: "group-head", dataset: { group: name } }, btn);
+}
+
+/** Search, on/off filter and collapsed categories. Only hides rows: a new render would end a busy row. */
+function filterDatapacks() {
+  const words = $("#pack-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const show = $('[name="pack-show"]:checked').value;
+  const filtering = words.length > 0 || show !== "all";
+  const rows = $$("#datapacks li[data-pack]");
+  let head = null, closed = false, found = 0;
+  for (const li of $$("#datapacks > li")) {
+    if (li.dataset.group !== undefined) {
+      head = li;
+      closed = !filtering && packsClosed.has(li.dataset.group); // a search looks into collapsed categories too
+      li.classList.toggle("hidden", filtering);
+      const btn = li.firstElementChild;
+      btn.setAttribute("aria-expanded", String(!closed));
+      btn.disabled = filtering;
+    } else if (li.dataset.pack !== undefined) {
+      const match = words.every((w) => li.dataset.search.includes(w)) && (show === "all" || (show === "on") === li.classList.contains("on"));
+      li.classList.toggle("hidden", closed || !match);
+      li.classList.toggle("nested", li.dataset.nested === "true" && !filtering); // the parent may be filtered out
+      if (match) { found++; head?.classList.remove("hidden"); }
     }
-    iconBox.setAttribute("aria-hidden", "true");
-    ul.append(el("li", { className: p.installed ? "" : "inactive", dataset: { pack: p.name } },
-      iconBox,
-      el("div", { className: "grow" },
-        el("div", { className: "title", textContent: label },
-          p.title ? el("span", { className: "pack-id", textContent: p.name }) : null),
-        p.description ? el("div", { className: "meta", textContent: p.description }) : null,
-        el("div", { className: "meta", textContent: meta })),
+  }
+  $("#datapacks .no-match")?.remove();
+  if (rows.length && !found) {
+    $("#datapacks").append(el("li", { className: "empty no-match",
+      textContent: words.length ? "No data pack matches the search." : `No data pack is ${show}.` }));
+  }
+}
+$("#pack-search").addEventListener("input", filterDatapacks);
+$$('[name="pack-show"]').forEach((r) => r.addEventListener("change", filterDatapacks));
+
+const packLabel = (p) => p.title || p.name.replace(/\.zip$/i, "");
+const packOn = (p) => p.installed && p.status !== "disabled";
+/** Names of the packs that are on and need p: the server switches them off together with it. */
+const packUsers = (p) => ui.datapacks.packs.filter((x) => x.requires === p.name && packOn(x)).map(packLabel).join(", ");
+
+function packIcon(p) {
+  const label = packLabel(p);
+  let box;
+  if (p.icon) {
+    // pack.png; the size in the URL refreshes it after an update
+    box = el("img", { className: "pack-icon pixel", alt: "", loading: "lazy",
+      src: S(`/datapacks/${encodeURIComponent(p.name)}/icon?v=${p.size_kb}`) });
+  } else {
+    box = el("span", { className: "pack-icon", textContent: label[0]?.toUpperCase() || "?" });
+    box.style.background = nameColor(label);
+  }
+  box.setAttribute("aria-hidden", "true");
+  return box;
+}
+
+function renderDatapack(ul, p, alive, packs, nested = false) {
+  {
+    const label = packLabel(p);
+    const needed = packs.find((x) => x.name === p.requires);
+    const missing = p.requires && !(needed && packOn(needed)) ? (needed ? packLabel(needed) : p.requires) : null;
+    const users = packUsers(p);
+    // Every pack gets a switch: switching on a library pack that is not in the world installs it first
+    const on = packOn(p);
+    const locked = !on && !!missing;
+    const toggle = p.installed || p.in_library
+      ? switchInput(on, locked ? `${label}: Switch on ${missing} first` : on ? `Disable ${label}${users ? ` and ${users}` : ""} in this world` : `Enable ${label} in this world`,
+          (input) => toggleDatapack(p, input), !p.valid || locked)
+      : null;
+    const meta = [p.title ? p.name : null, p.in_library ? null : "only in this world", `${p.size_kb} KB`].filter(Boolean).join(" · ");
+    const open = packsOpen.has(p.name);
+    const title = el("button", { type: "button", className: "pack-title", title: "Show details" }, label, icon("caret-down"));
+    title.setAttribute("aria-expanded", String(open));
+    const text = el("div", { className: "grow" },
+      el("div", { className: "pack-head" }, title,
+        missing ? tag(on ? `waits for ${missing}` : `needs ${missing}`, "warn") : null,
+        p.status === "new" ? tag(PACK_STATUS.new, "info") : null),
+      p.description ? el("div", { className: "meta pack-desc", textContent: p.description }) : null,
+      el("div", { className: "meta more", textContent: meta }),
+      users ? el("div", { className: "meta more", textContent: `Needed by ${users}: switched off together` }) : null);
+    text.addEventListener("click", () => {
+      if (getSelection().toString()) return; // selecting a command in the description
+      const now = !packsOpen.delete(p.name);
+      if (now) packsOpen.add(p.name);
+      text.parentElement.classList.toggle("open", now);
+      title.setAttribute("aria-expanded", String(now));
+    });
+    ul.append(el("li", { className: `pack${on ? " on" : ""}${open ? " open" : ""}`,
+      dataset: { pack: p.name, nested, search: `${label} ${p.name} ${p.category || ""} ${p.description || ""}`.toLowerCase() } },
+      packIcon(p),
+      text,
       p.valid ? null : tag("no pack.mcmeta", "warn", "warning"),
       p.outdated ? tag("update", "info") : null,
       el("span", { className: "row-actions" },
@@ -1113,10 +1254,17 @@ function renderDatapack(ul, p, alive) {
 
 async function loadDatapacks() {
   const sid = ui.sid;
+  if (!ui.datapacks) {
+    $("#packs-update").classList.add("hidden");
+    // First load of this server: say so instead of an empty card or the previous server's rows
+    $("#datapacks").replaceChildren(el("li", { className: "empty" },
+      el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), "Loading data packs…")));
+  }
   try {
     const d = await api(S("/datapacks"));
     if (sid === ui.sid) renderDatapacks(d);
   } catch (err) {
+    if (sid === ui.sid && !ui.datapacks) $("#datapacks").replaceChildren();
     toast(err.message, true);
   }
 }
@@ -1153,8 +1301,23 @@ async function packAction(p, action, method, done) {
   }
 }
 
+$("#packs-update").addEventListener("click", async () => {
+  const sid = ui.sid;
+  const outdated = ui.datapacks.packs.filter((p) => p.outdated);
+  $("#packs-update").disabled = true;
+  outdated.forEach((p) => packBusy(p, PACK_BUSY.install));
+  try {
+    showPacks(sid, await api(S("/datapacks/update-all"), { method: "POST" }));
+    toast(`${outdated.length} data pack${outdated.length === 1 ? "" : "s"} updated`);
+  } catch (err) {
+    toast(err.message, true);
+    loadDatapacks(); // some of them may be updated already
+  }
+});
+
 async function toggleDatapack(p, input) {
   const enabled = input.checked, sid = ui.sid;
+  const users = enabled ? "" : packUsers(p);
   input.disabled = true;
   packBusy(p, enabled ? (p.installed ? "Enabling…" : "Installing…") : "Disabling…");
   // both requests go to this server, even after a switch in between
@@ -1172,16 +1335,18 @@ async function toggleDatapack(p, input) {
       return;
     }
     showPacks(sid, await api(url("enabled"), { method: "POST", body: { enabled } }));
-    toast(`${p.title || p.name} ${enabled ? "enabled" : "disabled"}`);
+    toast(`${p.title || p.name}${users ? `, ${users}` : ""} ${enabled ? "enabled" : "disabled"}`);
   } catch (err) {
     toast(err.message, true);
     if (ui.datapacks) renderDatapacks(ui.datapacks);
+    if (users) loadDatapacks(); // some of them may be off already
   }
 }
 
 function removeDatapack(p) {
   const note = p.in_library ? "It stays in the library." : "It is NOT in the library, so it will be gone (copy it to the library first to keep it).";
-  ask({ title: `Remove ${p.name} from this world?`, text: note, ok: "Remove", danger: true, iconName: "x" })
+  const users = packUsers(p);
+  ask({ title: `Remove ${p.name} from this world?`, text: users ? `${note}\nAlso switched off, because they need it: ${users}` : note, ok: "Remove", danger: true, iconName: "x" })
     .then((yes) => yes && packAction(p, "world", "DELETE", "removed from the world"));
 }
 
@@ -1294,7 +1459,7 @@ function renderAddons(d) {
     if (upd) tags.push(tag(`update: ${upd.version}`, "info"));
     const del = packButton("trash", `Delete ${a.name}`, () => deleteAddon(a), { danger: true });
     const updBtn = upd ? packButton("download-simple", `Update ${a.name} to ${upd.version}`, () => updateAddon(a)) : null;
-    ul.append(el("li", { className: a.enabled ? "" : "inactive" },
+    ul.append(el("li", { className: a.enabled ? "" : "inactive", dataset: { file: a.file } },
       iconBox,
       el("div", { className: "grow" },
         el("div", { className: "title", textContent: a.name }),
@@ -1319,32 +1484,44 @@ async function loadAddons() {
   }
 }
 
-async function addonAction(path, method, done, body) {
+// Like packBusy: the add-on's row shows what is happening and its controls are locked until the next render
+function addonBusy(file, text) {
+  const li = $("#jars").querySelector(`li[data-file="${CSS.escape(file)}"]`);
+  if (!li) return;
+  li.classList.add("busy");
+  li.querySelectorAll("button, input").forEach((c) => { c.disabled = true; });
+  li.querySelector(".row-actions")?.prepend(
+    el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), text));
+}
+
+async function addonAction(a, busyText, path, method, done, body) {
   const sid = ui.sid;
+  addonBusy(a.file, busyText);
   try {
     const d = await api(S(path), { method, body });
     if (sid === ui.sid) renderAddons(d);
     toast(done);
   } catch (err) {
     toast(err.message, true);
+    if (sid === ui.sid && ui.addons) renderAddons(ui.addons); // ends the busy row
     loadAddons();
   }
 }
 
 const toggleAddon = (a, input) => {
   input.disabled = true;
-  addonAction(`/addons/${encodeURIComponent(a.file)}/enabled`, "POST", `${a.name} ${input.checked ? "enabled" : "disabled"}`, { enabled: input.checked });
+  addonAction(a, input.checked ? "Enabling…" : "Disabling…", `/addons/${encodeURIComponent(a.file)}/enabled`, "POST", `${a.name} ${input.checked ? "enabled" : "disabled"}`, { enabled: input.checked });
 };
 
 function deleteAddon(a) {
   ask({ title: `Delete ${a.name}?`, text: `${a.file} is removed from this server.`, ok: "Delete", danger: true, iconName: "trash" })
-    .then((yes) => yes && addonAction(`/addons/${encodeURIComponent(a.file)}`, "DELETE", `${a.name} deleted`));
+    .then((yes) => yes && addonAction(a, "Deleting…", `/addons/${encodeURIComponent(a.file)}`, "DELETE", `${a.name} deleted`));
 }
 
 async function updateAddon(a) {
   const sid = ui.sid;
   toast(`Updating ${a.name}…`);
-  await addonAction(`/addons/${encodeURIComponent(a.file)}/update`, "POST", `${a.name} updated`);
+  await addonAction(a, "Updating…", `/addons/${encodeURIComponent(a.file)}/update`, "POST", `${a.name} updated`);
   if (sid !== ui.sid) return;
   if (ui.addonUpdates) delete ui.addonUpdates[a.file];
   if (ui.addons) renderAddons(ui.addons);
@@ -1353,7 +1530,9 @@ async function updateAddon(a) {
 $("#jars-updates").addEventListener("click", async () => {
   const btn = $("#jars-updates");
   const sid = ui.sid;
+  const label = [...btn.childNodes];
   btn.disabled = true;
+  btn.replaceChildren(el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), "Checking…"));
   try {
     const updates = await api(S("/addons/updates"));
     if (sid !== ui.sid) return;
@@ -1365,6 +1544,7 @@ $("#jars-updates").addEventListener("click", async () => {
     toast(err.message, true);
   } finally {
     btn.disabled = false;
+    btn.replaceChildren(...label);
   }
 });
 
@@ -1388,6 +1568,7 @@ async function searchModrinth() {
       const add = el("button", { className: "btn small", title: `Install ${h.title} and its required dependencies` }, icon("download-simple"), "Install");
       add.addEventListener("click", async () => {
         add.disabled = true;
+        add.replaceChildren(el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), "Installing…"));
         toast(`Installing ${h.title}…`);
         try {
           const d = await api(S("/addons/install"), { method: "POST", body: { project_id: h.project_id } });
@@ -1397,6 +1578,7 @@ async function searchModrinth() {
           toast(err.message, true);
         } finally {
           add.disabled = false;
+          add.replaceChildren(icon("download-simple"), "Install");
         }
       });
       const side = h.client_side === "required" && ui.addons?.kind === "mods" ? " · players need it too" : "";
@@ -1415,11 +1597,16 @@ async function searchModrinth() {
 
 $("#mr-form").addEventListener("submit", (e) => { e.preventDefault(); searchModrinth(); });
 
+const jarZone = $('.dropzone[for="jar-file"]');
+
 async function uploadJar(file) {
   if (!file) return;
   if (!/\.jar$/i.test(file.name)) return toast("Upload a .jar file", true);
   const sid = ui.sid;
   toast(`Uploading ${file.name}…`);
+  const note = el("span", { className: "busy-note", role: "status" }, el("span", { className: "spinner" }), "Uploading…");
+  jarZone.classList.add("busy");
+  jarZone.append(note);
   try {
     const res = await fetch(S(`/addons/upload?name=${encodeURIComponent(file.name)}`), {
       method: "POST", body: file, headers: { "Content-Type": "application/java-archive" }, credentials: "same-origin",
@@ -1431,6 +1618,9 @@ async function uploadJar(file) {
     toast(`${file.name} added`);
   } catch (err) {
     toast(err.message, true);
+  } finally {
+    note.remove();
+    jarZone.classList.remove("busy");
   }
 }
 
@@ -1595,7 +1785,21 @@ function renderBackups(list, keep, interval) {
       el("div", { className: "grow" },
         el("div", { className: "title", textContent: b.created.replace("T", "  ") }),
         el("div", { className: "meta", textContent: `${b.size_mb} MB` + (b.note ? ` · ${b.note}` : "") })),
-      restore, link));
+      restore, link, b.archive ? packButton("trash", "Delete this archived world", () => deleteArchive(b), { danger: true }) : null));
+  }
+}
+
+async function deleteArchive(b) {
+  const url = S(`/backups/${encodeURIComponent(b.name)}`), sid = ui.sid;
+  if (!(await ask({ title: "Delete this archived world?", text: `Archive from ${b.created.replace("T", " ")} (${b.size_mb} MB).\n` +
+                    "It is deleted for good and cannot be restored.",
+                    ok: "Delete world", danger: true, iconName: "trash" }))) return;
+  try {
+    const data = await api(url, { method: "DELETE" });
+    if (sid === ui.sid) renderBackups(data.backups);
+    toast("Archived world deleted");
+  } catch (err) {
+    toast(err.message, true);
   }
 }
 
@@ -1654,6 +1858,17 @@ $("#all-caves").addEventListener("change", async (e) => {
     return;
   }
   saveVisibility({ all_caves: e.target.checked });
+});
+
+$("#fireworks-enabled").addEventListener("change", async (e) => {
+  try {
+    await api(S("/settings"), { method: "POST", body: { advancement_fireworks: e.target.checked } });
+    ui.settings.advancement_fireworks = e.target.checked;
+    toast(`Advancement fireworks ${e.target.checked ? "on" : "off"}`);
+  } catch (err) {
+    e.target.checked = !e.target.checked;
+    toast(err.message, true);
+  }
 });
 
 $("#map-enabled").addEventListener("change", async (e) => {
@@ -1802,9 +2017,10 @@ function renderInstalled() {
     del.addEventListener("click", () => deleteInstalled(v));
     let upd = null;
     if (v.flavor === "paper" || v.flavor === "fabric") {
+      const what = v.flavor === "paper" ? "Paper build" : "Fabric loader", current = ui.upToDate.has(jarKey(v));
       upd = el("button", {
-        className: "icon-btn small", title: v.flavor === "paper" ? "Check for a newer Paper build" : "Check for a newer Fabric loader",
-        ariaLabel: `Update ${flavorLabel(v.flavor, v.version)}`, disabled: !!s.task,
+        className: "icon-btn small", title: current ? `Already the newest ${what}` : `Check for a newer ${what}`,
+        ariaLabel: `Update ${flavorLabel(v.flavor, v.version)}`, disabled: !!s.task || current,
       }, icon("arrow-clockwise"));
       upd.addEventListener("click", () => updateInstalled(v));
     }
@@ -1819,6 +2035,21 @@ function renderInstalled() {
   }
 }
 
+const jarKey = (v) => `${v.flavor}-${v.version}-${v.build}`;
+
+/** Ask which jars are already the newest build; if that fails, their update buttons stay usable. */
+async function checkUpToDate() {
+  const found = new Set();
+  await Promise.all(ui.installed.filter((v) => v.flavor !== "vanilla").map(async (v) => {
+    try {
+      const r = await api(`/api/versions/${v.flavor}/${encodeURIComponent(v.version)}/up-to-date`);
+      if (r.up_to_date) found.add(jarKey(v));
+    } catch { /* offline: unknown */ }
+  }));
+  ui.upToDate = found;
+  if (ui.status) renderStatus(ui.status);
+}
+
 async function updateInstalled(v) {
   try {
     await api(S(`/versions/${v.flavor}/${encodeURIComponent(v.version)}/update`), { method: "POST" });
@@ -1827,6 +2058,8 @@ async function updateInstalled(v) {
     toast(err.message, true);
   }
 }
+
+$("#update-btn").addEventListener("click", () => updateInstalled(ui.settings));
 
 async function deleteInstalled(v) {
   if (!(await ask({ title: `Delete ${flavorLabel(v.flavor, v.version)}?`, text: "The downloaded server jar is deleted. Worlds and backups are not affected.", ok: "Delete", danger: true, iconName: "trash" }))) return;
@@ -2193,14 +2426,29 @@ $("#new-world-btn").addEventListener("click", async () => {
   let packs = [];
   try {
     packs = (await api(S("/datapacks"))).packs.filter((p) => p.valid);
+    // Packs that need another one come right after it
+    const key = (p) => (p.requires ? `${p.requires}/${p.name}` : p.name).toLowerCase();
+    packs.sort((a, b) => (key(a) < key(b) ? -1 : 1));
   } catch (err) {
     toast(err.message, true);
   }
   $("#world-packs-wrap").classList.toggle("hidden", !packs.length);
-  $("#world-packs").replaceChildren(...packs.map((p) => el("label", { className: "check" },
+  $("#world-packs").replaceChildren(...packs.map((p) => el("label", { className: "check", title: p.description || "" },
     el("input", { type: "checkbox", value: p.name, checked: p.installed && p.status !== "disabled" }),
     el("span", { className: "box" }, icon("check")),
-    el("span", { textContent: (p.title || p.name.replace(/\.zip$/i, "")) + (p.in_library ? "" : " (copied to the library)") }))));
+    packIcon(p),
+    el("span", { className: "pack-name" },
+      el("b", { textContent: packLabel(p) + (p.in_library ? "" : " (copied to the library)") }),
+      p.requires ? el("span", { className: "small-text", textContent: `needs ${packLabel(packs.find((x) => x.name === p.requires) || { name: p.requires })}` }) : null))));
+  // A pack can only be chosen together with the one it needs
+  const inputs = [...$("#world-packs").querySelectorAll("input")];
+  const lockPacks = () => packs.forEach((p, i) => {
+    if (!p.requires) return;
+    inputs[i].disabled = !inputs.some((x) => x.value === p.requires && x.checked);
+    if (inputs[i].disabled) inputs[i].checked = false;
+  });
+  $("#world-packs").onchange = lockPacks;
+  lockPacks();
   worldDialog.showModal();
 });
 worldDialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => worldDialog.close()));
@@ -2312,7 +2560,7 @@ function connect() {
     switch (msg.type) {
       case "log":
         appendLog([msg.line]);
-        if (/Backup saved|downloaded \(|updated to (build|loader)|added to downloaded servers|restored\.$|New world prepared/.test(msg.line)) loadState(false);
+        if (/Backup saved|downloaded \(|updated to (build|loader)|is up to date \((build|loader)|added to downloaded servers|restored\.$|New world prepared/.test(msg.line)) loadState(false);
         // OP/whitelist changed via console or in-game: re-read once the server has written the file
         if (/Made \w+ (a server operator|no longer a server operator)|(Added|Removed) \w+ (to|from) the whitelist|Whitelist is now turned (on|off)|Banned \w+|Unbanned \w+/i.test(msg.line)) {
           setTimeout(loadAccess, 600);
@@ -2342,7 +2590,9 @@ function scheduleReconnect() {
     try {
       await loadServers();
       await loadState(true); // resync everything missed while disconnected
-      connect();
+      // Logging in again during the wait already opened a socket (boot): never a second one
+      const open = ui.ws && (ui.ws.readyState === WebSocket.OPEN || ui.ws.readyState === WebSocket.CONNECTING);
+      if (!open && !$("#app").classList.contains("hidden")) connect();
     } catch {
       scheduleReconnect(); // panel unreachable (e.g. container restarting): keep trying
     }
@@ -2379,8 +2629,10 @@ async function loadState(full) {
     $("#min-ram").value = data.settings.min_ram;
     $("#max-ram").value = data.settings.max_ram;
     $("#map-enabled").checked = data.settings.map_enabled;
+    $("#fireworks-enabled").checked = data.settings.advancement_fireworks;
     loadAccess();
   }
+  checkUpToDate();
   loadDatapacks();
   loadHistory();
   if (firstLoad || full) await loadVersions();

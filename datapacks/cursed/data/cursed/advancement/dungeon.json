@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/simple_dungeon",
+          "minecraft:chests/abandoned_camp_common_chest",
+          "minecraft:chests/abandoned_camp_secret_chest"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/dungeon"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "server:harvest/500",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_wart"
+    },
+    "title": "Teufelsacker",
+    "description": "Ernte 100 Netherwarzen mit der Hacke",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:harvest/got/wart"
+  }
+}

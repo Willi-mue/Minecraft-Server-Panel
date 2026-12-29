@@ -1,0 +1,19 @@
+{
+  "parent": "server:events/blood_moon",
+  "display": {
+    "icon": {
+      "id": "minecraft:gray_dye"
+    },
+    "title": "Stochern im Nebel",
+    "description": "Besiege 10 Mobs in einer Nebelnacht",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:events/got/fog"
+  }
+}

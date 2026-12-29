@@ -10,6 +10,9 @@
 //! players are online, opening the hall of fame asks the server for a `save-all` (at most once a
 //! minute, never during a backup) and the page reloads a few seconds later.
 //!
+//! The `hunt` data pack (mob hunt) keeps rounds won, points and who has the crown as scores: read
+//! from the world's `scoreboard.dat`, shown as records of their own once somebody has points.
+//!
 //! Served on the public map port (`/stats.json`), so it holds only what the hall of fame shows:
 //! names, skin ids, counts and advancement / mob ids. No positions, no inventories, no uuids.
 //!
@@ -28,6 +31,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Map, Value, json};
 
 use crate::instances::Instance;
+use crate::nbt::{self, Tag};
 use crate::util::{lock, mtime_ns, now_secs, read_json, round_to};
 use crate::{livemap, players, skins};
 
@@ -76,6 +80,13 @@ const RECORDS: [(&str, &str, &str, &str); 35] = [
     ("Life", "chests", "Chests opened", ""),
     ("Life", "noteblocks", "Note blocks played", ""),
 ];
+
+// scores of the `hunt` data pack: objective, then like RECORDS
+const HUNT: [(&str, &str, &str); 2] = [
+    ("hunt.wins", "hunt_wins", "Rounds won"),
+    ("hunt.total", "hunt_points", "Points in all rounds"),
+];
+const CROWN: &str = "hunt.crown";
 
 // distances in minecraft:custom (cm) -> our keys (m)
 const DISTANCES: [(&str, &[&str]); 10] = [
@@ -293,6 +304,39 @@ fn player_files(world: &Path, kind: &str) -> BTreeMap<String, PathBuf> {
     out
 }
 
+/// Scoreboard of a 26.x world (the `hunt` pack needs 26.3).
+fn scoreboard_file(world: &Path) -> PathBuf {
+    world.join("data/minecraft/scoreboard.dat")
+}
+
+/// player name -> objective -> score, only the objectives of the `hunt` pack.
+fn hunt_scores(world: &Path) -> HashMap<String, HashMap<String, i64>> {
+    let mut out: HashMap<String, HashMap<String, i64>> = HashMap::new();
+    let Ok((_, root)) = nbt::load(&scoreboard_file(world)) else {
+        return out;
+    };
+    let Some(Tag::List(_, scores)) = root.compound("data").and_then(|d| d.get("PlayerScores"))
+    else {
+        return out;
+    };
+    for s in scores {
+        let Tag::Compound(s) = s else { continue };
+        let (Some(name), Some(objective), Some(score)) = (
+            s.string("Name"),
+            s.string("Objective"),
+            s.get("Score").and_then(Tag::as_i64),
+        ) else {
+            continue;
+        };
+        if objective == CROWN || HUNT.iter().any(|(o, _, _)| *o == objective) {
+            out.entry(name.to_string())
+                .or_default()
+                .insert(objective.to_string(), score);
+        }
+    }
+    out
+}
+
 fn num(v: &Value) -> i64 {
     match v {
         Value::Number(n) => n
@@ -442,10 +486,13 @@ pub fn tier_of(share: f64) -> &'static str {
         .unwrap_or("D")
 }
 
-/// What the result depends on: the player files, usercache.json and the client jar.
+/// What the result depends on: the player files, usercache.json, the scoreboard and the client jar.
 fn signature(inst: &Instance) -> Signature {
     let world = players::world(inst);
-    let mut files = vec![inst.server_dir().join("usercache.json")];
+    let mut files = vec![
+        inst.server_dir().join("usercache.json"),
+        scoreboard_file(&world),
+    ];
     for kind in ["stats", "advancements"] {
         files.extend(player_files(&world, kind).into_values());
     }
@@ -489,6 +536,8 @@ fn compute(inst: &Instance) -> Map<String, Value> {
     let stat_files = player_files(&world, "stats");
     let adv_files = player_files(&world, "advancements");
     let uuids: BTreeSet<&String> = stat_files.keys().chain(adv_files.keys()).collect();
+    let hunt = hunt_scores(&world);
+    let mut hunted = false; // somebody shown has points of the mob hunt
     let mut rows: Vec<Map<String, Value>> = vec![];
     let mut seen_ids: BTreeSet<String> = BTreeSet::new();
     for uuid in uuids {
@@ -520,6 +569,15 @@ fn compute(inst: &Instance) -> Map<String, Value> {
             .filter(|a| advs.get(*a).and_then(|x| x.get("frame")) == Some(&json!("challenge")))
             .count();
         stats.insert("challenges".into(), json!(challenges));
+        let scores = hunt.get(name);
+        for (objective, key, _) in HUNT {
+            let score = scores
+                .and_then(|s| s.get(objective))
+                .copied()
+                .unwrap_or(0);
+            hunted |= score > 0;
+            stats.insert(key.into(), json!(score));
+        }
         seen_ids.extend(killed.keys().cloned());
         seen_ids.extend(killed_by.keys().cloned());
         let plain = dashed.replace('-', ""); // skins are stored without dashes
@@ -534,6 +592,10 @@ fn compute(inst: &Instance) -> Map<String, Value> {
         row.insert("stats".into(), Value::Object(stats));
         row.insert("killed".into(), json!(killed));
         row.insert("killed_by".into(), json!(killed_by));
+        row.insert(
+            "crown".into(),
+            json!(scores.is_some_and(|s| s.contains_key(CROWN))),
+        );
         rows.push(row);
     }
     let max_done = rows
@@ -622,6 +684,12 @@ fn compute(inst: &Instance) -> Map<String, Value> {
         json!(
             RECORDS
                 .iter()
+                .copied()
+                .chain(
+                    HUNT.iter()
+                        .filter(|_| hunted)
+                        .map(|(_, k, t)| ("Hunt", *k, *t, "")),
+                )
                 .map(|(g, k, t, u)| json!({"group": g, "key": k, "title": t, "unit": u}))
                 .collect::<Vec<_>>()
         ),
@@ -736,7 +804,40 @@ mod tests {
             json!("Root")
         );
         assert_eq!(b["saving"], json!(false));
+        let records = |b: &Value| b["records"].as_array().unwrap().len();
+        assert_eq!(records(&b), RECORDS.len(), "no mob hunt, no records of it");
+        assert_eq!(b["players"][0]["crown"], json!(false));
+
+        // scores of the hunt data pack; other names and objectives stay private
+        let score = |name: &str, objective: &str, score: i32| {
+            Tag::Compound(nbt::Compound(vec![
+                ("Name".into(), Tag::String(name.into())),
+                ("Score".into(), Tag::Int(score)),
+                ("Objective".into(), Tag::String(objective.into())),
+            ]))
+        };
+        let list = vec![
+            score("#round", "hunt.wins", 9),
+            score("Steve", "hunt.wins", 2),
+            score("Steve", "hunt.total", 31),
+            score("Steve", "hunt.crown", 8),
+            score("Steve", "secret.score", 4711),
+            score("Nobody", "hunt.total", 99),
+        ];
+        let mut root = nbt::Compound::default();
+        root.compound_mut("data")
+            .insert("PlayerScores", Tag::List(list[0].type_id(), list));
+        let file = scoreboard_file(&dir.join("world"));
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        nbt::save(&file, "", &root).unwrap();
+        assert!(signature(&inst).iter().any(|(f, _)| *f == file));
+        let b = Value::Object(compute(&inst));
+        assert_eq!(records(&b), RECORDS.len() + HUNT.len());
+        assert_eq!(b["players"][0]["stats"]["hunt_wins"], json!(2));
+        assert_eq!(b["players"][0]["stats"]["hunt_points"], json!(31));
+        assert_eq!(b["players"][0]["crown"], json!(true));
         let s = b.to_string();
+        assert!(!s.contains("4711") && !s.contains("Nobody") && !s.contains("#round"));
         assert!(!s.contains(uuid), "no uuids on the public port");
     }
 }

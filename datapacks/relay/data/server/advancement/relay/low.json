@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:stick"
+    },
+    "title": "Fliegender Wechsel",
+    "description": "Übernimm den Staffelstab mit höchstens 3 Herzen",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:relay/got/low"
+  }
+}

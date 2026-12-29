@@ -1,0 +1,71 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:magenta_wool"
+    },
+    "title": "Bunt gemischt",
+    "description": "Trage alle 16 Wollfarben gleichzeitig bei dir",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:white_wool"
+          },
+          {
+            "items": "minecraft:orange_wool"
+          },
+          {
+            "items": "minecraft:magenta_wool"
+          },
+          {
+            "items": "minecraft:light_blue_wool"
+          },
+          {
+            "items": "minecraft:yellow_wool"
+          },
+          {
+            "items": "minecraft:lime_wool"
+          },
+          {
+            "items": "minecraft:pink_wool"
+          },
+          {
+            "items": "minecraft:gray_wool"
+          },
+          {
+            "items": "minecraft:light_gray_wool"
+          },
+          {
+            "items": "minecraft:cyan_wool"
+          },
+          {
+            "items": "minecraft:purple_wool"
+          },
+          {
+            "items": "minecraft:blue_wool"
+          },
+          {
+            "items": "minecraft:brown_wool"
+          },
+          {
+            "items": "minecraft:green_wool"
+          },
+          {
+            "items": "minecraft:red_wool"
+          },
+          {
+            "items": "minecraft:black_wool"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/wool"
+  }
+}

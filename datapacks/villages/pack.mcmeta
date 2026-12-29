@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Neue Dörfer bekommen zusätzlich Stadthäuser, Bäckerei, Pferdestall, Gewächshaus, Imkerei, Windmühle, Taverne, Glockenturm, Markthalle und mehr, viele davon in zwei Baustilen, passend zu allen fünf Dorfarten.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Schönere Dörfer",
+    "category": "Welt"
+  }
+}

@@ -45,6 +45,8 @@ const FABRIC_BUILTIN: [&str; 5] = [
 
 static META_CACHE: LazyLock<Mutex<HashMap<(PathBuf, u128, u64), Option<Value>>>> =
     LazyLock::new(Default::default);
+static SHA512_CACHE: LazyLock<Mutex<HashMap<(PathBuf, u128, u64), String>>> =
+    LazyLock::new(Default::default);
 
 /// "mods" (Fabric), "plugins" (Paper) or None (Vanilla has neither).
 pub fn kind_of(flavor: &str) -> Option<&'static str> {
@@ -406,7 +408,8 @@ fn read_meta_uncached(path: &Path) -> Option<Value> {
     None
 }
 
-pub fn read_meta(path: &Path) -> Option<Value> {
+/// Cache key of a file: path, mtime and size. A changed file differs in at least one of them.
+fn file_key(path: &Path) -> Option<(PathBuf, u128, u64)> {
     let m = fs::metadata(path).ok()?;
     let mtime = m
         .modified()
@@ -414,7 +417,11 @@ pub fn read_meta(path: &Path) -> Option<Value> {
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let key = (path.to_path_buf(), mtime, m.len());
+    Some((path.to_path_buf(), mtime, m.len()))
+}
+
+pub fn read_meta(path: &Path) -> Option<Value> {
+    let key = file_key(path)?;
     if let Some(hit) = lock(&META_CACHE).get(&key) {
         return hit.clone();
     }
@@ -857,8 +864,24 @@ fn primary(version: &Value) -> Result<Value> {
         .ok_or_else(|| Error::Invalid("Modrinth version has no files".into()))
 }
 
+/// Hash of a file already on disk (install/update checks). Never used to verify a download:
+/// `download` checks the bytes it receives. Cached by `file_key`, like `read_meta`.
 fn sha512(path: &Path) -> String {
-    http::file_hash::<sha2::Sha512>(path).unwrap_or_default()
+    let Some(key) = file_key(path) else {
+        return String::new();
+    };
+    if let Some(hit) = lock(&SHA512_CACHE).get(&key) {
+        return hit.clone();
+    }
+    let hash = http::file_hash::<sha2::Sha512>(path).unwrap_or_default();
+    if !hash.is_empty() {
+        let mut cache = lock(&SHA512_CACHE);
+        if cache.len() > 500 {
+            cache.clear();
+        }
+        cache.insert(key, hash.clone());
+    }
+    hash
 }
 
 /// Download a Modrinth file into the folder, SHA-512 verified. Returns the file name.
@@ -1243,5 +1266,18 @@ mod tests {
     fn lenient_fabric_json() {
         let v = lenient_json(b"{\"description\": \"line one\nline two\"}").unwrap();
         assert_eq!(v["description"], json!("line one\nline two"));
+    }
+
+    #[test]
+    fn sha512_cache_follows_content() {
+        let dir = std::env::temp_dir().join(format!("sha512-cache-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("a.jar");
+        fs::write(&p, b"a").unwrap();
+        assert_eq!(sha512(&p), sha512(&p));
+        // A new size is a new cache key, so the new bytes are hashed
+        fs::write(&p, b"abc").unwrap();
+        assert_eq!(sha512(&p), hex::encode(<sha2::Sha512 as sha2::Digest>::digest(b"abc")));
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

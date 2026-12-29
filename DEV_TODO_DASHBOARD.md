@@ -10,86 +10,91 @@ Code-Aufgaben: [TODO_DASHBOARD.md](TODO_DASHBOARD.md). Live-Map-Themen: [DEV_TOD
   anklicken = kopiert, `[TP]` = Teleport-Befehl in der Chatzeile. Eigene Sprüche: `datapacks/tools/gen_deaths.py`.
 - [ ] Datapack „Nachtbilanz“ (`nightly`): eine Nacht spielen → Bilanz bei Sonnenaufgang; verschlafene Nacht →
   Bilanz trotzdem; ruhige Nacht → keine Meldung; `/trigger nachtbilanz` zeigt die letzte Bilanz + eigene Werte.
-- [ ] Sprachen: Standard Englisch, `/trigger deutsch` / `/trigger english` — bei Todesbote, Nachtbilanz und
-  Grabsteinen beide prüfen.
+- [ ] Sprachen: Standard Deutsch, `/trigger english` / `/trigger deutsch` — bei Todesbote, Nachtbilanz und
+  Grabsteinen beide prüfen. Beim Betreten kommt ein englischer Hinweis zum Umstellen (anklickbar), nach dem
+  Wechsel auf Englisch nicht mehr.
+- [ ] Datapack „Nachtereignisse“ (`events`; lädt und läuft auf einem Testserver ohne Spieler, 2026-12-28): im Spiel `/function events:force/blood_moon`, `fog`, `double_xp`,
+  `golden_harvest` → Titel, Bossbar, Mobs, doppelte Beute; Bett überspringt schlechte Nächte nicht; danach
+  `/function events:admin/stop` → alles wieder normal.
+  Neu: Server nach dem Einschalten einmal neu starten, dann wird der Himmel beim Blutmond rot; dazu
+  `events:force/fishing` (5 min bessere Beute, in offenem Wasser) und `force/shooting_stars` (Sterne sichtbar, Beute leuchtet).
+- [ ] Datapack „Seltene Händlerware“ (`trader`): Server neu starten, einen neuen wandernden Händler anklicken → 2 seltene
+  Blöcke + 1 Mob-Kopf zusätzlich, Kauf klappt.
+- [ ] Datapack „Dorfbewohner-Handel“ (`villager`): Dorfbewohner mit Beruf anklicken, Fenster schließen, neu öffnen → drittes
+  Angebot; bis Stufe 5 hochhandeln → pro Stufe eins mehr. Etwas kaufen und etwas verkaufen; passen die Preise, vor allem
+  bei Meisterwaffen und Angeln? Ändern: Zeilen in `POOL` in `datapacks/tools/gen_villager.py`.
+- [ ] Datapack „Mob-Jagd“ (`hunt`): Ziel-Mob töten → 1 Punkt in der Liste rechts, Elite-Mob 5; `/trigger jagd_aus` /
+  `jagd_an`; am Rundenende Krone auf dem Kopf, die alte verschwindet beim Vorbesitzer; Rubrik in der Ruhmeshalle der Karte.
+- [ ] Datapack „Elite-Mobs“ (`elite`): neben einem Monster `/function elite:force` → Name, Bossbar im Kampf, gute
+  Beute, Siegmeldung im Chat; mit Zombie, Skelett, Creeper und Spinne prüfen, ob die Stärke passt.
+- [ ] Datapack „Verfluchte Truhen“ (`cursed`): `/function cursed:admin/next`, dann eine ungeöffnete Struktur-Truhe im
+  Überlebensmodus öffnen → Meldung, 1 s später 3–5 passende Mobs, 4 Bonus-Items in der Truhe; auch mit einer Lore
+  in einer Mine. Dieselbe Truhe noch einmal öffnen → nichts.
+- [ ] Datapack „Wachsende Grenze“ (`border`, braucht `run`): nur in einer neuen Welt, alle werden an eine Festung
+  gebracht. Run starten → 16 Blöcke Breite, jedes Advancement +16; Portale am Rand, Zusammenspiel mit `relay`,
+  `onebag` und `wheel`, Ende durch Drachensieg.
+- [ ] Datapack „Ruinen & Dungeons“ (`structures`): nur in neu erzeugten Chunks, Server nach dem Einschalten neu starten.
+  `/locate structure structures:dungeon_easy` und `dungeon_hard` → Schwierigkeit, Spawner, Pfeil- und TNT-Falle, Wert der
+  Beute; neue Dorfhäuser.
+- [ ] Datapack „Baumfäller“ (`timber`; mit Bot auf Testserver geprüft, 2026-12-28): schleichen + Stamm mit der Axt
+  abbauen → ganzer Baum fällt, Stämme liegen unten, Laub verschwindet; ohne Schleichen nur ein Block. Baum mit
+  angebauten Brettern → bleibt stehen, Hinweis über der Hotbar. Im Spiel ansehen: Ton, Laubzerfall, Pappel, dichter Wald.
+- [ ] Datapack „XP-Flaschen“ (`xpbottle`): mit Glasflasche schleichen + Rechtsklick auf einen Zaubertisch → alle XP in
+  der Flasche, Menge steht in der Beschreibung; austrinken (auch ein anderer Spieler) → genau diese XP zurück, leere
+  Flasche bleibt. Aussehen, Ton und Klickgefühl prüfen; ohne Schleichen öffnet sich der Zaubertisch normal, Wasser
+  abfüllen geht weiter.
+- [ ] Datapack „Doppeltüren“ (`doubledoor`): Doppeltür aus Holz und aus Kupfer anklicken → beide Flügel gehen auf und
+  zu; mit leerer Hand schleichen + klicken → nur ein Flügel; Eisentüren und ein Flügel mit Redstone-Signal bleiben, wie sie sind.
+- [ ] Datapack „Bauzauberstab“ (`wand`): aus Smaragd + 2 Stöcken (schräg) herstellen; oben auf eine Mauer klicken → eine
+  Reihe höher, auf die Kante eines Bodens → eine Reihe länger, Blöcke gehen aus dem Inventar ab. Treppen, Stufen und
+  Stämme behalten ihre Richtung; schnelles Klicken, Aussehen und Ton prüfen.
+- [ ] Datapack „Abrisshammer“ (`hammer`; mit Bot auf Testserver geprüft, 2026-12-28): aus 5 Eisenbarren oder Diamanten +
+  2 Stöcken herstellen; Stein abbauen → 3×3 in der getroffenen Ebene, beim Schleichen nur einer; Truhen und Öfen bleiben
+  stehen. Ansehen: Aussehen in der Hand, Ton und Partikel bei 9 Blöcken; Netherit-Aufwertung, Zaubertisch und Amboss.
+- [ ] Datapack „Futtertrog“ (`trough`; mit Bot auf Testserver geprüft, 2026-12-28): Fass im Amboss in „Futtertrog“ umbenennen,
+  aufstellen → Hinweis über der Hotbar; Weizen hinein, zwei Kühe daneben → Herzen, 2 Weizen weg, Kalb. Ab 16 Kühen
+  ist Schluss; Kuh mit Namensschild bekommt nichts. Trichter zum Nachfüllen, Ton und Aussehen prüfen.
+- [ ] Datapack „Regentonne“ (`rainbarrel`; mit Bot auf Testserver geprüft, 2026-12-28): Kessel ins Freie neben ein Feld
+  stellen, `/weather rain` → jede Minute eine Stufe mehr, mit Dach nicht; mit Wasser darin bleibt Ackerboden bis 4 Blöcke
+  daneben feucht. Alten Kessel einmal mit Eimer benutzen → zählt auch. Ton und Spritzer ansehen.
+- [ ] Datapack „Baumschule“ (`nursery`; mit Bot auf Testserver geprüft, 2026-12-28): aus 3 Setzlingen über Knochenmehl,
+  Komposter, Knochenmehl herstellen und hinstellen → sieht aus wie ein Kübel mit Setzling. Setzlinge daneben werfen und
+  weggehen → nach 5 s gepflanzt; Baum mit `timber` fällen → Setzlinge pflanzen sich nach. Abbauen → Baumschule zurück.
+  Aussehen und Ton prüfen, dazu eine Wiese mit viel Gras: Wird dort genug gepflanzt?
+- [ ] Datapack „Vogelscheuche“ (`scarecrow`; mit Bot auf Testserver geprüft, 2026-12-28): Rüstungsständer mit geschnitztem
+  Kürbis ans Feld stellen → Partikel und Ton; auf dem Feld springen → Pflanzen und Ackerboden bleiben. Kürbis abnehmen →
+  wieder zertrampelbar. Ansehen: Stört es, dass der Boden beim Springen kurz wie ein Trampelpfad aussieht? Auch zu Pferd testen.
+- [ ] Datapack „Drehschlüssel“ (`wrench`): aus 2 Kupferbarren + 2 Stöcken herstellen; Treppe, Stufe, Stamm, Ofen, Trichter
+  und Truhe mit Inhalt anklicken → dreht sich weiter, kein Fenster geht auf, Inhalt bleibt; schleichen + Treppe → steht auf
+  dem Kopf. Treppe mit Fackel dran und Doppeltruhe → bleiben, Hinweis über der Hotbar. Aussehen, Ton und Klickgefühl prüfen.
+- [ ] Datapack „Maßband“ (`tape`; mit Bot auf Testserver geprüft, 2026-12-28): aus Eisenbarren + Faden + gelbem Farbstoff
+  herstellen; zwei Blöcke anklicken → Maße, Abstand und Blockzahl im Chat, gelber Rahmen für 10 s; Schleichen + Rechtsklick
+  löscht. Truhe oder Tür anklicken → bleibt zu und zählt als Ecke. Rahmen, Ton und Klickgefühl ansehen.
+- [ ] Datapack „Server-Aufträge“ (`orders`; mit Bots auf Testserver geprüft, 2026-12-28): Fass im Amboss in „Auftrag“ umbenennen,
+  aufstellen, öffnen, passende Items hineinlegen → verschwinden, Stand über der Hotbar; `/trigger auftrag` → Ziel, Tage,
+  Helfer. `/function orders:admin/finish` → Titel und Belohnung. Passen Mengen und Belohnung? Ändern: `load.mcfunction`
+  (`each` = pro Spieler) und `reward.mcfunction`. Mit `run` zusammen prüfen: während des Runs keine Meldungen.
+- [ ] Server-Advancements (84, Tab „Unser Server“; Pack `advancements` und in den anderen Packs): Tab ansehen (Anordnung,
+  Icons, Texte). Automatisch nicht getestet, bitte einmal im Spiel: Mob-Kopf beim fahrenden Händler kaufen, mit einem
+  Dorfbewohner handeln, in einem verlassenen Lager schlafen, Dörfer / Bauwerke / Ruinen besuchen, 100 Fische angeln.
+- [ ] Feuerwerk: ein Advancement und eine Challenge holen → Rakete(n) über dir, kein Schaden, keine Fehler in der Konsole.
 - [ ] Panel: Datapacks mit Bild, Namen und Kategorien — braucht den neu gebauten Container
   (`docker compose up -d --build`).
 
 ## Datapack-Ideen (besprechen)
 
-Umgesetzt wird erst, was hier geklärt ist. Nächstes Pack: das Event-Pack; danach Mob-Jagd, Elite-Mobs,
-verfluchte Truhen, Villager, Strukturen.
+Umgesetzt wird erst, was hier geklärt ist. Die Reihenfolge der Packs ist egal
+(Entscheidung 2026-12-28).
 
-- [ ] Weitere Challenge-Packs (fertig seit 2026-12-27: `run`, `handicap`, `shared`, `restless`, `surprise`,
-  `onebag`, `relay`, `wheel`, `lives`) —
-  Ideen, noch nichts entschieden:
+- [ ] Weitere Challenge-Packs — nur Ideen, vorerst nicht auf der Bauliste (2026-12-28):
   - Block-Zufall: jeder Block droppt etwas anderes, pro Welt fest (≈ 1000 erzeugte Loot-Tables).
   - Jäger gegen Läufer: Jäger bekommen einen Kompass auf den Läufer, `run` stoppt die Zeit.
   - Item-Bingo: 9 Zufallsitems, wer zuerst eine Reihe hat, gewinnt.
-  - Wachsende Grenze: Weltgrenze startet klein und wächst mit jedem Advancement.
   - Verkettet: Wer sich mehr als 20 Blöcke vom Team entfernt, verliert Leben.
   - Mob-Verstärkung: jede Stunde im Run werden Monster stärker und schneller.
-- [ ] Server-Events (Event-Pack) — Entscheidungen 2026-11-13:
+- [ ] Server-Events: Event-Pack (`events`) erweitern — Entscheidungen 2026-11-13:
   - ~jede 5. Nacht ein Event (Zufall ~20 %), halb gut/halb schlecht, ab 1 Spieler online; bei schlechten
     Nacht-Events ist Schlafen gesperrt, positive darf man verschlafen. Nie zwei gleichzeitig; Ankündigung per
-    Titel + Bossbar; Admin-Befehl zum Erzwingen/Abschalten (evtl. Knopf im Panel).
-  - Erste Version: Blutmond + Nebelnacht (schlecht), doppelte XP + goldene Ernte (gut).
-    Blutmond „mittel“: ~doppelt so viele Mobs, etwas Ausrüstung/Tempo, doppelte Beute + XP.
-    Nebelnacht: Dunkelheits-Effekt in Wellen, leise Höhlengeräusche, etwas mehr Mobs.
-  - Später: Hühner-Regen, Elite-Mob-Nacht, verfluchte Woche, Glücksstunde beim Angeln, Meteoriteneinschlag,
-    Sternschnuppennacht, wandernder Händler mit Spezialangebot.
-  - Roter Himmel beim Blutmond: ja, als optionales Ressourcenpaket (wer ablehnt, sieht alles außer der
-    Himmelsfarbe). Technisch zu prüfen: wie das Paket den Himmel nur in Blutmond-Nächten rot schaltet (Shader
-    braucht ein Signal aus dem Spiel; 26.x Environment Attributes/Timelines ansehen) und wo es gehostet wird
-    (nicht auf dem Map-Port, Panel-Port braucht Login → eigener öffentlicher Pfad oder GitHub-Release;
-    `resource-pack` + `resource-pack-sha1` in server.properties). Kann auch nach der ersten Version kommen.
-  - Nachtbilanz-Zähler (`nightly.*`) mitbenutzen (Blutmond-Bilanz am Morgen).
-- [ ] Mob-Jagd mit Scoreboard — Entscheidungen 2026-11-13:
-  - Runde = 3 Ingame-Tage (reines Datapack), Ziel-Mob per Zufall, nie zweimal hintereinander, und passend zum
-    Fortschritt des Servers: Nether-Mobs erst, wenn jemand im Nether war (Advancement
-    `minecraft:story/enter_the_nether`), End-Mobs erst nach dem End (`minecraft:story/enter_the_end`).
-  - Wertung einzeln nach Kills des Ziel-Mobs.
-  - Anzeige: Sidebar-Scoreboard, Chat-Ansagen (Führungswechsel, Rundenende), Live-Map (Ruhmeshalle, braucht
-    Panel/Live-Map-Code). Sidebar muss jeder für sich ausblenden können (`/trigger jagd_aus`; technisch über
-    Team-Sidebar `sidebar.team.<farbe>` — prüfen, ob sich das mit anderen Team-Nutzungen beißt).
-  - Belohnung: Trophäe als „Wanderkrone“, die man im Spiel auf dem Kopf sieht und die zum nächsten Sieger
-    wandert. Ohne Ressourcenpaket machbar als Spielerkopf mit Kronen-Textur (Base64-Texture); trägt Rundennummer
-    in `custom_data`, alte Krone verschwindet beim Vorbesitzer (Inventar/Kopf; in Truhen beim Aufheben ersetzen).
-  - Gleichstand: wer den Stand zuerst erreicht hat gewinnt; mindestens 3 Kills, sonst kein Sieger (Krone bleibt).
-  - Ein Elite-Mob des Ziel-Typs zählt 5 Punkte; Blutmond zählt nicht extra.
-- [ ] Elite-Mobs — Entscheidungen 2026-11-13:
-  - ~1 von 200 feindlichen Mobs, 3× Leben, Ausrüstung, Bossbar im Kampf, gute Beute.
-  - Typen: Zombie-Familie, Skelett-Familie, Creeper (größere Explosion) & Spinnen, Nether-Mobs (erst nach Nether).
-  - Namen: witzige Liste („Gerd der Unkaputtbare“, Insider ergänzbar) — und Nemesis-Namen: wurde ein Spieler
-    oft von diesem Mob-Typ getötet (Scoreboard `minecraft.killed_by:minecraft.<mob>`, z. B. ≥ 5), heißt ein
-    Elite-Mob in seiner Nähe „<Spieler>s Albtraum“.
-  - Chat-Ansage beim Sieg („Willi hat Gerd den Unkaputtbaren besiegt!“); zählt 5 Punkte in der Mob-Jagd.
-- [ ] Verfluchte Truhen — Entscheidungen 2026-11-13:
-  - Alle Struktur-Truhen, ~10 %, nur beim ersten Öffnen: Mob-Welle passend zum Ort (3–5 Mobs der Umgebung,
-    Wüste: Husks, Dschungel: Spinnen, …), dafür Bonus-Beute in der Truhe.
-  - Umsetzung: Advancement `player_generates_container_loot` (pro Loot-Table) → Zufall → Mobs um den Spieler/
-    die Truhe; Bonus-Beute über eine eigene Loot-Table, die an die Vanilla-Tabellen angehängt wird.
-- [ ] Villager-Verbesserungen, inkl. wandernder Händler mit Spezialangebot:
-  - Entschieden 2026-11-13: Der wandernde Händler bietet zusätzlich seltene Blöcke (Schwamm, Sniffer-Ei,
-    Budding Amethyst, Korallen, …) und Mob-Köpfe an. Villager bekommen neue Handelsangebote bei bestehenden
-    Berufen. (Leine, Folgen, Preisdeckel: nicht gewünscht.)
-  - Technik: 26.x hat datengetriebene Handelsangebote — prüfen, ob sich Villager-/Händler-Trades per Datapack
-    ergänzen lassen; sonst beim Spawn per `data modify entity … Offers.Recipes append`.
-  - Offen: Preise, wie viele Spezialangebote pro Händler.
-- [ ] Eigene Advancements für den Server — Entscheidungen 2026-11-13:
-  - Arten: zu unseren Packs (Ernte, Blutmond überlebt, Jagdkönig, Elite-Mob besiegt, …), Sammeln & Entdecken
-    (alle Biome, Mob-Köpfe, Musik-Discs, Strukturen), lustige Pannen (eigener Pfeil, 10× Lava, Huhn, …).
-    Keine Spielzeit-Abzeichen.
-  - Eigener Server-Tab mit eigenem Icon/Hintergrund.
-  - Ruhmeshalle: nicht in die Tier-Liste, eigene Rubrik → Aufgabe für die Live-Map-Seite (`leaderboard.rs`
-    muss den Namespace der Server-Advancements getrennt zählen), in TODO_LIVEMAP.md eintragen, wenn das Pack steht.
-  - Offen: konkrete Liste der Advancements (Namen, Texte, Bedingungen) — beim Bau sammeln.
-- [ ] Dungeons / Gebäude in der Weltgenerierung — Entscheidungen 2026-11-13:
-  - Arten: Ruinen & kleine Bauten (Wachturm, verlassenes Lager, Brunnen, Brücke), eigene Dungeons
-    (Verliese mit Spawnern, Fallen, Beute), Dörfer verbessern (zusätzliche Häuser/Teile in den Village-Pools).
-  - Claude generiert die Strukturen per Skript als NBT-Vorlagen (einfacher, sauberer Stil); Jigsaw-Strukturen,
-    Structure-Sets, Biome-Tags, eigene Loot-Tables.
-  - Dörfer: Vanilla-`template_pool`s überschreiben ersetzt sie → die Vanilla-Einträge aus dem Client-Jar übernehmen
-    und eigene Teile anhängen (bei Minecraft-Updates neu abgleichen).
-  - Wirkt nur in neu erzeugten Chunks. Offen: Häufigkeit, Schwierigkeit der Dungeons.
+    Titel + Bossbar; Admin-Befehl zum Erzwingen/Abschalten.
+  - Später: Hühner-Regen, Elite-Mob-Nacht, verfluchte Woche, Meteoriteneinschlag.
 - [ ] Weitere Ideen sammeln.

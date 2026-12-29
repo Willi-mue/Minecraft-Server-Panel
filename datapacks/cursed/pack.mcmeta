@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Etwa jede zehnte Truhe in Strukturen ist verflucht: Beim ersten Öffnen erscheinen 3–5 Mobs, die zum Ort passen. Dafür liegt Bonus-Beute in der Truhe.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Verfluchte Truhen",
+    "category": "Spaß"
+  }
+}

@@ -17,9 +17,9 @@ def effect(name, level=0, seconds=3):
     return f"effect give @s minecraft:{name} {seconds} {level} true"
 
 
-def chance(one_in, *commands):
-    """Random event: on average every `one_in` seconds."""
-    return ("chance", one_in, commands)
+def chance(seconds, *commands):
+    """Random event: at once, then every `seconds` on average (half to one and a half times that)."""
+    return ("chance", seconds, commands)
 
 
 SOUND = "playsound {} master @s ~ ~ ~ 1 1"
@@ -82,11 +82,68 @@ HANDICAPS = [
      [chance(45, 'execute if items entity @s weapon.mainhand * run function handicap:drop {slot: "weapon.mainhand", delay: 40}')]),
     ("scatter", "Scatterbrain", "Your items swap places.", "Schussel", "Deine Items tauschen die Plätze.",
      [chance(20, "function handicap:shuffle")]),
+    ("paper", "Paper armor", "Your armor protects only half as much.", "Papprüstung", "Deine Rüstung schützt nur halb so gut.",
+     [attr("armor", -0.5), attr("armor_toughness", -0.5)]),
+    ("balloon", "Balloon", "You drift through the air far too long.", "Luftballon", "Du schwebst viel zu lange durch die Luft.",
+     [attr("gravity", -0.75)]),
+    ("flea", "Flea", "You jump far too high.", "Floh", "Du springst viel zu hoch.",
+     [attr("jump_strength", 0.8)]),
+    ("turbo", "Turbo", "You are much too fast.", "Turbo", "Du bist viel zu schnell.",
+     [attr("movement_speed", 1.5)]),
+    ("stiff", "Stiff knees", "You have to jump even onto slabs and stairs.", "Steife Knie", "Sogar auf Stufen und Treppen musst du springen.",
+     [attr("step_height", -1)]),
+    ("tinder", "Tinder", "You burn three times as long.", "Zunder", "Du brennst dreimal so lange.",
+     [attr("burning_time", 2)]),
+    ("creaky", "Creaky joints", "Sneaking barely gets you anywhere.", "Knarzende Gelenke", "Schleichend kommst du kaum voran.",
+     [attr("sneaking_speed", -0.7)]),
+    ("soles", "Thin soles", "Even a fall of 2 blocks hurts.", "Dünne Sohlen", "Schon ein Sturz aus 2 Blöcken tut weh.",
+     [attr("safe_fall_distance", -2, "add_value")]),
+    ("lungs", "Tiny lungs", "You cannot hold your breath under water.", "Mini-Lunge", "Du kannst unter Wasser nicht die Luft anhalten.",
+     ["execute anchored eyes positioned ^ ^ ^ if block ~ ~ ~ minecraft:water run damage @s 2 minecraft:drown"]),
+    ("barefoot", "Tender feet", "Without boots, stone slows you down.", "Zarte Füße", "Ohne Schuhe macht dich Stein langsam.",
+     ["execute if block ~ ~-0.5 ~ #minecraft:base_stone_overworld unless items entity @s armor.feet * run " + effect("slowness", 1, 2)]),
+    ("rain", "Bad weather blues", "Rain makes you weak and slow.", "Wetterfühlig", "Regen macht dich schwach und langsam.",
+     [f"execute if predicate handicap:rain run {effect(e)}" for e in ("weakness", "slowness")]),
+    ("heat", "Heat stroke", "The Nether makes you weak and hungry.", "Hitzschlag", "Der Nether macht dich schwach und hungrig.",
+     [f"execute if dimension minecraft:the_nether run {effect(e)}" for e in ("weakness", "hunger")]),
+    ("heights", "Fear of heights", "Above height 90 your knees go weak.", "Höhenangst", "Über Höhe 90 bekommst du weiche Knie.",
+     [f"execute if entity @s[y=90, dy=1000] run {effect(e, 0, n)}" for e, n in (("slowness", 3), ("nausea", 5))]),
+    ("depths", "Fear of the deep", "Below height 0 you mine very slowly.", "Tiefenangst", "Unter Höhe 0 baust du sehr langsam ab.",
+     ["execute if entity @s[y=-1000, dy=999] run " + effect("mining_fatigue")]),
+    ("clingy", "Clingy", "You get weak when your teammates are more than 20 blocks away.", "Klette",
+     "Du wirst schwach, wenn die anderen mehr als 20 Blöcke weg sind.",
+     [f"execute if entity @a[distance=0.01.., gamemode=!spectator] unless entity @a[distance=0.01..20, gamemode=!spectator] run {effect(e)}"
+      for e in ("weakness", "slowness")]),
+    ("hoarder", "Heavy pockets", "More than 300 items slow you down.", "Schwere Taschen", "Mehr als 300 Items machen dich langsam.",
+     ["execute store result score #c hc.tmp run clear @s * 0",
+      "execute if score #c hc.tmp matches 301.. run " + effect("slowness", 1)]),
+    ("paranoia", "Paranoia", "You hear creepers that are not there.", "Verfolgungswahn", "Du hörst Creeper, die gar nicht da sind.",
+     [chance(30, "playsound minecraft:entity.creeper.primed hostile @s ^ ^ ^-2 1 0.5")]),
+    ("helium", "Helium", "Now and then you simply float up.", "Helium", "Ab und zu hebst du einfach ab.",
+     [chance(45, effect("levitation", 1, 2))]),
+    ("hole", "Hole in the pocket", "You lose items from your inventory now and then.", "Loch in der Tasche", "Ab und zu fällt etwas aus deinem Inventar.",
+     [chance(30, "function handicap:hole")]),
+    ("spin", "No sense of direction", "Sometimes you suddenly face the other way.", "Orientierungslos", "Manchmal schaust du plötzlich in die andere Richtung.",
+     [chance(30, "rotate @s ~180 ~")]),
+    ("forget", "Forgetful", "Your experience trickles away.", "Vergesslich", "Deine Erfahrung rinnt dir davon.",
+     [chance(10, "experience add @s -5 points")]),
+    ("hands", "Two left hands", "Your hands swap what they hold.", "Zwei linke Hände", "Deine Hände tauschen, was sie halten.",
+     [chance(15, "function handicap:swap_hands")]),
+    ("cramp", "Cramp", "Your arms fail you at random.", "Muskelkrampf", "Deine Arme versagen zufällig.",
+     [chance(40, effect("mining_fatigue", 2, 8), effect("weakness", 1, 8))]),
+    ("flicker", "Loose contact", "The light goes out now and then.", "Wackelkontakt", "Ab und zu geht das Licht aus.",
+     [chance(35, effect("darkness", 0, 8))]),
     # These act on an advancement (see EVENTS)
     ("jumpy", "Shell shock", "Every hit slows you down.", "Schreckhaft", "Jeder Treffer macht dich langsam.", []),
     ("sweet", "Sugar shock", "Sweet food hurts you.", "Zuckerschock", "Süßes tut dir weh.", []),
     ("bread", "Gluten-free", "Bread and cookies make you sick.", "Glutenfrei", "Von Brot und Keksen wird dir schlecht.", []),
     ("meat", "Vegetarian", "Meat makes you sick.", "Vegetarier", "Von Fleisch wird dir schlecht.", []),
+    ("potion", "Teetotaler", "Drinks from bottles make you sick.", "Abstinenzler", "Von Getränken aus Flaschen wird dir schlecht.", []),
+    ("fish", "Fish allergy", "Fish makes you sick.", "Fischallergie", "Von Fisch wird dir schlecht.", []),
+    ("veggie", "Picky eater", "Vegetables make you sick.", "Gemüsemuffel", "Von Gemüse wird dir schlecht.", []),
+    ("rebound", "Boomerang", "Every hit you land hurts you too.", "Bumerang", "Jeder deiner Treffer tut auch dir weh.", []),
+    ("guilt", "Guilty conscience", "After every kill you see black.", "Schlechtes Gewissen", "Nach jedem Kill wird dir schwarz vor Augen.", []),
+    ("builder", "Back pain", "Placing a block slows you down.", "Rückenschmerzen", "Blöcke setzen macht dich langsam.", []),
 ]
 
 
@@ -102,6 +159,14 @@ EVENTS = {
         "sweet_berries", "glow_berries", "melon_slice", "chorus_fruit")]), ["damage @s 5 minecraft:magic"]),
     "bread": (eat(["minecraft:bread", "minecraft:cookie", "minecraft:pumpkin_pie"]), SICK),
     "meat": (eat("#minecraft:meat"), SICK),
+    "potion": (eat(["minecraft:potion", "minecraft:honey_bottle", "minecraft:ominous_bottle"]), SICK),
+    "fish": (eat("#minecraft:fishes"), SICK),
+    "veggie": (eat([f"minecraft:{i}" for i in (
+        "carrot", "golden_carrot", "potato", "baked_potato", "poisonous_potato", "beetroot", "beetroot_soup",
+        "mushroom_stew", "suspicious_stew", "rabbit_stew", "dried_kelp")]), SICK),
+    "rebound": ({"trigger": "minecraft:player_hurt_entity"}, ["damage @s 1 minecraft:generic"]),
+    "guilt": ({"trigger": "minecraft:player_killed_entity"}, [effect("blindness", 0, 4)]),
+    "builder": ({"trigger": "minecraft:placed_block"}, [effect("slowness", 1, 2)]),
 }
 
 
@@ -115,8 +180,12 @@ def second(hid, rows):
             lines.append(f"execute if score @s hc.{hid} matches 1.. run attribute @s minecraft:{name} modifier add handicap:{hid} {value} {op}")
             lines.append(f"execute unless score @s hc.{hid} matches 1.. run attribute @s minecraft:{name} modifier remove handicap:{hid}")
         elif row[0] == "chance":
-            own.append(f"execute store result score #c hc.tmp run random value 1..{row[1]}")
-            own += [f"execute if score #c hc.tmp matches 1 run {c}" for c in row[2]]
+            # hc.next.<id> = seconds until the next event; unset at first, so the first one comes at once
+            assert len(rows) == 1, "the return would skip the other rows"
+            own += [f"scoreboard players remove @s hc.next.{hid} 1",
+                    f"execute if score @s hc.next.{hid} matches 1.. run return 0",
+                    f"execute store result score @s hc.next.{hid} run random value {row[1] // 2}..{row[1] * 3 // 2}",
+                    *row[2]]
         else:
             own.append(row)
     return lines, own
@@ -137,23 +206,29 @@ def main(pack):
     for old in ("function/do", "function/event", "advancement"):
         shutil.rmtree(data / old, ignore_errors=True)
 
-    write("objectives", ["# hc.<id>: 0 / unset = no, else the order in which the player got it",
-                         *[f"scoreboard objectives add hc.{i} dummy" for i in ids]])
-    write("remove_objectives", [f"scoreboard objectives remove hc.{i}" for i in ids])
+    timers = [f"hc.next.{h[0]}" for h in HANDICAPS if any(row[0] == "chance" for row in h[5])]
+    write("objectives", ["# hc.<id>: 1.. = has it (the order in which the player got it), 0 / unset = no, -1 = had it before",
+                         *[f"scoreboard objectives add hc.{i} dummy" for i in ids],
+                         "# Seconds until the next random event", *[f"scoreboard objectives add {t} dummy" for t in timers]])
+    write("remove_objectives", [f"scoreboard objectives remove {o}" for o in [f"hc.{i}" for i in ids] + timers])
     write("clear", ["# As a player: lose all handicaps (attributes follow within a second)",
-                    *[f"scoreboard players reset @s hc.{i}" for i in ids]])
-    write("clear_everybody", ["# Offline players too", *[f"scoreboard players reset * hc.{i}" for i in ids]])
+                    *[f"scoreboard players reset @s {o}" for o in [f"hc.{i}" for i in ids] + timers]])
+    write("clear_everybody", ["# Offline players too. Who had it gets -1 (order -> 1 -> -1; -1 -> 1 -> -1; 0 stays 0)",
+                              *[f"scoreboard players operation * hc.{i} {op}" for i in ids
+                                for op in ("< #1 hc.tmp", "%= #2 hc.tmp", "*= #-1 hc.tmp")]])
     write("pick", ["# As a player: give handicap number #r. Returns 1 if the player did not have it yet",
                    *[f"execute if score #r hc.tmp matches {n} run return run function handicap:give "
                      + "{" + ", ".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in
                                        zip(("id", "en", "ent", "de", "det"), h[:5])) + "}"
                      for n, h in enumerate(HANDICAPS, 1)]])
+    write("forget", ["# As a player: had them all, start over",
+                     *[f"execute if score @s hc.{i} matches ..-1 run scoreboard players reset @s hc.{i}" for i in ids]])
     write("random", [f"execute store result score #r hc.tmp run random value 1..{len(ids)}"])
     write("count", ["scoreboard players set #n hc.tmp 0", "scoreboard players set #min hc.tmp 2147483647",
                     *[line for i in ids for line in (
                         f"execute if score @s hc.{i} matches 1.. run scoreboard players add #n hc.tmp 1",
                         f"execute if score @s hc.{i} matches 1.. run scoreboard players operation #min hc.tmp < @s hc.{i}")]])
-    write("drop_oldest", [f"execute if score @s hc.{i} = #min hc.tmp run return run scoreboard players reset @s hc.{i}"
+    write("drop_oldest", [f"execute if score @s hc.{i} = #min hc.tmp run return run scoreboard players set @s hc.{i} -1"
                           for i in ids])
     write("list", ["# As the player who ran /trigger handicap",
                    *[f"tellraw @s[scores={{lang.de={lang}, hc.{h[0]}=1..}}] "

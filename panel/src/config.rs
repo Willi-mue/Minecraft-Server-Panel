@@ -238,6 +238,8 @@ pub struct Settings {
     pub min_ram: String,
     pub max_ram: String,
     pub map_enabled: bool,
+    /// Firework rocket per advancement (needs the game rule show_advancement_messages / announceAdvancements)
+    pub advancement_fireworks: bool,
     /// Version/flavor that last ran the world (for upgrade/downgrade warnings)
     pub world_version: String,
     pub world_flavor: String,
@@ -252,6 +254,7 @@ impl Default for Settings {
             min_ram: c.default_min_ram.clone(),
             max_ram: c.default_max_ram.clone(),
             map_enabled: c.default_map_enabled,
+            advancement_fireworks: true,
             world_version: String::new(),
             world_flavor: String::new(),
         }
@@ -261,8 +264,21 @@ impl Default for Settings {
 static SETTINGS_LOCK: Mutex<()> = Mutex::new(());
 
 pub fn load_settings(inst: &Instance) -> Settings {
-    let path = inst.settings_file();
     let _g = lock(&SETTINGS_LOCK);
+    read_settings(inst)
+}
+
+/// Read-modify-write under one lock, so a change saved meanwhile is kept.
+/// `change` must not call load_settings/save_settings/update_settings (the lock is not reentrant).
+pub fn update_settings(inst: &Instance, change: impl FnOnce(&mut Settings)) -> std::io::Result<()> {
+    let _g = lock(&SETTINGS_LOCK);
+    let mut s = read_settings(inst);
+    change(&mut s);
+    write_settings(&s, inst)
+}
+
+fn read_settings(inst: &Instance) -> Settings {
+    let path = inst.settings_file();
     let mut s = Settings::default();
     if let Some(Value::Object(data)) = read_json(&path) {
         // ignore wrong/missing types
@@ -280,13 +296,20 @@ pub fn load_settings(inst: &Instance) -> Settings {
         if let Some(Value::Bool(b)) = data.get("map_enabled") {
             s.map_enabled = *b;
         }
+        if let Some(Value::Bool(b)) = data.get("advancement_fireworks") {
+            s.advancement_fireworks = *b;
+        }
     }
     s
 }
 
 pub fn save_settings(s: &Settings, inst: &Instance) -> std::io::Result<()> {
-    let path = inst.settings_file();
     let _g = lock(&SETTINGS_LOCK);
+    write_settings(s, inst)
+}
+
+fn write_settings(s: &Settings, inst: &Instance) -> std::io::Result<()> {
+    let path = inst.settings_file();
     let value = serde_json::to_value(s).unwrap_or(Value::Object(Map::new()));
     write_atomic(&path, to_json_indent(&value, 2).as_bytes())
 }
@@ -358,5 +381,18 @@ mod tests {
         let s = load_settings(&inst);
         assert_eq!(s.version, Settings::default().version);
         assert_eq!(s.max_ram, "8G");
+    }
+
+    #[test]
+    fn update_keeps_changes_saved_meanwhile() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        // A RAM change saved by someone else must survive a later update of another field
+        let mut s = load_settings(&inst);
+        s.max_ram = "6G".into();
+        save_settings(&s, &inst).unwrap();
+        update_settings(&inst, |s| s.flavor = "paper".into()).unwrap();
+        let s = load_settings(&inst);
+        assert_eq!((s.flavor.as_str(), s.max_ram.as_str()), ("paper", "6G"));
     }
 }

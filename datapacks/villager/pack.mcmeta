@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Jeder Dorfbewohner mit Beruf bekommt pro Handelsstufe ein drittes, zufälliges Angebot aus 269 neuen: Verkauf oder Ankauf passend zum Beruf, von Samen über Bausteine bis zu Meisterwaffen. Erscheint kurz nach dem ersten Öffnen: Fenster schließen und neu öffnen.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Dorfbewohner-Handel",
+    "category": "Komfort"
+  }
+}

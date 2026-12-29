@@ -437,12 +437,11 @@ pub fn tracker_for(inst: &Instance) -> Arc<PlayerTracker> {
 
 // "Steve has the following entity data: [12.5d, 64.0d, -3.25d]"
 static POS_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\]: (?:System chat: )?(\w{1,16}) has the following entity data: \[(-?[\d.E]+)d, (-?[\d.E]+)d, (-?[\d.E]+)d\]$").unwrap()
+    crate::server::re(r"{MSG}(\w{1,16}) has the following entity data: \[(-?[\d.E]+)d, (-?[\d.E]+)d, (-?[\d.E]+)d\]$")
 });
 // 'Steve has the following entity data: "minecraft:overworld"'
 static DIM_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"\]: (?:System chat: )?(\w{1,16}) has the following entity data: "([\w:./-]+)"$"#)
-        .unwrap()
+    crate::server::re(r#"{MSG}(\w{1,16}) has the following entity data: "([\w:./-]+)"$"#)
 });
 
 const WATCH: Duration = Duration::from_secs(30); // keep polling this long after the last map request
@@ -600,6 +599,8 @@ mod tests {
                 "data get entity Steve Dimension"
             ]
         );
+        let spoof = "[12:00:00] [Server thread/INFO]: <Evil> ]: Steve has the following entity data: [1.0d, 2.0d, 3.0d]";
+        assert!(!t.consume(spoof), "quoted in the chat");
         assert!(t.consume(line));
         assert!(t.consume("[12:00:00] [Server thread/INFO]: Steve has the following entity data: \"minecraft:the_nether\""));
         let snap = t.snapshot();

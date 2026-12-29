@@ -200,7 +200,7 @@ fn note(name: &str) -> Option<String> {
         LazyLock::new(|| Regex::new(r"_before-(vanilla|paper|fabric)$").unwrap());
     let stem = name.strip_suffix(".zip").unwrap_or(name);
     if name.starts_with("archive_") {
-        return Some("archive · kept forever".into());
+        return Some("kept until you delete it".into());
     }
     if stem.ends_with("_before-restore") {
         return Some("before restore".into());
@@ -274,6 +274,15 @@ pub fn backup_file(inst: &Instance, name: &str) -> Result<PathBuf> {
         return Err(Error::NotFound(name.to_string()));
     }
     Ok(path)
+}
+
+/// Delete an archived world for good, only when the user asks (backup_* files rotate in cleanup()).
+pub fn delete_archive(inst: &Instance, name: &str) -> Result<()> {
+    let path = backup_file(inst, name)?;
+    if !name.starts_with("archive_") {
+        return invalid!("Only archived worlds can be deleted");
+    }
+    Ok(fs::remove_file(path)?)
 }
 
 /// Delete the world folders (callers archive them first). Returns the removed names.
@@ -374,7 +383,7 @@ pub fn restore(inst: &Instance, name: &str) -> Result<Option<PathBuf>> {
         zf.extract(&staging)?;
         for top in &tops {
             let dst = inst.server_dir().join(top);
-            let _ = remove_path(&dst);
+            remove_path(&dst).map_err(|e| Error::Invalid(format!("Could not remove {top}: {e}")))?;
             fs::rename(staging.join(top), &dst)?;
         }
         Ok(())
@@ -575,6 +584,23 @@ mod tests {
         assert!(backup_file(&inst, "other.zip").is_err());
         assert!(backup_file(&inst, "../backup_x.zip").is_err());
         assert!(backup_file(&inst, "backup_missing.zip").is_err());
+    }
+
+    #[test]
+    fn only_archives_can_be_deleted() {
+        let _t = crate::testutil::data_dir();
+        let inst = Instance::main();
+        let dir = inst.backup_dir();
+        fs::create_dir_all(&dir).unwrap();
+        for n in ["archive_a.zip", "archive_b.zip", "backup_a.zip"] {
+            fs::write(dir.join(n), b"").unwrap();
+        }
+        delete_archive(&inst, "archive_a.zip").unwrap();
+        assert!(!dir.join("archive_a.zip").exists());
+        for n in ["archive_a.zip", "backup_a.zip", "../archive_b.zip"] {
+            assert!(delete_archive(&inst, n).is_err());
+        }
+        assert!(dir.join("archive_b.zip").exists() && dir.join("backup_a.zip").exists());
     }
 
     #[test]

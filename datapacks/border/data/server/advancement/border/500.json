@@ -1,0 +1,19 @@
+{
+  "parent": "server:border/together",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": "Grenzerfahrung",
+    "description": "Lasst die Welt auf 500 Blöcke wachsen",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:border/got/500"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "type": "minecraft:location_check",
+  "predicate": { "dimension": "minecraft:overworld", "can_see_sky": true }
+}

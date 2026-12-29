@@ -1,10 +1,13 @@
-execute if data storage run:data splits.nether run tellraw @a[scores={lang.de=0}] ["", {"text": "  Nether: ", "color": "gray"}, {"nbt": "splits.nether", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.nether run tellraw @a[scores={lang.de=1}] ["", {"text": "  Nether: ", "color": "gray"}, {"nbt": "splits.nether", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.blaze run tellraw @a[scores={lang.de=0}] ["", {"text": "  Blaze rod: ", "color": "gray"}, {"nbt": "splits.blaze", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.blaze run tellraw @a[scores={lang.de=1}] ["", {"text": "  Lohenrute: ", "color": "gray"}, {"nbt": "splits.blaze", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.stronghold run tellraw @a[scores={lang.de=0}] ["", {"text": "  Stronghold: ", "color": "gray"}, {"nbt": "splits.stronghold", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.stronghold run tellraw @a[scores={lang.de=1}] ["", {"text": "  Festung mit Endportal: ", "color": "gray"}, {"nbt": "splits.stronghold", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.end run tellraw @a[scores={lang.de=0}] ["", {"text": "  The End: ", "color": "gray"}, {"nbt": "splits.end", "storage": "run:data", "color": "white"}]
-execute if data storage run:data splits.end run tellraw @a[scores={lang.de=1}] ["", {"text": "  Das Ende: ", "color": "gray"}, {"nbt": "splits.end", "storage": "run:data", "color": "white"}]
-tellraw @a[scores={lang.de=0}] ["", {"text": "  Time: ", "color": "gray"}, {"nbt": "time", "storage": "run:data", "color": "white"}, {"text": "   Deaths: ", "color": "gray"}, {"score": {"name": "#all", "objective": "run.deaths"}, "color": "white"}]
-tellraw @a[scores={lang.de=1}] ["", {"text": "  Zeit: ", "color": "gray"}, {"nbt": "time", "storage": "run:data", "color": "white"}, {"text": "   Tode: ", "color": "gray"}, {"score": {"name": "#all", "objective": "run.deaths"}, "color": "white"}]
+execute if data storage run:data splits.nether run tellraw @a[scores={lang.de=0}] ["", {"text": "  Nether: ", "color": "gray"}, {"nbt": "splits.nether", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.nether run tellraw @a[scores={lang.de=1}] ["", {"text": "  Nether: ", "color": "gray"}, {"nbt": "splits.nether", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.blaze run tellraw @a[scores={lang.de=0}] ["", {"text": "  Blaze rod: ", "color": "gray"}, {"nbt": "splits.blaze", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.blaze run tellraw @a[scores={lang.de=1}] ["", {"text": "  Lohenrute: ", "color": "gray"}, {"nbt": "splits.blaze", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.stronghold run tellraw @a[scores={lang.de=0}] ["", {"text": "  Stronghold: ", "color": "gray"}, {"nbt": "splits.stronghold", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.stronghold run tellraw @a[scores={lang.de=1}] ["", {"text": "  Festung mit Endportal: ", "color": "gray"}, {"nbt": "splits.stronghold", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.end run tellraw @a[scores={lang.de=0}] ["", {"text": "  The End: ", "color": "gray"}, {"nbt": "splits.end", "storage": "run:data", "interpret": true, "color": "white"}]
+execute if data storage run:data splits.end run tellraw @a[scores={lang.de=1}] ["", {"text": "  Das Ende: ", "color": "gray"}, {"nbt": "splits.end", "storage": "run:data", "interpret": true, "color": "white"}]
+tellraw @a[scores={lang.de=0}] ["", {"text": "  Time: ", "color": "gray"}, {"nbt": "time", "storage": "run:data", "interpret": true, "color": "white"}, {"text": "   Deaths: ", "color": "gray"}, {"score": {"name": "#all", "objective": "run.deaths"}, "color": "white"}]
+tellraw @a[scores={lang.de=1}] ["", {"text": "  Zeit: ", "color": "gray"}, {"nbt": "time", "storage": "run:data", "interpret": true, "color": "white"}, {"text": "   Tode: ", "color": "gray"}, {"score": {"name": "#all", "objective": "run.deaths"}, "color": "white"}]
+function run:award {obj: "run.kills", icon: "⚔", en: "Monster hunter", de: "Monsterjäger", unit_en: "kills", unit_de: "Kills"}
+function run:award {obj: "run.deaths", icon: "☠", en: "Unluckiest", de: "Pechvogel", unit_en: "deaths", unit_de: "Tode"}
+function run:award {obj: "run.jumps", icon: "↑", en: "Bunny", de: "Hüpfer", unit_en: "jumps", unit_de: "Sprünge"}

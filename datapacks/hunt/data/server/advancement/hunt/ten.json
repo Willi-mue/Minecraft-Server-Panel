@@ -1,0 +1,19 @@
+{
+  "parent": "server:hunt/point",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": "Seriensieger",
+    "description": "Gewinne zehn Runden der Mob-Jagd",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:hunt/got/ten"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": "Rot gesehen",
+    "description": "Überlebe einen Blutmond, ohne zu sterben",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:events/got/blood_moon"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/trial_chambers/corridor",
+          "minecraft:chests/trial_chambers/entrance",
+          "minecraft:chests/trial_chambers/intersection",
+          "minecraft:chests/trial_chambers/intersection_barrel",
+          "minecraft:chests/trial_chambers/supply"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/trial"
+  }
+}

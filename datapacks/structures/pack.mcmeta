@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Kleine Ruinen in neu erzeugten Chunks, gebaut aus dem Material der Gegend: Wachturm, abgebrannter Hof und Brunnen mit versteckter Kammer.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Ruinen",
+    "category": "Welt"
+  }
+}

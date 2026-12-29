@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:item",
+    "minecraft:experience_orb",
+    "minecraft:arrow",
+    "minecraft:marker",
+    "minecraft:chicken",
+    "minecraft:rabbit",
+    "minecraft:bat",
+    "minecraft:bee",
+    "minecraft:parrot",
+    "minecraft:silverfish",
+    "minecraft:endermite"
+  ]
+}

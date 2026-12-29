@@ -89,7 +89,6 @@ fn net_totals(n: &mut Networks) -> (u64, u64) {
 pub async fn stats_loop() {
     let me = std::process::id();
     let mut meter = Meter::new();
-    let mut known: HashMap<String, u32> = HashMap::new(); // server -> pid already primed
     let mut net = in_container().then(Networks::new_with_refreshed_list);
     let mut last_net = net.as_mut().map(net_totals);
     let mut last = Instant::now();
@@ -124,18 +123,10 @@ pub async fn stats_loop() {
             .unwrap_or(json!({"cpu": 0.0, "ram": 0}));
         for (m, u) in usages {
             let mut mc = Value::Null;
-            match u.pid {
-                None => {
-                    known.remove(&m.inst.id);
-                }
-                Some(pid) => {
-                    if known.get(&m.inst.id) != Some(&pid) {
-                        known.insert(m.inst.id.clone(), pid); // first sample only primes the CPU measurement
-                    }
-                    if let Some(s) = samples.get(&pid) {
-                        mc = s.clone();
-                        mc["ram_max"] = json!(u.max_ram_mb);
-                    }
+            if let Some(pid) = u.pid {
+                if let Some(s) = samples.get(&pid) {
+                    mc = s.clone();
+                    mc["ram_max"] = json!(u.max_ram_mb);
                 }
             }
             let tick = u.tick.filter(|t| now_secs() - t.t < 30.0).map(|t| t.json());

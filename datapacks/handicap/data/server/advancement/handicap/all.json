@@ -1,0 +1,196 @@
+{
+  "parent": "server:handicap/lucky",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_bars"
+    },
+    "title": "Einmal alles, bitte",
+    "description": "Erlebe alle 60 Handicaps",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "blind": {
+      "trigger": "minecraft:impossible"
+    },
+    "tiny": {
+      "trigger": "minecraft:impossible"
+    },
+    "giant": {
+      "trigger": "minecraft:impossible"
+    },
+    "lead": {
+      "trigger": "minecraft:impossible"
+    },
+    "snail": {
+      "trigger": "minecraft:impossible"
+    },
+    "glass": {
+      "trigger": "minecraft:impossible"
+    },
+    "noodle": {
+      "trigger": "minecraft:impossible"
+    },
+    "blunt": {
+      "trigger": "minecraft:impossible"
+    },
+    "hearts": {
+      "trigger": "minecraft:impossible"
+    },
+    "arms": {
+      "trigger": "minecraft:impossible"
+    },
+    "sluggish": {
+      "trigger": "minecraft:impossible"
+    },
+    "hungry": {
+      "trigger": "minecraft:impossible"
+    },
+    "water": {
+      "trigger": "minecraft:impossible"
+    },
+    "vampire": {
+      "trigger": "minecraft:impossible"
+    },
+    "dark": {
+      "trigger": "minecraft:impossible"
+    },
+    "armor": {
+      "trigger": "minecraft:impossible"
+    },
+    "pollen": {
+      "trigger": "minecraft:impossible"
+    },
+    "tight": {
+      "trigger": "minecraft:impossible"
+    },
+    "fear": {
+      "trigger": "minecraft:impossible"
+    },
+    "breath": {
+      "trigger": "minecraft:impossible"
+    },
+    "insomnia": {
+      "trigger": "minecraft:impossible"
+    },
+    "seasick": {
+      "trigger": "minecraft:impossible"
+    },
+    "nap": {
+      "trigger": "minecraft:impossible"
+    },
+    "hiccup": {
+      "trigger": "minecraft:impossible"
+    },
+    "butter": {
+      "trigger": "minecraft:impossible"
+    },
+    "scatter": {
+      "trigger": "minecraft:impossible"
+    },
+    "paper": {
+      "trigger": "minecraft:impossible"
+    },
+    "balloon": {
+      "trigger": "minecraft:impossible"
+    },
+    "flea": {
+      "trigger": "minecraft:impossible"
+    },
+    "turbo": {
+      "trigger": "minecraft:impossible"
+    },
+    "stiff": {
+      "trigger": "minecraft:impossible"
+    },
+    "tinder": {
+      "trigger": "minecraft:impossible"
+    },
+    "creaky": {
+      "trigger": "minecraft:impossible"
+    },
+    "soles": {
+      "trigger": "minecraft:impossible"
+    },
+    "lungs": {
+      "trigger": "minecraft:impossible"
+    },
+    "barefoot": {
+      "trigger": "minecraft:impossible"
+    },
+    "rain": {
+      "trigger": "minecraft:impossible"
+    },
+    "heat": {
+      "trigger": "minecraft:impossible"
+    },
+    "heights": {
+      "trigger": "minecraft:impossible"
+    },
+    "depths": {
+      "trigger": "minecraft:impossible"
+    },
+    "clingy": {
+      "trigger": "minecraft:impossible"
+    },
+    "hoarder": {
+      "trigger": "minecraft:impossible"
+    },
+    "paranoia": {
+      "trigger": "minecraft:impossible"
+    },
+    "helium": {
+      "trigger": "minecraft:impossible"
+    },
+    "hole": {
+      "trigger": "minecraft:impossible"
+    },
+    "spin": {
+      "trigger": "minecraft:impossible"
+    },
+    "forget": {
+      "trigger": "minecraft:impossible"
+    },
+    "hands": {
+      "trigger": "minecraft:impossible"
+    },
+    "cramp": {
+      "trigger": "minecraft:impossible"
+    },
+    "flicker": {
+      "trigger": "minecraft:impossible"
+    },
+    "jumpy": {
+      "trigger": "minecraft:impossible"
+    },
+    "sweet": {
+      "trigger": "minecraft:impossible"
+    },
+    "bread": {
+      "trigger": "minecraft:impossible"
+    },
+    "meat": {
+      "trigger": "minecraft:impossible"
+    },
+    "potion": {
+      "trigger": "minecraft:impossible"
+    },
+    "fish": {
+      "trigger": "minecraft:impossible"
+    },
+    "veggie": {
+      "trigger": "minecraft:impossible"
+    },
+    "rebound": {
+      "trigger": "minecraft:impossible"
+    },
+    "guilt": {
+      "trigger": "minecraft:impossible"
+    },
+    "builder": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:handicap/got/all"
+  }
+}

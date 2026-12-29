@@ -1,0 +1,19 @@
+{
+  "parent": "server:hunt/point",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_block"
+    },
+    "title": "Schwere Krone",
+    "description": "Verteidige die Wanderkrone",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:hunt/got/defend"
+  }
+}

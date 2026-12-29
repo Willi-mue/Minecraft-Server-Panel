@@ -1,0 +1,9 @@
+# At the point where the line of sight enters a block. The clicked face looks towards the player and
+# has free space right in front of the point. slab = this half slab is refused there: the row would float
+execute unless block ~ ~ ~ #wand:blocks run return run function wand:say {en: "The wand cannot build with this block", de: "Mit diesem Block baut der Stab nicht"}
+execute if entity @s[x_rotation=0..90] positioned ~ ~0.003 ~ unless function wand:solid positioned ~ ~-0.003 ~ align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~ ~1 ~", a: "~1 ~ ~", b: "~-1 ~ ~", c: "~ ~ ~1", d: "~ ~ ~-1", slab: "bottom"}
+execute if entity @s[x_rotation=-90..0] positioned ~ ~-0.003 ~ unless function wand:solid positioned ~ ~0.003 ~ align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~ ~-1 ~", a: "~1 ~ ~", b: "~-1 ~ ~", c: "~ ~ ~1", d: "~ ~ ~-1", slab: "top"}
+execute if entity @s[y_rotation=0..180] positioned ~0.003 ~ ~ unless function wand:solid positioned ~-0.003 ~ ~ align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~1 ~ ~", a: "~ ~1 ~", b: "~ ~-1 ~", c: "~ ~ ~1", d: "~ ~ ~-1", slab: "double"}
+execute if entity @s[y_rotation=-180..0] positioned ~-0.003 ~ ~ unless function wand:solid positioned ~0.003 ~ ~ align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~-1 ~ ~", a: "~ ~1 ~", b: "~ ~-1 ~", c: "~ ~ ~1", d: "~ ~ ~-1", slab: "double"}
+execute if entity @s[y_rotation=90..-90] positioned ~ ~ ~0.003 unless function wand:solid positioned ~ ~ ~-0.003 align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~ ~ ~1", a: "~1 ~ ~", b: "~-1 ~ ~", c: "~ ~1 ~", d: "~ ~-1 ~", slab: "double"}
+execute if entity @s[y_rotation=-90..90] positioned ~ ~ ~-0.003 unless function wand:solid positioned ~ ~ ~0.003 align xyz positioned ~0.5 ~0.5 ~0.5 run return run function wand:start {n: "~ ~ ~-1", a: "~1 ~ ~", b: "~-1 ~ ~", c: "~ ~1 ~", d: "~ ~-1 ~", slab: "double"}

@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/pillager_outpost",
+          "minecraft:chests/woodland_mansion"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/illager"
+  }
+}

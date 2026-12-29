@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:command",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "modifier": {
+            "type": "minecraft:exploration_map",
+            "decoration": "minecraft:red_x",
+            "destination": "#minecraft:eye_of_ender_located",
+            "skip_existing_chunks": false,
+            "zoom": 1
+          }
+        }
+      ]
+    }
+  ]
+}

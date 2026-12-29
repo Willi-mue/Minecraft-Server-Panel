@@ -1,0 +1,35 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:mossy_cobblestone"
+    },
+    "title": "Kellerkind",
+    "description": "Betritt eines unserer schweren Verliese",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "structures:dungeon_hard",
+                "structures:dungeon_frost",
+                "structures:dungeon_cult",
+                "structures:dungeon_forge"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:dungeons/got/dungeon"
+  }
+}

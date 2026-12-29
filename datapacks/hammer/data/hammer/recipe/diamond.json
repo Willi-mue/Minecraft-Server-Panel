@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:stick",
+    "X": "minecraft:diamond"
+  },
+  "pattern": [
+    "XXX",
+    "X#X",
+    " # "
+  ],
+  "result": {
+    "id": "minecraft:diamond_pickaxe",
+    "components": {
+      "minecraft:item_model": "minecraft:mace",
+      "minecraft:item_name": "Abrisshammer",
+      "minecraft:lore": [
+        {
+          "text": "Baut 3×3 Blöcke auf einmal ab",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Schleichen: nur einen",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "hammer": true
+      }
+    }
+  }
+}

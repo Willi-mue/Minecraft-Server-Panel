@@ -8,5 +8,4 @@ execute as @e[type=minecraft:ender_dragon] if data entity @s {DragonPhase: 9} ru
 scoreboard players operation #r run.tmp = #ticks run.state
 scoreboard players operation #r run.tmp %= #20 run.tmp
 execute unless score #r run.tmp matches 0 run return 0
-function run:format
-title @a actionbar {nbt: "time", storage: "run:data", color: "gold", bold: true}
+function run:hud/draw

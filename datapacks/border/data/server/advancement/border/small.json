@@ -1,0 +1,19 @@
+{
+  "parent": "server:border/together",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": "Platzangst",
+    "description": "Besiegt den Drachen bei höchstens 320 Blöcken Breite",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:border/got/small"
+  }
+}

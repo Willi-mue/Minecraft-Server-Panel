@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "event": {
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "rewards": {
+    "function": "handicap:event/builder"
+  }
+}

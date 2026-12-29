@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "14 unterirdische Dungeons in neu erzeugten Chunks, in vier Stufen: einfach, normal (Eisenrüstung Pflicht), schwer (Diamantrüstung Pflicht) und hardcore (verzauberte Netheritrüstung Pflicht). Schätze liegen in Tresoren, deren Schlüssel man sich erkämpfen muss.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Dungeons",
+    "category": "Welt"
+  }
+}

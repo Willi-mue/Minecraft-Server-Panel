@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "#minecraft:saplings",
+    "B": "minecraft:bone_meal",
+    "C": "minecraft:composter"
+  },
+  "pattern": [
+    "SSS",
+    "BCB"
+  ],
+  "result": {
+    "id": "minecraft:jukebox",
+    "components": {
+      "minecraft:item_model": "minecraft:composter",
+      "minecraft:item_name": "Baumschule",
+      "minecraft:lore": [
+        {
+          "text": "Setzlinge am Boden pflanzen sich selbst ein",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Reichweite: 12 Blöcke",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "uncommon",
+      "minecraft:custom_data": {
+        "nursery": true
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "spawn_range": 5,
+  "total_mobs": 14.0,
+  "total_mobs_added_per_player": 5.0,
+  "simultaneous_mobs": 4.0,
+  "simultaneous_mobs_added_per_player": 1.5,
+  "ticks_between_spawn": 25,
+  "loot_tables_to_eject": [
+    {
+      "data": "structures:spawners/dungeon_key_nest",
+      "weight": 1
+    }
+  ],
+  "spawn_potentials": [
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:cave_spider"
+        }
+      }
+    },
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:spider",
+          "Health": 24.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 24.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 4.0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

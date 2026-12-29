@@ -1,11 +1,8 @@
-function run:clear
-scoreboard players set #phase run.state 1
-effect give @a minecraft:instant_health 1 10 true
-effect give @a minecraft:saturation 1 10 true
-# Other packs hook in here (data/run/tags/function/start.json)
-function #run:start
-title @a times 5 30 10
-title @a[scores={lang.de=0}] subtitle {text: "Defeat the ender dragon", color: "gray"}
-title @a[scores={lang.de=1}] subtitle {text: "Besiegt den Enderdrachen", color: "gray"}
-title @a title {text: "GO!", color: "green", bold: true}
-execute as @a at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 1 2
+# 5-4-3-2-1, then run:go. The first run in a new world: operators only, /function run:start
+execute if score #count run.tmp matches 1.. run return 0
+execute if score #phase run.state matches 1..2 run return 0
+# The world has to move for the countdown (and for the load functions of packs switched on meanwhile);
+# the players are held until run:go
+execute if score #hold run.state matches 1 run function run:hold/unfreeze
+scoreboard players set #count run.tmp 100
+scoreboard players set #fw run.tmp 0

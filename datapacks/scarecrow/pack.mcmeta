@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Ein Rüstungsständer mit geschnitztem Kürbis auf dem Kopf ist eine Vogelscheuche: Im Umkreis von 16 Blöcken zertrampelt niemand mehr Ackerboden, weder Spieler noch Tiere und Monster. Kürbis abnehmen oder Ständer abbauen beendet den Schutz.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Vogelscheuche",
+    "category": "Komfort"
+  }
+}

@@ -12,11 +12,10 @@
 // Options (setOptions): water / plants / leaves / fog can be hidden without a rebuild (own meshes),
 // a height slice {lo, hi} clips everything outside lo <= y < hi at once (clipping planes) and then
 // rebuilds the tiles with cut faces on top; while it is on, the stacks with every cave (`c/`,
-// maps.json "caves") are loaded instead of `v/`. WASD / arrow keys fly in the direction the camera
-// looks, Space / Shift up and down; the mouse wheel sets the flight speed while a fly key is held.
+// maps.json "caves") are loaded instead of `v/`. Controls as in Minecraft's creative mode: dragging looks
+// around, WASD / arrow keys fly level, Space / Shift up and down (see "mouse and touch").
 
 import * as THREE from "three";
-import { MapControls } from "three/addons/controls/MapControls.js";
 import { disposeHead, disposeModel, headModel, playerModel } from "./player3d.js";
 
 const SIZE = 512;
@@ -56,13 +55,14 @@ THREE.ColorManagement.enabled = false;
 
 export const FLY_SPEED = { min: 2, max: 2000, default: 40 }; // blocks per second
 
-export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
+export function create({ container, makeMarker, onHover, onChange, onMove, onSpeed }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.localClippingEnabled = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(BG);
-  container.appendChild(renderer.domElement);
+  const canvas = renderer.domElement;
+  container.appendChild(canvas);
   const overlay = document.createElement("div");
   overlay.className = "overlay3d";
   container.appendChild(overlay);
@@ -149,7 +149,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
   // plants and leaves are separate meshes (so they can be hidden) with the cutout material
   const materials = { opaque: material, cutout: cutoutMaterial, water: waterMaterial, plants: cutoutMaterial, leaves: cutoutMaterial };
   const PARTS = Object.keys(materials);
-  const options = { water: true, plants: true, leaves: true, fog: true, slice: null, caves: false, flySpeed: FLY_SPEED.default };
+  const options = { water: true, plants: true, leaves: true, fog: true, slice: null, caves: false, follow: false, flySpeed: FLY_SPEED.default };
   /** Which stack files to load: every cave only while the height slice is on (else hidden anyway). */
   const voxelSet = () => (options.caves && options.slice ? "c" : "v");
   // height slice: keep lo <= y <= hi (a hair above hi, so the cut faces at hi survive)
@@ -238,17 +238,14 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
   }
 
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 4000);
-  const controls = new MapControls(camera, renderer.domElement);
-  // Looking around is our own (`look` below): the camera turns about itself like a player, the
-  // orbit centre (used for pan/zoom/detail) is carried along in front of it. MapControls only pans
-  // (left drag) and zooms (wheel); its polar limits allow any view direction from straight down
-  // to almost straight up.
-  controls.enableRotate = false;
-  controls.minPolarAngle = 0.01;
-  controls.maxPolarAngle = Math.PI - 0.01;
-  controls.minDistance = 8;
-  controls.maxDistance = 4000;
-  controls.zoomToCursor = true;
+  // The view: where the camera is and which way it looks. `target` is a point `dist` blocks in front
+  // of it (used for detail, fog, following and going back to 2D); `place` keeps them in step.
+  const MIN_DIST = 8, MAX_DIST = 4000;
+  const target = new THREE.Vector3();
+  const viewDir = new THREE.Vector3(0, -0.82, -0.57).normalize();
+  let dist = 300;
+  let groundY = 64; // last known ground height below the camera
+  const clampDist = (d) => Math.max(MIN_DIST, Math.min(MAX_DIST, d));
 
   const workers = Array.from({ length: POOL }, () => {
     const w = new Worker(new URL("./map3d-worker.js", import.meta.url));
@@ -479,7 +476,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
 
   // fog and far plane move with the camera distance, so zooming out never hides everything
   function updateFog(radius) {
-    const d = camera.position.distanceTo(controls.target);
+    const d = camera.position.distanceTo(target);
     scene.fog.near = options.fog ? d + radius * 0.4 : 1e7;
     scene.fog.far = options.fog ? d + radius : 2e7;
     camera.far = d + radius * 1.2;
@@ -655,7 +652,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     if (!active || !bounds || stamp === null) return;
     placeHeads();
     placeDecor();
-    const t = controls.target, cam = camera.position;
+    const t = target, cam = camera.position;
     // what the camera sees: tiles outside get half the detail and come last
     camera.updateMatrixWorld();
     projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -680,7 +677,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
       return ahead ? Math.min(d(cam), d(ahead)) : d(cam);
     };
     // height of the camera above the ground (for the distance to tiles)
-    const above = Math.max(0, cam.y - (groundBelow(cam) ?? t.y));
+    const above = Math.max(0, cam.y - (groundBelow(cam) ?? groundY));
     const radius = Math.min(MAX_RADIUS, Math.max(1024, cam.distanceTo(t) * 2.5));
     updateFog(radius);
     const [minX, minZ, maxX, maxZ] = bounds;
@@ -691,7 +688,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
         const nx = Math.min(Math.max(cam.x, x * SIZE), (x + 1) * SIZE);
         const nz = Math.min(Math.max(cam.z, z * SIZE), (z + 1) * SIZE);
         const ground = Math.hypot(nx - t.x, nz - t.z);
-        if (ground < radius) wanted.push({ x, z, key: `${x},${z}`, d: Math.hypot(nx - cam.x, nz - cam.z, t.y - cam.y) });
+        if (ground < radius) wanted.push({ x, z, key: `${x},${z}`, d: Math.hypot(nx - cam.x, nz - cam.z, groundY - cam.y) });
       }
     }
     wanted.sort((a, b) => a.d - b.d);
@@ -767,7 +764,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     requestRender();
   }
 
-  // The first time the ground under the view centre is known, put the orbit centre onto it
+  // The first time the ground under the view centre is known, put the target onto it
   let snapped = false;
   function snapTarget() {
     if (snapped) return;
@@ -775,17 +772,15 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     let h = null;
     for (let dz = -6; dz <= 6; dz += 2) {
       for (let dx = -6; dx <= 6; dx += 2) {
-        const v = heightAt(controls.target.x + dx, controls.target.z + dz);
+        const v = heightAt(target.x + dx, target.z + dz);
         if (v != null && (h == null || v > h)) h = v;
       }
     }
     if (h == null) return;
-    const dy = h - controls.target.y;
-    controls.target.y += dy;
-    camera.position.y += dy;
-    controls.update();
+    camera.position.y += h - target.y;
+    target.y = groundY = h;
     snapped = true;
-    keepAboveGround();
+    place();
   }
 
   // Never inside the terrain (zooming into a ravine would put the camera into the rock, from where
@@ -800,16 +795,23 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     return top;
   }
 
-  let lifting = false;
-  function keepAboveGround() {
-    if (lifting) return;
+  /** Apply a changed camera position or `viewDir`; while following, a changed `target`, `dist` or
+   *  `viewDir` (the camera circles the player). */
+  function place() {
     const p = camera.position;
-    const top = groundBelow(p);
-    if (top == null || p.y >= top + 2) return;
-    lifting = true;
-    p.y = top + 2;
-    controls.update();
-    lifting = false;
+    if (options.follow) p.copy(target).addScaledVector(viewDir, -dist);
+    groundY = groundBelow(p) ?? groundY;
+    p.y = Math.max(p.y, groundY + 2);
+    if (!options.follow) {
+      // from the height only, so that looking around never changes detail or fog
+      // (1.22: the distance to the ground at the 55° `show` starts with)
+      dist = clampDist((p.y - groundY) * 1.22);
+      target.copy(p).addScaledVector(viewDir, dist);
+    }
+    camera.lookAt(target);
+    requestRender();
+    scheduleUpdate();
+    onChange?.();
   }
 
   // ----- markers -----
@@ -861,7 +863,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     camera.updateMatrixWorld();
     const w = container.clientWidth, h = container.clientHeight;
     for (const m of markers) {
-      let y = m.y ?? heightAt(m.x, m.z) ?? controls.target.y;
+      let y = m.y ?? heightAt(m.x, m.z) ?? groundY;
       if (m.model) {
         const near = options.players !== false && camera.position.distanceTo(v.set(m.x, y, m.z)) < MODEL_NEAR;
         m.model.visible = near;
@@ -888,107 +890,164 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     renderer.render(scene, camera);
   }
 
-  controls.addEventListener("change", () => {
-    keepAboveGround();
-    requestRender();
-    scheduleUpdate();
-    onChange?.();
-  });
-
-  // Hover coordinates: march along the mouse ray over the height data (much cheaper than
-  // ray-casting millions of triangles)
+  // Hover coordinates, zoom and pan: march along the mouse ray over the height data (much cheaper
+  // than ray-casting millions of triangles)
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  /** The view ray at a window position: {dir, hit: {x, z, h, d} or null (sky)}. */
+  function rayAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    camera.updateMatrixWorld();
+    raycaster.setFromCamera(pointer, camera);
+    const { direction: dir } = raycaster.ray, origin = camera.position;
+    for (let d = 0, dt = 0.5; d < camera.far; d += dt, dt = Math.min(dt * 1.01, 4)) {
+      const x = origin.x + dir.x * d, z = origin.z + dir.z * d;
+      const h = heightAt(x, z);
+      if (h != null && origin.y + dir.y * d <= h) return { dir, hit: { x, z, h, d } };
+    }
+    return { dir, hit: null };
+  }
+  function hover(e) {
+    const { hit } = rayAt(e.clientX, e.clientY);
+    if (hit) onHover?.(hit.x, hit.z, hit.h);
+  }
   let hoverTimer = 0;
-  renderer.domElement.addEventListener("pointermove", (e) => {
+  canvas.addEventListener("pointermove", (e) => {
     if (hoverTimer) return;
     hoverTimer = setTimeout(() => { hoverTimer = 0; }, 60);
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    raycaster.setFromCamera(pointer, camera);
-    const { origin, direction } = raycaster.ray;
-    for (let s = 0, dt = 0.5; s < camera.far; s += dt, dt = Math.min(dt * 1.01, 4)) {
-      const x = origin.x + direction.x * s, y = origin.y + direction.y * s, z = origin.z + direction.z * s;
-      const h = heightAt(x, z);
-      if (h != null && y <= h) {
-        onHover?.(x, z, h);
-        return;
-      }
+    hover(e);
+  });
+
+  // ----- mouse and touch -----
+  // Left drag looks around (the view follows the mouse, as in Minecraft), right / middle drag moves
+  // over the ground, the wheel zooms to the mouse. Touch: one finger turns the scene, two fingers
+  // move and zoom.
+
+  const LOOK_SPEED = 0.004; // radians per pixel
+  const MAX_PITCH = THREE.MathUtils.degToRad(89);
+  const move = new THREE.Vector3();
+  const pointers = new Map(); // id -> {x, y}
+  let panning = false, grabbed = 0; // distance to the ground that is being dragged
+
+  canvas.addEventListener("pointerdown", (e) => {
+    hover(e); // a tap has no pointermove before it
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvas.setPointerCapture(e.pointerId);
+    panning = e.button !== 0 || e.ctrlKey || pointers.size > 1;
+    if (panning) grabbed = rayAt(e.clientX, e.clientY).hit?.d ?? dist;
+    container.dataset.drag = panning ? "pan" : "look";
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    const other = [...pointers.values()].find((q) => q !== p);
+    const before = other && Math.hypot(p.x - other.x, p.y - other.y);
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (other) {
+      // each finger moves the middle by half its way
+      pan(dx / 2, dy / 2);
+      const after = Math.hypot(p.x - other.x, p.y - other.y);
+      if (before > 10 && after > 10) zoom(before / after, (p.x + other.x) / 2, (p.y + other.y) / 2);
+    } else if (panning) {
+      pan(dx, dy);
+    } else {
+      const s = e.pointerType === "touch" ? LOOK_SPEED : -LOOK_SPEED;
+      turn(dx * s, dy * s);
     }
   });
-
-  // ----- looking around (right drag, or Ctrl + left drag) -----
-  // Turns the view direction about the camera's own position (yaw/pitch, like a player's head);
-  // the orbit centre stays at the same distance in the new direction.
-
-  const LOOK_SPEED = 0.005; // radians per pixel
-  const MAX_PITCH = THREE.MathUtils.degToRad(85);
-  const lookDir = new THREE.Vector3(), move = new THREE.Vector3();
-  let look = null; // {id, x, y}
-  renderer.domElement.addEventListener("pointerdown", (e) => {
-    if (!(e.button === 2 || (e.button === 0 && e.ctrlKey)) || e.pointerType === "touch") return;
-    e.preventDefault();
-    e.stopImmediatePropagation(); // MapControls must not start a pan for Ctrl + left
-    look = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    renderer.domElement.setPointerCapture(e.pointerId);
-  }, { capture: true });
-  renderer.domElement.addEventListener("pointermove", (e) => {
-    if (!look || e.pointerId !== look.id) return;
-    const dx = e.clientX - look.x, dy = e.clientY - look.y;
-    look.x = e.clientX;
-    look.y = e.clientY;
-    turn(-dx * LOOK_SPEED, -dy * LOOK_SPEED);
-  });
-  const endLook = (e) => {
-    if (look && e.pointerId === look.id) look = null;
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size) panning = false; // the finger that stays looks around
+    else delete container.dataset.drag;
   };
-  renderer.domElement.addEventListener("pointerup", endLook);
-  renderer.domElement.addEventListener("pointercancel", endLook);
-  renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  /** Turn the view by `dYaw` (left/right) and `dPitch` (up/down), keeping the camera in place. */
+  /** Turn the view by `dYaw` (left/right) and `dPitch` (up/down). */
   function turn(dYaw, dPitch) {
-    lookDir.subVectors(controls.target, camera.position);
-    const dist = lookDir.length() || 1;
-    let yaw = Math.atan2(lookDir.x, lookDir.z);
-    let pitch = Math.asin(Math.max(-1, Math.min(1, lookDir.y / dist)));
-    yaw += dYaw;
-    pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch + dPitch));
-    lookDir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-    controls.target.copy(camera.position).addScaledVector(lookDir, dist);
-    controls.update();
+    const yaw = Math.atan2(viewDir.x, viewDir.z) + dYaw;
+    // circling a player: not from below the ground
+    const top = options.follow ? 0 : MAX_PITCH;
+    const pitch = Math.max(-MAX_PITCH, Math.min(top, Math.asin(viewDir.y) + dPitch));
+    viewDir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    place();
   }
 
+  /** Move over the ground by pixels, so that the grabbed spot stays under the mouse. */
+  function pan(dx, dy) {
+    onMove?.();
+    const k = (2 * grabbed * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / container.clientHeight;
+    const flat = Math.hypot(viewDir.x, viewDir.z), fx = viewDir.x / flat, fz = viewDir.z / flat;
+    const ahead = (dy * k) / Math.max(0.3, Math.abs(viewDir.y)); // limited: no leaps near the horizon
+    camera.position.x += fx * ahead + fz * dx * k;
+    camera.position.z += fz * ahead - fx * dx * k;
+    place();
+  }
+
+  /** Scale the distance to what is at a window position (< 1: closer); following: to the player. */
+  function zoom(factor, clientX, clientY) {
+    if (options.follow) {
+      dist = clampDist(dist * factor);
+    } else {
+      if (factor > 1 && dist >= MAX_DIST) return;
+      const { dir, hit } = rayAt(clientX, clientY);
+      const d = hit?.d ?? dist;
+      if (factor < 1) {
+        camera.position.addScaledVector(dir, Math.max(0, Math.min(d * (1 - factor), d - 3)));
+      } else {
+        // always rising, also with the mouse on the horizon or in the sky
+        move.copy(dir).negate();
+        move.y = Math.max(move.y, 0.5);
+        camera.position.addScaledVector(move.normalize(), Math.max(d, 8) * (factor - 1));
+      }
+    }
+    place();
+  }
+
+  // Wheel: zoom; while a fly key is held: flight speed (×1.25 per notch)
+  container.addEventListener("wheel", (e) => {
+    if (!active) return;
+    e.preventDefault();
+    if (!e.deltaY) return;
+    // lines -> pixels; ctrlKey: pinch on a touchpad (tiny steps)
+    const raw = (e.deltaY / 100) * (e.deltaMode === 1 ? 33 : 1) * (e.ctrlKey ? 5 : 1);
+    const notches = Math.max(-3, Math.min(3, raw));
+    if (!keys.size) {
+      zoom(Math.pow(1.18, notches), e.clientX, e.clientY);
+      return;
+    }
+    const speed = options.flySpeed * Math.pow(1.25, -notches);
+    options.flySpeed = Math.round(Math.min(FLY_SPEED.max, Math.max(FLY_SPEED.min, speed)) * 10) / 10;
+    onSpeed?.(options.flySpeed);
+  }, { passive: false });
+
   // ----- gliding (follow mode) -----
-  // Moves orbit centre and camera together towards (x, y, z) over `ms` milliseconds, linearly, so
-  // a followed player (positions every ~2 s) is tracked without jumps. View angle and distance stay.
+  // Moves the target to (x, y, z) over `ms` milliseconds, linearly, so a followed player (positions
+  // every ~2 s) is tracked without jumps. View angle and distance stay the user's.
 
   let glideFrame = 0;
   function glide(x, y, z, ms = 0) {
     cancelAnimationFrame(glideFrame);
-    const from = controls.target.clone(), t0 = performance.now();
+    const from = target.clone(), to = new THREE.Vector3(x, y, z), t0 = performance.now();
     const step = (now) => {
-      const t = ms > 0 ? Math.min(1, (now - t0) / ms) : 1;
-      move.set(from.x + (x - from.x) * t, from.y + (y - from.y) * t, from.z + (z - from.z) * t).sub(controls.target);
-      controls.target.add(move);
-      camera.position.add(move);
-      controls.update();
-      glideFrame = t < 1 && active ? requestAnimationFrame(step) : 0;
+      if (!active || !options.follow) return;
+      const t = ms > 0 ? Math.max(0, Math.min(1, (now - t0) / ms)) : 1;
+      target.lerpVectors(from, to, t);
+      place();
+      if (t < 1) glideFrame = requestAnimationFrame(step);
     };
     glideFrame = requestAnimationFrame(step);
   }
-  // any drag by the user ends a glide (it would fight the pan)
-  renderer.domElement.addEventListener("pointerdown", () => {
-    cancelAnimationFrame(glideFrame);
-    glideFrame = 0;
-  });
 
   // ----- flying with the keyboard -----
 
   const FLY_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"]);
-  // Any number of keys at once (e.g. W + D + Space). W/S move along the view direction (also up or
-  // down when the camera is tilted), A/D sideways, Space/Shift straight up/down; camera and orbit
-  // centre move together, so the view keeps its angle.
+  // Any number of keys at once (e.g. W + D + Space). W/A/S/D move level whatever the camera looks
+  // at (as in creative mode), Space/Shift straight up/down.
   const keys = new Set();
   let flyFrame = 0, flyLast = 0;
   // last flight velocity (blocks / s) and when the camera last moved by flying (for `update`)
@@ -1017,9 +1076,8 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     if (!keys.size || !active) return;
     const dt = Math.min(0.1, (now - flyLast) / 1000);
     flyLast = now;
-    camera.updateMatrixWorld();
-    fwd.setFromMatrixColumn(camera.matrixWorld, 2).negate().normalize(); // view direction
-    side.setFromMatrixColumn(camera.matrixWorld, 0).normalize();          // screen right
+    fwd.set(viewDir.x, 0, viewDir.z).normalize();
+    side.set(-fwd.z, 0, fwd.x); // screen right
     const has = (...codes) => codes.some((c) => keys.has(c));
     move.set(0, 0, 0);
     if (has("KeyW", "ArrowUp")) move.add(fwd);
@@ -1032,36 +1090,20 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
       move.normalize().multiplyScalar(options.flySpeed * dt);
       flyVelocity.copy(move).multiplyScalar(dt > 0 ? 1 / dt : 0);
       flyMoved = now;
+      onMove?.();
       camera.position.add(move);
-      controls.target.add(move);
-      // not into the ground: lift both, so flying along a slope keeps the view angle
-      const ground = groundBelow(camera.position);
-      if (ground != null && camera.position.y < ground + 2) {
-        const dy = ground + 2 - camera.position.y;
-        camera.position.y += dy;
-        controls.target.y += dy;
-      }
-      controls.update();
+      place();
     }
     flyFrame = requestAnimationFrame(fly);
   }
-
-  // Mouse wheel while a fly key is held: flight speed instead of zoom (×1.25 per notch)
-  container.addEventListener("wheel", (e) => {
-    if (!active || !keys.size || !e.deltaY) return;
-    e.preventDefault();
-    e.stopPropagation(); // capture phase on the container: MapControls never sees it
-    const notches = Math.sign(e.deltaY) * Math.min(4, Math.max(1, Math.abs(e.deltaY) / 100));
-    const speed = options.flySpeed * Math.pow(1.25, -notches);
-    options.flySpeed = Math.round(Math.min(FLY_SPEED.max, Math.max(FLY_SPEED.min, speed)) * 10) / 10;
-    onSpeed?.(options.flySpeed);
-  }, { capture: true, passive: false });
 
   // ----- options -----
 
   let sliceTimer = 0;
   function setOptions(next) {
     const sliceBefore = JSON.stringify(options.slice);
+    // following ends: go on from what is on the screen
+    if (options.follow && next.follow === false) camera.getWorldDirection(viewDir);
     Object.assign(options, next);
     for (const r of regions.values()) {
       for (const t of meshesOf(r)) {
@@ -1078,7 +1120,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
         m.clippingPlanes = s ? [clipTop, clipBottom] : null;
         m.needsUpdate = true;
       }
-      keepAboveGround();
+      place();
       // rebuild with cut faces once the slider rests
       clearTimeout(sliceTimer);
       sliceTimer = setTimeout(() => {
@@ -1112,10 +1154,12 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
       container.classList.remove("hidden");
       snapped = false;
       const y = heightAt(x, z) ?? 64;
-      controls.target.set(x, y, z);
-      // looking from the south, 55° down
-      camera.position.set(x, y + distance * 0.82, z + distance * 0.57);
-      controls.update();
+      groundY = y;
+      dist = clampDist(distance);
+      target.set(x, y, z);
+      viewDir.set(0, -0.82, -0.57).normalize(); // from the south, 55° down
+      camera.position.copy(target).addScaledVector(viewDir, -dist);
+      place();
       resize();
       update();
     },
@@ -1136,7 +1180,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
     /** Banner patterns and pot sherds in the shown dimension (decor.json of mapgen). */
     setDecor,
     setOptions,
-    /** Move the view to (x, y, z) over `ms` milliseconds (follow mode), keeping angle and distance. */
+    /** Move to (x, y, z) over `ms` milliseconds (only with the option `follow`), keeping angle and distance. */
     glide,
     /** Numbers for tuning (DevTools: state.view3d.stats). */
     get stats() {
@@ -1161,7 +1205,7 @@ export function create({ container, makeMarker, onHover, onChange, onSpeed }) {
       };
     },
     get center() {
-      return { x: controls.target.x, z: controls.target.z, distance: camera.position.distanceTo(controls.target) };
+      return { x: target.x, z: target.z, distance: camera.position.distanceTo(target) };
     },
   };
 }

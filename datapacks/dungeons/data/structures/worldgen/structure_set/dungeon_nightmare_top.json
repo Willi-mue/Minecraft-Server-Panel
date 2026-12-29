@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "structures:dungeon_nightmare_top",
+      "weight": 1
+    },
+    {
+      "structure": "structures:dungeon_void_top",
+      "weight": 1
+    },
+    {
+      "structure": "structures:dungeon_abyss_top",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 110,
+    "separation": 40,
+    "salt": 712004313,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

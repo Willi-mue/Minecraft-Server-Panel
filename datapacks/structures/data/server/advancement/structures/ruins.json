@@ -1,0 +1,76 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:cracked_stone_bricks"
+    },
+    "title": "Ruinenbummler",
+    "description": "Besuche Wachturm, Bauernhof und Brunnen",
+    "frame": "goal"
+  },
+  "criteria": {
+    "watchtower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "structures:watchtower_oak",
+                "structures:watchtower_acacia",
+                "structures:watchtower_moss",
+                "structures:watchtower_sand",
+                "structures:watchtower_spruce"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "farmhouse": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "structures:farmhouse_oak",
+                "structures:farmhouse_acacia",
+                "structures:farmhouse_moss",
+                "structures:farmhouse_sand",
+                "structures:farmhouse_spruce"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "well": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "structures:well_oak",
+                "structures:well_acacia",
+                "structures:well_moss",
+                "structures:well_sand",
+                "structures:well_spruce"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:structures/got/ruins"
+  }
+}

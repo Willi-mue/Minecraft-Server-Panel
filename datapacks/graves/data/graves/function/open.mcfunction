@@ -6,6 +6,7 @@ execute store success score #other graves.tmp run data modify storage graves:tmp
 data remove entity @s interaction
 execute if score #other graves.tmp matches 1 run tellraw @a[tag=graves.clicker, scores={lang.de=0}] {text: "This is not your grave.", color: "gray"}
 execute if score #other graves.tmp matches 1 run tellraw @a[tag=graves.clicker, scores={lang.de=1}] {text: "Das ist nicht dein Grab.", color: "gray"}
+execute if score #other graves.tmp matches 1 run advancement grant @a[tag=graves.clicker] only server:graves/foreign
 execute if score #other graves.tmp matches 1 run return 0
 execute as @e[type=minecraft:marker, tag=graves.grave, distance=..1] if score @s graves.id = #id graves.tmp run data modify storage graves:tmp items set from entity @s data.items
 execute at @e[tag=graves.clicker, limit=1] run function graves:spawn_items
@@ -19,3 +20,4 @@ execute as @e[tag=graves.part, distance=..3] if score @s graves.id = #id graves.
 playsound minecraft:block.chest.open block @a ~ ~ ~ 0.8 0.8
 tellraw @a[tag=graves.clicker, scores={lang.de=0}] {text: "⚰ Your items are back.", color: "gray"}
 tellraw @a[tag=graves.clicker, scores={lang.de=1}] {text: "⚰ Deine Items sind zurück.", color: "gray"}
+execute as @a[tag=graves.clicker] run function server:graves/opened

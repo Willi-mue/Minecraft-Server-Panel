@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Eigene Advancements zum Sammeln und Entdecken und für lustige Pannen, im Tab „Unser Server“. Die Advancements zu den anderen Packs stecken in den Packs selbst und erscheinen dort nur, solange das Pack an ist.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Server-Advancements",
+    "category": "Spaß"
+  }
+}

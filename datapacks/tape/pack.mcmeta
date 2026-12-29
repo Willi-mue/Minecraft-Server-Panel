@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Rechtsklick mit dem Maßband auf zwei Blöcke zeigt Breite, Höhe, Tiefe, Abstand und Blockzahl dazwischen, bis 1000 Blöcke je Richtung. Ein Rahmen aus Partikeln, den nur du siehst, markiert den Bereich. Rezept: Eisenbarren, Faden und gelber Farbstoff.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Maßband",
+    "category": "Bauen & Deko"
+  }
+}

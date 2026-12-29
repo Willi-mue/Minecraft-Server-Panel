@@ -1,0 +1,19 @@
+{
+  "parent": "server:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:trapped_chest"
+    },
+    "title": "Kleingedrucktes",
+    "description": "Öffne eine verfluchte Truhe und überlebe die Welle",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:cursed/got/wave"
+  }
+}

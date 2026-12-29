@@ -1,0 +1,38 @@
+{
+  "parent": "server:advancements/baby",
+  "display": {
+    "icon": {
+      "id": "minecraft:gunpowder"
+    },
+    "title": "Er wollte nur kuscheln",
+    "description": "Lass dich fünfmal von einem Creeper sprengen",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:type_specific/player": {
+              "stats": [
+                {
+                  "type": "minecraft:killed_by",
+                  "stat": "minecraft:creeper",
+                  "value": {
+                    "min": 5
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/creeper"
+  }
+}

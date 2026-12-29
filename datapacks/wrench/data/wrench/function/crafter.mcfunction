@@ -1,0 +1,12 @@
+execute if block ~ ~ ~ minecraft:crafter[orientation=north_up] run return run function wrench:set {to: "orientation=east_up"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=east_up] run return run function wrench:set {to: "orientation=south_up"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=south_up] run return run function wrench:set {to: "orientation=west_up"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=west_up] run return run function wrench:set {to: "orientation=up_north"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=up_north] run return run function wrench:set {to: "orientation=up_east"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=up_east] run return run function wrench:set {to: "orientation=up_south"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=up_south] run return run function wrench:set {to: "orientation=up_west"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=up_west] run return run function wrench:set {to: "orientation=down_north"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=down_north] run return run function wrench:set {to: "orientation=down_east"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=down_east] run return run function wrench:set {to: "orientation=down_south"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=down_south] run return run function wrench:set {to: "orientation=down_west"}
+execute if block ~ ~ ~ minecraft:crafter[orientation=down_west] run return run function wrench:set {to: "orientation=north_up"}

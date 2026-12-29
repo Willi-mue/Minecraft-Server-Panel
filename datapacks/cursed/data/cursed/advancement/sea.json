@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "open": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": [
+          "minecraft:chests/shipwreck_map",
+          "minecraft:chests/shipwreck_supply",
+          "minecraft:chests/shipwreck_treasure",
+          "minecraft:chests/underwater_ruin_big",
+          "minecraft:chests/underwater_ruin_small",
+          "minecraft:chests/buried_treasure"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "cursed:open/sea"
+  }
+}

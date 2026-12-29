@@ -1,0 +1,74 @@
+{
+  "structures": [
+    {
+      "structure": "structures:watchtower_oak",
+      "weight": 3
+    },
+    {
+      "structure": "structures:farmhouse_oak",
+      "weight": 3
+    },
+    {
+      "structure": "structures:well_oak",
+      "weight": 2
+    },
+    {
+      "structure": "structures:watchtower_spruce",
+      "weight": 3
+    },
+    {
+      "structure": "structures:farmhouse_spruce",
+      "weight": 3
+    },
+    {
+      "structure": "structures:well_spruce",
+      "weight": 2
+    },
+    {
+      "structure": "structures:watchtower_acacia",
+      "weight": 3
+    },
+    {
+      "structure": "structures:farmhouse_acacia",
+      "weight": 3
+    },
+    {
+      "structure": "structures:well_acacia",
+      "weight": 2
+    },
+    {
+      "structure": "structures:watchtower_sand",
+      "weight": 3
+    },
+    {
+      "structure": "structures:farmhouse_sand",
+      "weight": 3
+    },
+    {
+      "structure": "structures:well_sand",
+      "weight": 2
+    },
+    {
+      "structure": "structures:watchtower_moss",
+      "weight": 3
+    },
+    {
+      "structure": "structures:farmhouse_moss",
+      "weight": 3
+    },
+    {
+      "structure": "structures:well_moss",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 45,
+    "separation": 10,
+    "salt": 712004311,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,4 +1,4 @@
-scoreboard players add @a lang.de 0
+execute as @a unless score @s lang.left matches 0 run function relay:hello
 scoreboard players enable @a deutsch
 scoreboard players enable @a english
 execute as @a[scores={deutsch=1..}] run function relay:lang {de: 1}

@@ -1,0 +1,59 @@
+{
+  "spawn_range": 5,
+  "total_mobs": 13.0,
+  "total_mobs_added_per_player": 5.0,
+  "simultaneous_mobs": 4.0,
+  "simultaneous_mobs_added_per_player": 1.5,
+  "ticks_between_spawn": 25,
+  "loot_tables_to_eject": [
+    {
+      "data": "structures:spawners/dungeon_key_cult",
+      "weight": 1
+    }
+  ],
+  "spawn_potentials": [
+    {
+      "weight": 4,
+      "data": {
+        "entity": {
+          "id": "minecraft:vindicator",
+          "Health": 30.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 30.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/hard_axe",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "entity": {
+          "id": "minecraft:witch"
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:evoker"
+        }
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "entity": {
+          "id": "minecraft:pillager"
+        }
+      }
+    }
+  ]
+}

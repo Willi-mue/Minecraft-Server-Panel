@@ -1,0 +1,95 @@
+{
+  "type": "minecraft:all_of",
+  "terms": [
+    {
+      "type": "minecraft:weather_check",
+      "raining": true
+    },
+    {
+      "type": "minecraft:any_of",
+      "terms": [
+        {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "biomes": [
+              "minecraft:cherry_grove",
+              "minecraft:cold_ocean",
+              "minecraft:deep_cold_ocean",
+              "minecraft:deep_lukewarm_ocean",
+              "minecraft:deep_ocean",
+              "minecraft:lukewarm_ocean",
+              "minecraft:lush_caves",
+              "minecraft:meadow",
+              "minecraft:ocean",
+              "minecraft:river",
+              "minecraft:warm_ocean",
+              "minecraft:birch_forest",
+              "minecraft:dappled_forest",
+              "minecraft:old_growth_birch_forest",
+              "minecraft:dark_forest",
+              "minecraft:flower_forest",
+              "minecraft:forest",
+              "minecraft:pale_garden",
+              "minecraft:beach",
+              "minecraft:deep_dark",
+              "minecraft:dripstone_caves",
+              "minecraft:mangrove_swamp",
+              "minecraft:plains",
+              "minecraft:sulfur_caves",
+              "minecraft:sunflower_plains",
+              "minecraft:swamp",
+              "minecraft:mushroom_fields",
+              "minecraft:bamboo_jungle",
+              "minecraft:jungle",
+              "minecraft:sparse_jungle",
+              "minecraft:stony_peaks"
+            ]
+          }
+        },
+        {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "biomes": [
+              "minecraft:stony_shore",
+              "minecraft:windswept_forest",
+              "minecraft:windswept_gravelly_hills",
+              "minecraft:windswept_hills"
+            ],
+            "position": {
+              "y": {
+                "max": 112
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "biomes": [
+              "minecraft:taiga",
+              "minecraft:old_growth_spruce_taiga"
+            ],
+            "position": {
+              "y": {
+                "max": 152
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "biomes": [
+              "minecraft:old_growth_pine_taiga"
+            ],
+            "position": {
+              "y": {
+                "max": 192
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

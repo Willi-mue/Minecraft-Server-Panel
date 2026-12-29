@@ -12,7 +12,7 @@
   const TIER_INFO = { S: "Legend", A: "Veteran", B: "Adventurer", C: "Explorer", D: "Newcomer" };
   const CATEGORY = { story: "Minecraft", nether: "Nether", end: "The End", adventure: "Adventure", husbandry: "Husbandry" };
   const FRAME = { task: "Advancement", goal: "Goal", challenge: "Challenge" };
-  const GROUPS = { Movement: "On the move", Combat: "Combat", Mining: "Mining & lumberjacking", Life: "Life & fun" };
+  const GROUPS = { Movement: "On the move", Combat: "Combat", Mining: "Mining & lumberjacking", Life: "Life & fun", Hunt: "Mob hunt" };
   const MEDALS = ["gold", "silver", "bronze"];
 
   const h = (tag, props = {}, ...kids) => {
@@ -43,6 +43,9 @@
     }
     return el;
   }
+
+  /** Whoever has the travelling crown of the mob hunt (data pack `hunt`). */
+  const crown = (p) => (p.crown ? h("span", { className: "lb-crown", title: "Wears the crown of the mob hunt", role: "img", ariaLabel: "Crown of the mob hunt", textContent: "♛" }) : null);
 
   // ---------- modal ----------
 
@@ -133,7 +136,7 @@
   }
 
   function chip(p, extra, cls = "lb-chip") {
-    const b = h("button", { type: "button", className: cls, title: p.name }, head(p), h("span", { className: "lb-chip-name", textContent: p.name }), extra);
+    const b = h("button", { type: "button", className: cls, title: p.name }, head(p), h("span", { className: "lb-chip-name", textContent: p.name }), crown(p), extra);
     b.addEventListener("click", () => showPlayer(p));
     return b;
   }
@@ -291,7 +294,7 @@
       const better = data.players.filter((o) => o.stats[key] > p.stats[key]).length;
       return p.stats[key] > 0 && better < 3 ? MEDALS[better] : null;
     };
-    const statGroups = Object.entries(GROUPS).map(([group, label]) => h("div", { className: "lb-stat-group" },
+    const statGroups = Object.entries(GROUPS).filter(([group]) => data.records.some((r) => r.group === group)).map(([group, label]) => h("div", { className: "lb-stat-group" },
       h("div", { className: "lb-stat-title", textContent: label }),
       h("div", { className: "lb-stats" }, ...data.records.filter((r) => r.group === group).map((r) => {
         const medal = place(r.key);
@@ -312,7 +315,7 @@
       asMe ? null : back,
       h("div", { className: "lb-player-top" }, figure,
         h("div", { className: "lb-player-info" },
-          h("div", { className: "lb-player-name" }, p.name, h("span", { className: `lb-tier-tag tier-${p.tier}`, textContent: `${p.tier} · ${TIER_INFO[p.tier]}` }), meBtn),
+          h("div", { className: "lb-player-name" }, p.name, crown(p), h("span", { className: `lb-tier-tag tier-${p.tier}`, textContent: `${p.tier} · ${TIER_INFO[p.tier]}` }), meBtn),
           h("div", { className: "lb-sub", textContent: `#${rank} of ${data.players.length} · ${p.done.length} of ${data.total} advancements` }),
           h("div", { className: "lb-progress" }, h("span", { style: `width: ${Math.max(2, p.share * 100)}%` })),
           h("div", { className: "lb-prey" },

@@ -24,3 +24,4 @@ scoreboard players operation @e[tag=graves.new] graves.id = #next graves.id
 tag @e[tag=graves.new] remove graves.new
 tellraw @s[scores={lang.de=0}] {text: "⚰ Your items are safe in your grave where you died. Right-click it to get them back.", color: "gray"}
 tellraw @s[scores={lang.de=1}] {text: "⚰ Deine Items liegen sicher in deinem Grab am Todesort. Rechtsklick darauf holt sie zurück.", color: "gray"}
+function server:graves/made

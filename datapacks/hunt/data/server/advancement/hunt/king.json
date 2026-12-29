@@ -1,0 +1,19 @@
+{
+  "parent": "server:hunt/point",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": "Jagdkönig",
+    "description": "Gewinne eine Runde der Mob-Jagd",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:hunt/got/king"
+  }
+}

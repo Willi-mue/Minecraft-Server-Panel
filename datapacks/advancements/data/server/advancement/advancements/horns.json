@@ -1,0 +1,120 @@
+{
+  "parent": "server:advancements/wool",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": "Blasorchester",
+    "description": "Sammle alle acht Bockshörner",
+    "frame": "goal"
+  },
+  "criteria": {
+    "ponder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:ponder_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "sing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:sing_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "seek": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:seek_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "feel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:feel_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "admire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:admire_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "call": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:call_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "yearn": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:yearn_goat_horn"
+            }
+          }
+        ]
+      }
+    },
+    "dream": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:goat_horn",
+            "components": {
+              "minecraft:instrument": "minecraft:dream_goat_horn"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/horns"
+  }
+}

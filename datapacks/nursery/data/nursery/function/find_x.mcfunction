@@ -1,0 +1,15 @@
+execute positioned ~-7 ~ ~ run function nursery:find_z
+execute positioned ~-6 ~ ~ run function nursery:find_z
+execute positioned ~-5 ~ ~ run function nursery:find_z
+execute positioned ~-4 ~ ~ run function nursery:find_z
+execute positioned ~-3 ~ ~ run function nursery:find_z
+execute positioned ~-2 ~ ~ run function nursery:find_z
+execute positioned ~-1 ~ ~ run function nursery:find_z
+execute positioned ~0 ~ ~ run function nursery:find_z
+execute positioned ~1 ~ ~ run function nursery:find_z
+execute positioned ~2 ~ ~ run function nursery:find_z
+execute positioned ~3 ~ ~ run function nursery:find_z
+execute positioned ~4 ~ ~ run function nursery:find_z
+execute positioned ~5 ~ ~ run function nursery:find_z
+execute positioned ~6 ~ ~ run function nursery:find_z
+execute positioned ~7 ~ ~ run function nursery:find_z

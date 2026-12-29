@@ -1,0 +1,477 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_sword",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Albtraumklinge",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:sharpness": 7,
+                "minecraft:looting": 4,
+                "minecraft:sweeping_edge": 3,
+                "minecraft:fire_aspect": 2,
+                "minecraft:unbreaking": 4,
+                "minecraft:mending": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_pickaxe",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Tiefenfresser",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:efficiency": 7,
+                "minecraft:fortune": 4,
+                "minecraft:unbreaking": 4,
+                "minecraft:mending": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_chestplate",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Panzer des Schlaflosen",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:protection": 6,
+                "minecraft:thorns": 3,
+                "minecraft:unbreaking": 4,
+                "minecraft:mending": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:mace",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Der letzte Traum",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:density": 6,
+                "minecraft:wind_burst": 3,
+                "minecraft:unbreaking": 4,
+                "minecraft:mending": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:elytra",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Schwingen der Nacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 5,
+                "minecraft:mending": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_ingot",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 5,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_block",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:totem_of_undying",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_upgrade_smithing_template",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:heavy_core",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:silence_armor_trim_smithing_template",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:music_disc_pigstep",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 24,
+              "max": 48
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_helmet",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Helm der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:protection": 6
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:armor",
+                  "id": "minecraft:armor.helmet",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "type": "minecraft:armor_toughness",
+                  "id": "minecraft:armor.helmet",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "type": "minecraft:knockback_resistance",
+                  "id": "minecraft:armor.helmet",
+                  "amount": 0.1,
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "type": "minecraft:max_health",
+                  "id": "structures:health.helmet",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "minecraft:max_damage": 1300
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_chestplate",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Brustpanzer der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:protection": 6
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:armor",
+                  "id": "minecraft:armor.chestplate",
+                  "amount": 8,
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "type": "minecraft:armor_toughness",
+                  "id": "minecraft:armor.chestplate",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "type": "minecraft:knockback_resistance",
+                  "id": "minecraft:armor.chestplate",
+                  "amount": 0.1,
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "type": "minecraft:max_health",
+                  "id": "structures:health.chestplate",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "minecraft:max_damage": 1900
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_leggings",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Beinschutz der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:protection": 6
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:armor",
+                  "id": "minecraft:armor.leggings",
+                  "amount": 6,
+                  "operation": "add_value",
+                  "slot": "legs"
+                },
+                {
+                  "type": "minecraft:armor_toughness",
+                  "id": "minecraft:armor.leggings",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "legs"
+                },
+                {
+                  "type": "minecraft:knockback_resistance",
+                  "id": "minecraft:armor.leggings",
+                  "amount": 0.1,
+                  "operation": "add_value",
+                  "slot": "legs"
+                },
+                {
+                  "type": "minecraft:max_health",
+                  "id": "structures:health.leggings",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "legs"
+                }
+              ],
+              "minecraft:max_damage": 1750
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_boots",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Stiefel der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:protection": 6
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:armor",
+                  "id": "minecraft:armor.boots",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "type": "minecraft:armor_toughness",
+                  "id": "minecraft:armor.boots",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "type": "minecraft:knockback_resistance",
+                  "id": "minecraft:armor.boots",
+                  "amount": 0.1,
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "type": "minecraft:max_health",
+                  "id": "structures:health.boots",
+                  "amount": 3,
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "minecraft:max_damage": 1500
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_sword",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Klinge der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:sharpness": 7
+              },
+              "minecraft:attribute_modifiers": [
+                {
+                  "type": "minecraft:attack_damage",
+                  "id": "minecraft:base_attack_damage",
+                  "amount": 8,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "type": "minecraft:attack_speed",
+                  "id": "minecraft:base_attack_speed",
+                  "amount": -2.2,
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bow",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_name": {
+                "text": "Bogen der Albtraumwacht",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:enchantments": {
+                "minecraft:unbreaking": 3,
+                "minecraft:mending": 1,
+                "minecraft:power": 7
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

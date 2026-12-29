@@ -15,3 +15,19 @@ execute if score #now wheel.tmp matches 12 run attribute @s minecraft:fall_damag
 execute unless score #now wheel.tmp matches 12 run attribute @s minecraft:fall_damage_multiplier modifier remove wheel:bouncy
 execute if score #now wheel.tmp matches 13 run attribute @s minecraft:scale modifier add wheel:tiny -0.7 add_multiplied_total
 execute unless score #now wheel.tmp matches 13 run attribute @s minecraft:scale modifier remove wheel:tiny
+execute if score #now wheel.tmp matches 32 run attribute @s minecraft:jump_strength modifier add wheel:springs 0.6 add_value
+execute unless score #now wheel.tmp matches 32 run attribute @s minecraft:jump_strength modifier remove wheel:springs
+execute if score #now wheel.tmp matches 32 run attribute @s minecraft:safe_fall_distance modifier add wheel:springs 20 add_value
+execute unless score #now wheel.tmp matches 32 run attribute @s minecraft:safe_fall_distance modifier remove wheel:springs
+execute if score #now wheel.tmp matches 33 run attribute @s minecraft:step_height modifier add wheel:boots 1.5 add_value
+execute unless score #now wheel.tmp matches 33 run attribute @s minecraft:step_height modifier remove wheel:boots
+execute if score #now wheel.tmp matches 33 run attribute @s minecraft:movement_speed modifier add wheel:boots 0.4 add_multiplied_total
+execute unless score #now wheel.tmp matches 33 run attribute @s minecraft:movement_speed modifier remove wheel:boots
+execute if score #now wheel.tmp matches 40 run attribute @s minecraft:safe_fall_distance modifier add wheel:hiccups 12 add_value
+execute unless score #now wheel.tmp matches 40 run attribute @s minecraft:safe_fall_distance modifier remove wheel:hiccups
+execute if score #now wheel.tmp matches 44 run attribute @s minecraft:gravity modifier add wheel:lead 1 add_multiplied_total
+execute unless score #now wheel.tmp matches 44 run attribute @s minecraft:gravity modifier remove wheel:lead
+execute if score #now wheel.tmp matches 44 run attribute @s minecraft:movement_speed modifier add wheel:lead -0.3 add_multiplied_total
+execute unless score #now wheel.tmp matches 44 run attribute @s minecraft:movement_speed modifier remove wheel:lead
+execute if score #now wheel.tmp matches 46 run attribute @s minecraft:max_health modifier add wheel:glass -0.5 add_multiplied_total
+execute unless score #now wheel.tmp matches 46 run attribute @s minecraft:max_health modifier remove wheel:glass

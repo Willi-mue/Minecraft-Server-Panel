@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:set_count",
+  "count": {
+    "type": "minecraft:score",
+    "target": {
+      "type": "minecraft:fixed",
+      "name": "#minus"
+    },
+    "score": "orders.state"
+  },
+  "add": true
+}

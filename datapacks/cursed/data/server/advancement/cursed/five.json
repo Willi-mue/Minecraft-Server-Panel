@@ -1,0 +1,19 @@
+{
+  "parent": "server:cursed/wave",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_nugget"
+    },
+    "title": "Fluch der Gier",
+    "description": "Öffne fünf verfluchte Truhen",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:cursed/got/five"
+  }
+}

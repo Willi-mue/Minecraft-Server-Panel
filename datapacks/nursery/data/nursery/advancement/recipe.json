@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "has_composter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:composter"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "nursery:nursery"
+    ]
+  }
+}

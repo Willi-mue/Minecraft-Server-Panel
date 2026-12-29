@@ -1,0 +1,38 @@
+{
+  "parent": "server:advancements/cactus",
+  "display": {
+    "icon": {
+      "id": "minecraft:sweet_berries"
+    },
+    "title": "Beerenhunger",
+    "description": "Stirb in einem Süßbeerenstrauch",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{Health:0.0f}"
+          }
+        },
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "#server:sweet_berry_bush",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/berries"
+  }
+}

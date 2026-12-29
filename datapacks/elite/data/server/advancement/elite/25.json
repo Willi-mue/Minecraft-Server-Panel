@@ -1,0 +1,19 @@
+{
+  "parent": "server:elite/kill",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": "Elitejäger",
+    "description": "Besiege 25 Elite-Mobs",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:elite/got/25"
+  }
+}

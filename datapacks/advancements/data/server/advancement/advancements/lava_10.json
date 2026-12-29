@@ -1,0 +1,19 @@
+{
+  "parent": "server:advancements/magma",
+  "display": {
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": "Lavaplanscher",
+    "description": "Stirb zehnmal in Lava",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:advancements/got/lava_10"
+  }
+}

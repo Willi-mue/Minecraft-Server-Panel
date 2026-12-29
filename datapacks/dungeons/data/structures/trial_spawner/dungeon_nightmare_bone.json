@@ -1,0 +1,77 @@
+{
+  "spawn_range": 5,
+  "total_mobs": 14.0,
+  "total_mobs_added_per_player": 5.0,
+  "simultaneous_mobs": 5.0,
+  "simultaneous_mobs_added_per_player": 1.5,
+  "ticks_between_spawn": 25,
+  "loot_tables_to_eject": [
+    {
+      "data": "structures:spawners/dungeon_key_nightmare_bone",
+      "weight": 1
+    }
+  ],
+  "spawn_potentials": [
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:wither_skeleton",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 6.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_fighter",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 3,
+      "data": {
+        "entity": {
+          "id": "minecraft:skeleton",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_archer",
+          "slot_drop_chances": 0.0
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "data": {
+        "entity": {
+          "id": "minecraft:stray",
+          "Health": 36.0,
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 36.0
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "structures:equipment/nightmare_archer",
+          "slot_drop_chances": 0.0
+        }
+      }
+    }
+  ]
+}

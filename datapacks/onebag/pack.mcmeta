@@ -6,6 +6,7 @@
   },
   "panel": {
     "title": "Ein Inventar für alle",
-    "category": "Challenge"
+    "category": "Challenge",
+    "requires": "run"
   }
 }

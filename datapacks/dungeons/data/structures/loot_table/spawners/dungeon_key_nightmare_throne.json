@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ominous_trial_key",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:custom_data": {
+                "dungeon": "nightmare_throne"
+              },
+              "minecraft:custom_name": {
+                "text": "Siegel des Albtraums",
+                "color": "dark_red",
+                "italic": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

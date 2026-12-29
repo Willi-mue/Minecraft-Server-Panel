@@ -1,0 +1,19 @@
+{
+  "parent": "server:harvest/500",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_hoe"
+    },
+    "title": "Sense und Sinnlichkeit",
+    "description": "Ernte mit einer Netherit-Hacke",
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:harvest/got/netherite"
+  }
+}

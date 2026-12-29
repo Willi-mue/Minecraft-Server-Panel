@@ -31,10 +31,13 @@
       </div>
 
       <div class="server-switch">
-        <ul id="server-list" class="server-list" aria-label="Servers"></ul>
-        <button type="button" id="new-server-btn" class="btn dashed small">
-          <svg class="i"><use href="/static/icons.svg#ph-plus"/></svg> New server
-        </button>
+        <button type="button" id="server-current" class="server-current" popovertarget="server-menu" title="Switch server"></button>
+        <div id="server-menu" class="server-menu" popover>
+          <ul id="server-list" class="server-list" aria-label="Servers"></ul>
+          <button type="button" id="new-server-btn" class="btn dashed">
+            <svg class="i"><use href="/static/icons.svg#ph-plus"/></svg> New server
+          </button>
+        </div>
       </div>
 
       <nav class="nav" aria-label="Pages">
@@ -80,6 +83,7 @@
             <option value="60">60 s</option>
           </select>
           <button class="btn primary" data-action="start"><svg class="i"><use href="/static/icons.svg#ph-play"/></svg> Start</button>
+          <button id="update-btn" class="btn hidden"><svg class="i"><use href="/static/icons.svg#ph-download-simple"/></svg> <span>Update build</span></button>
           <button class="btn" data-action="restart"><svg class="i"><use href="/static/icons.svg#ph-arrow-clockwise"/></svg> Restart</button>
           <button class="btn" data-action="stop"><svg class="i"><use href="/static/icons.svg#ph-stop"/></svg> Stop</button>
           <button class="btn" data-action="backup"><svg class="i"><use href="/static/icons.svg#ph-floppy-disk"/></svg> Backup</button>
@@ -114,7 +118,7 @@
             <div class="bar"><div id="b-mc-ram"></div></div>
           </div>
           <div class="card stat-card">
-            <div class="stat-top"><span>Players</span><span id="s-players-max" class="muted"></span></div>
+            <div class="stat-top"><span>Players</span></div>
             <div id="player-count" class="stat-value">0</div>
             <div id="player-heads" class="heads"></div>
           </div>
@@ -327,11 +331,21 @@
 
         <div id="datapacks-panel" class="two-col">
           <section class="card grow-card">
-            <div class="card-head">
+            <div class="card-head wrap">
               <h2>Data packs in this world</h2>
               <span class="muted small-text">switching applies live while the server runs</span>
+              <button type="button" id="packs-update" class="btn small hidden"></button>
             </div>
-            <ul id="datapacks" class="list roomy"></ul>
+            <div class="pack-tools">
+              <label for="pack-search" class="sr-only">Search data packs</label>
+              <input id="pack-search" type="search" placeholder="Search data packs…" autocomplete="off" spellcheck="false">
+              <div class="segmented" role="radiogroup" aria-label="Show data packs">
+                <label><input type="radio" name="pack-show" value="all" checked><span>All <b class="n" data-count="all"></b></span></label>
+                <label><input type="radio" name="pack-show" value="on"><span>On <b class="n" data-count="on"></b></span></label>
+                <label><input type="radio" name="pack-show" value="off"><span>Off <b class="n" data-count="off"></b></span></label>
+              </div>
+            </div>
+            <ul id="datapacks" class="list"></ul>
           </section>
           <section class="card side-card">
             <div class="card-head"><h2>Add a data pack</h2></div>
@@ -377,7 +391,7 @@
               </label>
             </div>
             <div id="map-box" class="map-box">
-              <label class="check" id="map-option">
+              <label class="check">
                 <input type="checkbox" id="map-enabled">
                 <span class="box"><svg class="i"><use href="/static/icons.svg#ph-check"/></svg></span>
                 <span>Live map</span>
@@ -389,6 +403,13 @@
               <button type="button" id="map-render" class="icon-btn small hidden" title="Update the map now (saves the world first if the server runs)" aria-label="Update map now">
                 <svg class="i"><use href="/static/icons.svg#ph-arrow-clockwise"/></svg>
               </button>
+            </div>
+            <div class="map-box fireworks-box">
+              <label class="check" title="A rocket above the player for every advancement, a salvo for challenges.">
+                <input type="checkbox" id="fireworks-enabled">
+                <span class="box"><svg class="i"><use href="/static/icons.svg#ph-check"/></svg></span>
+                <span>Firework per advancement<span class="sub">1.20.5+ · needs the game rule for advancement messages (on by default)</span></span>
+              </label>
             </div>
             <form id="cave-form" class="cave-form hidden">
               <label for="cave-reach">Caves visible up to (blocks from the opening)</label>
@@ -617,7 +638,7 @@
         <button type="button" class="icon-btn small" data-close aria-label="Close"><svg class="i"><use href="/static/icons.svg#ph-x"/></svg></button>
       </div>
       <p>The current world is packed into the backup folder as an <strong>archive</strong>. Archives are
-        never deleted automatically and can be restored or downloaded anytime.</p>
+        never deleted automatically and can be restored, downloaded or deleted anytime.</p>
       <p class="muted small-text" id="world-map-note">The live map is reset. The new world is generated on the next start.</p>
       <label for="world-seed">Seed <span class="muted">(optional, empty = random)</span></label>
       <input id="world-seed" maxlength="64" autocomplete="off" spellcheck="false" placeholder="e.g. 8472910384 or any text">

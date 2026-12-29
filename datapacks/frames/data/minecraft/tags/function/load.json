@@ -1,1 +1,6 @@
-{ "values": ["frames:load"] }
+{
+  "values": [
+    "frames:load",
+    "server:frames/load"
+  ]
+}

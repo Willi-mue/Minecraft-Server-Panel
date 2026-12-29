@@ -1,0 +1,19 @@
+{
+  "parent": "server:run/win",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": "Neue Bestzeit",
+    "description": "Stellt einen neuen Rekord im Drachen-Run auf",
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:run/got/record"
+  }
+}

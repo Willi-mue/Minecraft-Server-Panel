@@ -1,0 +1,19 @@
+{
+  "parent": "server:graves/own",
+  "display": {
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": "Friedhofsgärtner",
+    "description": "Sorge für drei eigene Gräber gleichzeitig",
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "server:graves/got/three"
+  }
+}

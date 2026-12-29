@@ -1,0 +1,4 @@
+{
+  "type": "minecraft:location_check",
+  "predicate": { "light": { "light": { "max": 7 } } }
+}
