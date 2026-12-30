@@ -89,6 +89,33 @@ pub fn available(inst: &Instance) -> bool {
     out_dir(inst).join("maps.json").exists()
 }
 
+/// The rendered map has something to show (maps.json also exists for a world without full chunks).
+fn has_map(inst: &Instance) -> bool {
+    read_json(&out_dir(inst).join("maps.json"))
+        .and_then(|m: Value| m["dimensions"].as_array().map(|d| !d.is_empty()))
+        .unwrap_or(false)
+}
+
+/// "overworld: 4 region(s), 1019 chunk(s)" for the dimensions of a summary that were rendered.
+fn dimension_lines(dims: &[Value]) -> Vec<String> {
+    dims.iter()
+        .filter(|d| d["rendered"].as_u64().unwrap_or(0) > 0)
+        .map(|d| {
+            let chunks = d["chunks"].as_u64().unwrap_or(0);
+            format!(
+                "{}: {} region(s), {chunks} chunk(s){}",
+                d["slug"].as_str().unwrap_or("?"),
+                d["rendered"],
+                if chunks == 0 {
+                    " - no finished chunks found, nothing to show"
+                } else {
+                    ""
+                }
+            )
+        })
+        .collect()
+}
+
 /// Forget the rendered map (after a new world was created).
 pub fn clear(inst: &Instance) {
     let _ = std::fs::remove_dir_all(out_dir(inst));
@@ -256,8 +283,16 @@ impl Renderer {
     /// last changes; without changes a run takes milliseconds). Returns its summary, None if failed.
     pub fn render(&self, log: &dyn Fn(&str), force: bool, announce: bool) -> Option<Value> {
         let inst = &self.inst;
+        // the console of the panel, and the container log (survives a restart of the panel)
+        let log = &|text: &str| {
+            log(text);
+            crate::log!("[{}] {text}", inst.id);
+        };
         if !inst.server_dir().join(backup::level_name(inst)).is_dir() {
-            return None; // no world yet
+            if announce {
+                log("Live map: there is no world yet, start the server once.");
+            }
+            return None;
         }
         let Some(binary) = find_binary() else {
             log(
@@ -277,6 +312,11 @@ impl Renderer {
     fn run(&self, binary: &Path, log: &dyn Fn(&str), force: bool, announce: bool) -> Option<Value> {
         let inst = &self.inst;
         let c = cfg();
+        if !has_map(inst) {
+            log("Live map: first render started, this can take a while.");
+        } else if announce {
+            log("Live map: render started.");
+        }
         let mut cmd = Command::new(binary);
         cmd.arg("render")
             .args(world_args(inst))
@@ -342,6 +382,14 @@ impl Renderer {
                 "Live map updated: {rendered} changed region(s) in {:.1} s.",
                 summary["ms"].as_f64().unwrap_or(0.0) / 1000.0
             ));
+        }
+        for line in dimension_lines(&dims) {
+            log(&format!("Live map: {line}"));
+        }
+        if rendered > 0 && !stderr.trim().is_empty() {
+            // e.g. block textures unavailable
+            let text: String = stderr.trim().chars().take(300).collect();
+            log(&format!("Live map: {text}"));
         }
         for e in errors.iter().take(3) {
             log(&format!("Live map: {e}"));
@@ -567,6 +615,22 @@ impl PlayerTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dimension_lines_name_empty_results() {
+        let dims = [
+            json!({"slug": "overworld", "rendered": 4, "chunks": 1019}),
+            json!({"slug": "the_end", "rendered": 1, "chunks": 0}),
+            json!({"slug": "the_nether", "rendered": 0, "chunks": 0}),
+        ];
+        assert_eq!(
+            dimension_lines(&dims),
+            [
+                "overworld: 4 region(s), 1019 chunk(s)",
+                "the_end: 1 region(s), 0 chunk(s) - no finished chunks found, nothing to show",
+            ]
+        );
+    }
 
     #[test]
     fn visibility_is_validated_and_merged() {

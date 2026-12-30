@@ -251,8 +251,34 @@ async function loadMaps() {
       showDim(state.dim, currentView(), true);
     }
   } catch {
-    if (first) document.getElementById("empty").classList.remove("hidden");
+    if (first) {
+      document.getElementById("empty").classList.remove("hidden");
+      pollProgress();
+    }
   }
+}
+
+/** Loading screen of the first render; opens the map as soon as the render is done. */
+async function pollProgress() {
+  const box = document.getElementById("empty");
+  if (state.maps || box.classList.contains("hidden")) return;
+  let p;
+  try {
+    const res = await fetch("progress.json", { cache: "no-store" });
+    if (!res.ok) return;
+    p = await res.json();
+  } catch { return; /* offline: keep what is shown */ }
+  const wasBusy = box.classList.contains("busy");
+  const share = p.busy && p.total ? Math.min(1, p.done / p.total) : 0;
+  box.classList.toggle("busy", p.busy);
+  const blocks = box.querySelectorAll(".empty-blocks i");
+  blocks.forEach((b, i) => b.classList.toggle("on", i < Math.floor(share * blocks.length)));
+  const text = !p.busy ? "The map has not been rendered yet." : p.total ? "Rendering the map…" : "Preparing the map…";
+  const label = document.getElementById("empty-text");
+  if (label.textContent !== text) label.textContent = text; // screen readers announce every change
+  document.getElementById("empty-count").textContent =
+    p.busy && p.total ? `${Math.floor(share * 100)} % · ${p.done} of ${p.total} regions` : "";
+  if (wasBusy && !p.busy) loadMaps();
 }
 
 /** Player heads with their own skin (mapgen's heads.json, only with block textures): the 3D view
@@ -1011,5 +1037,6 @@ loadServers().then((moved) => {
   if (!moved) loadMaps();
 });
 pollWhileVisible(loadMaps, 30000);
+pollWhileVisible(pollProgress, 1000);
 pollPlayers();
 pollWhileVisible(pollPlayers, 2000);

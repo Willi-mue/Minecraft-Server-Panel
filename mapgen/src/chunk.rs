@@ -12,7 +12,8 @@ use crate::colors;
 
 #[derive(Deserialize)]
 struct ChunkNbt {
-    #[serde(rename = "Status")]
+    /// lower case since 26.4
+    #[serde(rename = "Status", alias = "status")]
     status: Option<String>,
     #[serde(rename = "Heightmaps")]
     heightmaps: Option<Heightmaps>,
@@ -688,6 +689,17 @@ mod tests {
         let chunk = Chunk::parse(&nbt, None).unwrap();
         assert_eq!(chunk.surface_y(3, 5), Some(-49));
         assert_eq!(chunk.column(3, 5, None), Column { color: colors::GRASS, y: -49, depth: 0, block: 0, biome: 0, top: -49, plant: 0 });
+    }
+
+    #[test]
+    fn status_in_both_spellings() {
+        let sections = fastnbt::nbt!([{"Y": 0i8, "block_states": {"palette": ["minecraft:stone"]}}]);
+        let old = fastnbt::to_bytes(&fastnbt::nbt!({"Status": "minecraft:full", "yPos": 0, "sections": sections.clone()})).unwrap();
+        let new = fastnbt::to_bytes(&fastnbt::nbt!({"status": "minecraft:full", "yPos": 0, "sections": sections.clone()})).unwrap();
+        let unfinished = fastnbt::to_bytes(&fastnbt::nbt!({"status": "minecraft:terrain", "yPos": 0, "sections": sections})).unwrap();
+        assert!(Chunk::parse(&old, None).is_some());
+        assert!(Chunk::parse(&new, None).is_some());
+        assert!(Chunk::parse(&unfinished, None).is_none());
     }
 
     #[test]

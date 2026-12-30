@@ -267,7 +267,7 @@ pub const PAD_CHUNKS: usize = 2;
 /// Version of the `v/` stack files (part of the state, so a new format re-renders everything).
 pub const VOXEL_FORMAT: &str = "MGV2";
 /// Revision of the rules that decide what the stacks contain (part of the state as well).
-pub const VOXEL_RULES: u32 = 2;
+pub const VOXEL_RULES: u32 = 3;
 
 /// What the 3D view may show below the surface.
 #[derive(Clone, Debug, Default)]

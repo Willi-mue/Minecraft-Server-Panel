@@ -240,6 +240,22 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   position: fixed; inset: 0; display: grid; place-items: center; z-index: 999;
   color: var(--muted); font-size: 15px; pointer-events: none;
 }
+.empty.hidden { display: none; }
+.empty-card { background: var(--panel); color: var(--text); padding: 22px 28px; border-radius: 12px; text-align: center;
+  font-weight: 500; box-shadow: 0 3px 0 rgba(19, 39, 58, .35); }
+.empty-blocks { display: none; gap: 4px; justify-content: center; margin-bottom: 16px; }
+.empty.busy .empty-blocks { display: flex; }
+/* grass blocks: grey until their share of the regions is done, a wave runs through the open ones */
+.empty-blocks i { width: 18px; height: 18px; border-radius: 3px; background: #dbe4ec; animation: block-wave 1.4s ease-in-out infinite; }
+.empty-blocks i.on { background: linear-gradient(#6cb443 38%, #8a6038 38%); animation: block-set .3s ease-out; }
+.empty-blocks i:nth-child(6n+2) { animation-delay: .1s; } .empty-blocks i:nth-child(6n+3) { animation-delay: .2s; }
+.empty-blocks i:nth-child(6n+4) { animation-delay: .3s; } .empty-blocks i:nth-child(6n+5) { animation-delay: .4s; }
+.empty-blocks i:nth-child(6n) { animation-delay: .5s; } .empty-blocks i.on:nth-child(n) { animation-delay: 0s; }
+.empty-count { color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.empty-count:empty { display: none; }
+@keyframes block-wave { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-6px); background: #b9d9a6; } }
+@keyframes block-set { from { transform: translateY(-10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .empty-blocks i, .empty-blocks i.on { animation: none; } }
 
 @media (max-width: 600px) {
   .top-left { left: 12px; top: auto; bottom: 52px; flex-wrap: wrap; }

@@ -128,7 +128,9 @@ hard-links the Mojang jar Paper downloads into `server/cache/` as a Vanilla inst
   the 3D view), `state.json` (region mtimes → incremental; `borders` = checksums of the outer 2 chunk rows, a change there also re-renders that neighbour's stacks) and `maps.json` (incl. spawn and, per dimension, the
   world border when smaller than default: 26.x `<dim>/data/minecraft/world_border.dat`). It discovers the
   26.x layout `world/dimensions/<ns>/<name>/region` as well as `region`/`DIM-1`/`DIM1` and old Paper
-  sibling folders (`--extra`). Chunk parsing handles the 26.x palette forms (plain strings,
+  sibling folders (`--extra`). The chunk status is `Status`, since 26.4 `status`. While there is no map to
+  show yet, mapgen writes `progress.json` ({done, total} regions; map port `progress.json` adds `busy`) for the
+  viewer's loading screen. Chunk parsing handles the 26.x palette forms (plain strings,
   `{"": …}`-wrapped entries and `{id, properties}` for non-default states) and must use `yPos` for the world bottom (the section list contains
   light-only sections). Colors: `colors.rs` (Minecraft map colors + block-name rules), used when
   there are no block textures.

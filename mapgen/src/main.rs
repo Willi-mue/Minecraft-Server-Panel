@@ -22,6 +22,7 @@ mod tiles;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rayon::prelude::*;
@@ -171,7 +172,62 @@ struct DimSummary {
     bounds: Option<[i32; 4]>,
 }
 
-fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Assets>, vis: &render::Visibility) -> DimSummary {
+/// `progress.json` ({done, total} regions) for the viewer's loading screen, only while there is no
+/// map to show yet.
+struct Progress {
+    path: PathBuf,
+    total: usize,
+    done: Mutex<usize>,
+}
+
+impl Progress {
+    fn start(out: &Path, dims: &[Dimension]) -> Option<Progress> {
+        let maps = fs::read(out.join("maps.json")).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok());
+        if maps.is_some_and(|m| m["dimensions"].as_array().is_some_and(|d| !d.is_empty())) {
+            return None;
+        }
+        let total = dims.iter().map(|d| region_files(d).len()).sum();
+        let progress = Progress { path: out.join("progress.json"), total, done: Mutex::new(0) };
+        progress.write(0);
+        Some(progress)
+    }
+
+    fn write(&self, done: usize) {
+        let _ = tiles::write_bytes(&self.path, serde_json::json!({ "done": done, "total": self.total }).to_string().as_bytes());
+    }
+
+    fn step(&self) {
+        // written under the lock, so the number never goes back
+        let mut done = self.done.lock().unwrap_or_else(|e| e.into_inner());
+        *done += 1;
+        self.write(*done);
+    }
+}
+
+/// The dimension's region files that hold more than the header: path + modification time.
+fn region_files(dim: &Dimension) -> BTreeMap<(i32, i32), (PathBuf, u128)> {
+    let mut files = BTreeMap::new();
+    if let Ok(entries) = fs::read_dir(&dim.region_dir) {
+        for e in entries.flatten() {
+            let name = e.file_name();
+            if let Some((x, z)) = region::coords_from_name(&name.to_string_lossy()) {
+                if e.metadata().map(|m| m.len() > 8192).unwrap_or(false) {
+                    files.insert((x, z), (e.path(), mtime_ns(&e.path())));
+                }
+            }
+        }
+    }
+    files
+}
+
+fn process(
+    dim: &Dimension,
+    out: &Path,
+    force: bool,
+    assets: Option<&assets::Assets>,
+    vis: &render::Visibility,
+    progress: Option<&Progress>,
+) -> DimSummary {
     let dim_dir = out.join(&dim.slug);
     let state_path = dim_dir.join("state.json");
     let old: State = fs::read(&state_path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
@@ -179,18 +235,7 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
     let vis_stamp = format!("{}.{}:{}{}", render::VOXEL_FORMAT, render::VOXEL_RULES, vis.reach, if vis.all_caves { ":all" } else { "" });
     let force = force || old.assets != assets_stamp || (assets.is_some() && old.visibility != vis_stamp);
 
-    // Current region files
-    let mut current: BTreeMap<(i32, i32), (PathBuf, u128)> = BTreeMap::new();
-    if let Ok(entries) = fs::read_dir(&dim.region_dir) {
-        for e in entries.flatten() {
-            let name = e.file_name();
-            if let Some((x, z)) = region::coords_from_name(&name.to_string_lossy()) {
-                if e.metadata().map(|m| m.len() > 8192).unwrap_or(false) {
-                    current.insert((x, z), (e.path(), mtime_ns(&e.path())));
-                }
-            }
-        }
-    }
+    let current = region_files(dim);
 
     let mut dirty: BTreeSet<(i32, i32)> = current
         .iter()
@@ -283,6 +328,9 @@ fn process(dim: &Dimension, out: &Path, force: bool, assets: Option<&assets::Ass
                     Ok(img.chunks)
                 })
                 .map_err(|e| format!("r.{x}.{z}.mca: {e}"));
+            if let Some(p) = progress {
+                p.step();
+            }
             (x, z, res)
         })
         .collect();
@@ -467,6 +515,8 @@ fn main() {
     let _ = rayon::ThreadPoolBuilder::new().num_threads(args.threads).build_global();
     let start = Instant::now();
 
+    let dims = discover(&args.world, &args.extra);
+    let progress = Progress::start(&args.out, &dims);
     let assets = match assets::Assets::load(args.client.as_deref(), &args.out) {
         Ok(a) => a,
         Err(e) => {
@@ -474,12 +524,11 @@ fn main() {
             None
         }
     };
-    let dims = discover(&args.world, &args.extra);
     let summaries: Vec<DimSummary> = dims
         .iter()
         .map(|d| {
             let vis = render::Visibility { reach: args.cave_reach, all_caves: args.all_caves };
-            process(d, &args.out, args.force, assets.as_ref(), &vis)
+            process(d, &args.out, args.force, assets.as_ref(), &vis, progress.as_ref())
         })
         .collect();
 
@@ -509,6 +558,10 @@ fn main() {
     let tmp = args.out.join("maps.json.tmp");
     if fs::write(&tmp, serde_json::to_vec(&maps).unwrap_or_default()).is_ok() {
         let _ = fs::rename(&tmp, args.out.join("maps.json"));
+    }
+
+    if let Some(p) = &progress {
+        let _ = fs::remove_file(&p.path);
     }
 
     let ok = summaries.iter().all(|s| s.errors.is_empty());

@@ -73,7 +73,13 @@
     </div>
   </div>
   <div class="panel top-right" id="players-box"><div class="muted">No players online</div></div>
-  <div id="empty" class="empty hidden">The map has not been rendered yet.</div>
+  <div id="empty" class="empty hidden">
+    <div class="empty-card">
+      <div class="empty-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="empty-text" role="status">The map has not been rendered yet.</div>
+      <div id="empty-count" class="empty-count"></div>
+    </div>
+  </div>
 
   <script src="vendor/leaflet.js"></script>
   <script src="map.js"></script>

@@ -201,9 +201,15 @@ pub async fn map_render_loop() {
             if m.map_enabled.load(Ordering::SeqCst) && (first || m.state() == State::Running) {
                 let _ = tokio::task::spawn_blocking(move || {
                     let had_map = livemap::available(&m.inst);
-                    livemap::renderer_for(&m.inst).render(&|t| m.info(t), false, false);
-                    if !had_map && livemap::available(&m.inst) {
-                        m.emit_status(); // map link appears
+                    let log = |t: &str| {
+                        m.info(t);
+                        if !had_map {
+                            m.emit_status(); // map link appears (first render: with its progress)
+                        }
+                    };
+                    livemap::renderer_for(&m.inst).render(&log, false, false);
+                    if !had_map {
+                        m.emit_status();
                     }
                 })
                 .await;

@@ -142,6 +142,7 @@ async fn dispatch(addr: SocketAddr, req: Request) -> Response {
 
     match (method.clone(), rest.as_str()) {
         (Method::GET | Method::HEAD, "maps.json") => maps_json(&inst).await,
+        (Method::GET | Method::HEAD, "progress.json") => progress_json(&inst),
         (Method::GET | Method::HEAD, "players.json") => players_json(&inst),
         (Method::GET | Method::HEAD, "stats.json") => stats_json(&inst).await,
         (Method::GET | Method::HEAD, "me.json") => me_json(&inst, &address),
@@ -265,6 +266,24 @@ async fn maps_json(inst: &Instance) -> Response {
         body,
     )
         .into_response()
+}
+
+/// The first render for the viewer's loading screen: `done` / `total` regions once mapgen has
+/// counted them (before that the client jar may still be downloading).
+fn progress_json(inst: &Instance) -> Response {
+    if !map_enabled(inst) {
+        return off();
+    }
+    let busy = livemap::renderer_for(inst).busy();
+    let mut data = json!({"busy": busy});
+    if busy {
+        let file = std::fs::read(livemap::out_dir(inst).join("progress.json")).unwrap_or_default();
+        if let Ok(p) = serde_json::from_slice::<Value>(&file) {
+            data["done"] = p["done"].clone();
+            data["total"] = p["total"].clone();
+        }
+    }
+    json_response(&data, StatusCode::OK, "no-store")
 }
 
 /// Texture tables written by mapgen next to the tiles (only with block textures). The viewer asks

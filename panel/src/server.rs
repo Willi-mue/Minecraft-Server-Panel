@@ -316,7 +316,9 @@ impl ServerManager {
 
     pub fn status(&self) -> Value {
         let pid = self.pid();
-        let map_on = self.map_enabled.load(Ordering::SeqCst) && livemap::available(&self.inst);
+        // while the first render runs, the viewer shows its progress
+        let map_on = self.map_enabled.load(Ordering::SeqCst)
+            && (livemap::available(&self.inst) || livemap::renderer_for(&self.inst).busy());
         let g = lock(&self.st);
         json!({
             "server": self.inst.id,
