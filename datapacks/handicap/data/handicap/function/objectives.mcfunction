@@ -50,6 +50,18 @@ scoreboard objectives add hc.forget dummy
 scoreboard objectives add hc.hands dummy
 scoreboard objectives add hc.cramp dummy
 scoreboard objectives add hc.flicker dummy
+scoreboard objectives add hc.cold dummy
+scoreboard objectives add hc.gold dummy
+scoreboard objectives add hc.fidget dummy
+scoreboard objectives add hc.knee dummy
+scoreboard objectives add hc.fur dummy
+scoreboard objectives add hc.target dummy
+scoreboard objectives add hc.trip dummy
+scoreboard objectives add hc.vermin dummy
+scoreboard objectives add hc.loner dummy
+scoreboard objectives add hc.cave dummy
+scoreboard objectives add hc.ice dummy
+scoreboard objectives add hc.rubber dummy
 scoreboard objectives add hc.jumpy dummy
 scoreboard objectives add hc.sweet dummy
 scoreboard objectives add hc.bread dummy
@@ -74,3 +86,6 @@ scoreboard objectives add hc.next.forget dummy
 scoreboard objectives add hc.next.hands dummy
 scoreboard objectives add hc.next.cramp dummy
 scoreboard objectives add hc.next.flicker dummy
+scoreboard objectives add hc.next.target dummy
+scoreboard objectives add hc.next.trip dummy
+scoreboard objectives add hc.next.vermin dummy

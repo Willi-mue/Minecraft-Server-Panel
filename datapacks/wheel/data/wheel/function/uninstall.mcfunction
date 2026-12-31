@@ -4,6 +4,9 @@ execute as @e[tag=wheel.temp] at @s run function wheel:vanish
 function run:hud/remove {id: "wheel"}
 scoreboard objectives remove wheel.set
 scoreboard objectives remove wheel.tmp
+scoreboard objectives remove wheel.x
+scoreboard objectives remove wheel.z
+scoreboard objectives remove wheel.hit
 data remove storage wheel:tmp e
 data remove storage wheel:tmp now
 data remove storage wheel:tmp s

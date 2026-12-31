@@ -22,7 +22,7 @@ use crate::error::{Error, Result};
 use crate::instances::{self, Instance};
 use crate::util::{Event, capitalize, local_now, lock, now_secs};
 use crate::{
-    access, backup, datapacks, invalid, java, leaderboard, livemap, players, properties,
+    access, backup, datapacks, invalid, java, leaderboard, livemap, players, properties, runs,
     servericon, versions, world,
 };
 
@@ -74,6 +74,13 @@ static TARGET_RE: LazyLock<Regex> = LazyLock::new(|| re(r"Target tick rate: ([\d
 // Paper: `tps` -> "TPS from last 1m, 5m, 15m: 20.0, ...", `mspt` -> header + "◴ 1.2/0.4/5.1, ..."
 static PAPER_TICK_RE: LazyLock<Regex> =
     LazyLock::new(|| re(r"{MSG}(TPS from last|Server tick times|◴)"));
+// `spark ping --player Name` (spark is part of Paper): "[⚡] Player Name has 42 ms ping."
+static PING_RE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"{LOG}\[⚡\] (?:Player (\w{1,16}) has (\d+) ms ping|Ping data is not available)")
+});
+// The answers to feed_pings
+static PING_SET_RE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"{MSG}one in storage ping:tmp after scale factor of"));
 static PAPER_TPS_RE: LazyLock<Regex> = LazyLock::new(|| re(r"TPS from last [^:]*: \*?([\d.]+)"));
 static PAPER_MSPT_RE: LazyLock<Regex> = LazyLock::new(|| re(r"◴ ([\d.]+)/"));
 pub const HISTORY_POINTS: usize = 120; // every 30 s: one hour
@@ -868,6 +875,9 @@ impl ServerManager {
         players::all_offline(&self.inst);
         livemap::tracker_for(&self.inst).clear();
         self.info(&format!("Server process exited (code {code})."));
+        if let Err(e) = runs::collect(&self.inst) {
+            self.info(&format!("Could not save the run times: {e}"));
+        }
         self.set_state(State::Stopped);
         if self.map_enabled.load(Ordering::SeqCst) {
             // Everything is saved now: bring the map up to date
@@ -916,6 +926,38 @@ impl ServerManager {
             }
         }
         false
+    }
+
+    /// Every player's ping into the score `ping.ms` of the data pack `ping` (no command can read a ping).
+    pub fn feed_pings(&self) {
+        let paper = lock(&self.st).running_flavor.as_deref() == Some("paper");
+        let players = self.players();
+        if !paper || self.state() != State::Running || players.is_empty() {
+            return;
+        }
+        if !datapacks::enabled(&self.inst, "ping") {
+            return;
+        }
+        let ask: Vec<String> = players
+            .iter()
+            .map(|p| format!("spark ping --player {p}"))
+            .collect();
+        let set: Vec<String> = self
+            .ask(&ask, &PING_RE, ask.len(), Duration::from_secs(2))
+            .iter()
+            .filter_map(|line| {
+                let c = PING_RE.captures(line)?;
+                // A query with a factor: `scoreboard players set` would tell every operator each time
+                Some(format!(
+                    "execute as @a[name={}] store result score @s ping.ms run data get storage ping:tmp one {}",
+                    c.get(1)?.as_str(),
+                    c.get(2)?.as_str()
+                ))
+            })
+            .collect();
+        if !set.is_empty() {
+            self.ask(&set, &PING_SET_RE, set.len(), Duration::from_secs(2));
+        }
     }
 
     /// TPS / milliseconds per tick (Paper: tps + mspt, else `tick query` on 1.20.3+).
@@ -1498,6 +1540,20 @@ mod tests {
             assert_eq!(c.matches('{').count(), c.matches('}').count(), "{c}");
             assert!(!c.contains('\n'));
         }
+    }
+
+    #[test]
+    fn ping_answers() {
+        let c = PING_RE
+            .captures("[16:19:56 INFO]: [⚡] Player Steve_1 has 42 ms ping.")
+            .unwrap();
+        assert_eq!((&c[1], &c[2]), ("Steve_1", "42"));
+        let c = PING_RE.captures("[16:19:56 INFO]: [⚡] Ping data is not available for 'Nobody'.");
+        assert!(c.unwrap().get(1).is_none());
+        assert!(!PING_RE.is_match("[16:19:56 INFO]: <Alex> [⚡] Player Steve has 42 ms ping."));
+        assert!(PING_SET_RE.is_match(
+            "[16:19:58 INFO]: System chat: one in storage ping:tmp after scale factor of 42.00 is 42"
+        ));
     }
 
     #[test]

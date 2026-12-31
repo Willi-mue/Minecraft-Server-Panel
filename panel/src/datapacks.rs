@@ -359,6 +359,12 @@ pub fn state(inst: &Instance) -> Result<Option<PackState>> {
     Ok(Some((names_of(en), names_of(dis))))
 }
 
+/// Is this pack of the library on in the current world (as saved in level.dat)?
+pub fn enabled(inst: &Instance, name: &str) -> bool {
+    let id = file_id(&world_file(inst, name));
+    matches!(state(inst), Ok(Some((on, _))) if on.contains(&id))
+}
+
 // Built-in packs that are always on (not experiments)
 const BASE_PACKS: [&str; 2] = ["vanilla", "paper"];
 

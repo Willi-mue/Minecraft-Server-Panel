@@ -18,6 +18,7 @@ mod mapserver;
 mod nbt;
 mod players;
 mod properties;
+mod runs;
 mod server;
 mod servericon;
 mod sessions;
@@ -104,6 +105,7 @@ async fn main() {
         tokio::spawn(tasks::map_players_loop()),
         tokio::spawn(tasks::history_loop()),
         tokio::spawn(tasks::tick_loop()),
+        tokio::spawn(tasks::ping_loop()),
     ];
     if c.backup_interval_hours > 0.0 {
         loops.push(tokio::spawn(tasks::backup_schedule()));

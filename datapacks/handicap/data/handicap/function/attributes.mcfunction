@@ -42,3 +42,7 @@ execute if score @s hc.creaky matches 1.. run attribute @s minecraft:sneaking_sp
 execute unless score @s hc.creaky matches 1.. run attribute @s minecraft:sneaking_speed modifier remove handicap:creaky
 execute if score @s hc.soles matches 1.. run attribute @s minecraft:safe_fall_distance modifier add handicap:soles -2 add_value
 execute unless score @s hc.soles matches 1.. run attribute @s minecraft:safe_fall_distance modifier remove handicap:soles
+execute if score @s hc.ice matches 1.. run attribute @s minecraft:friction_modifier modifier add handicap:ice -0.8 add_multiplied_total
+execute unless score @s hc.ice matches 1.. run attribute @s minecraft:friction_modifier modifier remove handicap:ice
+execute if score @s hc.rubber matches 1.. run attribute @s minecraft:bounciness modifier add handicap:rubber 0.7 add_value
+execute unless score @s hc.rubber matches 1.. run attribute @s minecraft:bounciness modifier remove handicap:rubber

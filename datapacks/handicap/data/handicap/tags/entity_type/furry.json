@@ -1,0 +1,24 @@
+{
+  "values": [
+    "minecraft:cat",
+    "minecraft:ocelot",
+    "minecraft:wolf",
+    "minecraft:fox",
+    "minecraft:rabbit",
+    "minecraft:cow",
+    "minecraft:mooshroom",
+    "minecraft:pig",
+    "minecraft:sheep",
+    "minecraft:goat",
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:mule",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:camel",
+    "minecraft:polar_bear",
+    "minecraft:panda",
+    "minecraft:chicken",
+    "minecraft:parrot"
+  ]
+}

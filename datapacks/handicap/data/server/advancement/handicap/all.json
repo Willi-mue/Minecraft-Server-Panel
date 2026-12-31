@@ -5,7 +5,7 @@
       "id": "minecraft:iron_bars"
     },
     "title": "Einmal alles, bitte",
-    "description": "Erlebe alle 60 Handicaps",
+    "description": "Erlebe alle 72 Handicaps",
     "frame": "challenge"
   },
   "criteria": {
@@ -157,6 +157,42 @@
       "trigger": "minecraft:impossible"
     },
     "flicker": {
+      "trigger": "minecraft:impossible"
+    },
+    "cold": {
+      "trigger": "minecraft:impossible"
+    },
+    "gold": {
+      "trigger": "minecraft:impossible"
+    },
+    "fidget": {
+      "trigger": "minecraft:impossible"
+    },
+    "knee": {
+      "trigger": "minecraft:impossible"
+    },
+    "fur": {
+      "trigger": "minecraft:impossible"
+    },
+    "target": {
+      "trigger": "minecraft:impossible"
+    },
+    "trip": {
+      "trigger": "minecraft:impossible"
+    },
+    "vermin": {
+      "trigger": "minecraft:impossible"
+    },
+    "loner": {
+      "trigger": "minecraft:impossible"
+    },
+    "cave": {
+      "trigger": "minecraft:impossible"
+    },
+    "ice": {
+      "trigger": "minecraft:impossible"
+    },
+    "rubber": {
       "trigger": "minecraft:impossible"
     },
     "jumpy": {

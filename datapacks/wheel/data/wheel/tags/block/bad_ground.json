@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:fire",
+    "#minecraft:campfires",
+    "minecraft:water",
+    "minecraft:lava",
+    "minecraft:bubble_column",
+    "minecraft:kelp",
+    "minecraft:kelp_plant",
+    "minecraft:seagrass",
+    "minecraft:tall_seagrass",
+    "minecraft:cactus",
+    "minecraft:magma_block",
+    "minecraft:powder_snow",
+    "minecraft:sweet_berry_bush",
+    "minecraft:pointed_dripstone",
+    "minecraft:cobweb",
+    "minecraft:nether_portal",
+    "minecraft:end_portal",
+    "minecraft:end_gateway"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Zeigt in der Spielerliste (Tab) hinter jedem Namen den Ping in Millisekunden, grün bis rot. Ein Datapack kann den Ping nicht selbst messen: Die Werte schickt dieses Panel alle 5 Sekunden, und das geht nur auf Paper-Servern.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Ping-Anzeige",
+    "category": "Komfort"
+  }
+}

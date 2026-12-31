@@ -50,6 +50,18 @@ scoreboard players reset @s hc.forget
 scoreboard players reset @s hc.hands
 scoreboard players reset @s hc.cramp
 scoreboard players reset @s hc.flicker
+scoreboard players reset @s hc.cold
+scoreboard players reset @s hc.gold
+scoreboard players reset @s hc.fidget
+scoreboard players reset @s hc.knee
+scoreboard players reset @s hc.fur
+scoreboard players reset @s hc.target
+scoreboard players reset @s hc.trip
+scoreboard players reset @s hc.vermin
+scoreboard players reset @s hc.loner
+scoreboard players reset @s hc.cave
+scoreboard players reset @s hc.ice
+scoreboard players reset @s hc.rubber
 scoreboard players reset @s hc.jumpy
 scoreboard players reset @s hc.sweet
 scoreboard players reset @s hc.bread
@@ -73,3 +85,6 @@ scoreboard players reset @s hc.next.forget
 scoreboard players reset @s hc.next.hands
 scoreboard players reset @s hc.next.cramp
 scoreboard players reset @s hc.next.flicker
+scoreboard players reset @s hc.next.target
+scoreboard players reset @s hc.next.trip
+scoreboard players reset @s hc.next.vermin

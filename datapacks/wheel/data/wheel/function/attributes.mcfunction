@@ -31,3 +31,5 @@ execute if score #now wheel.tmp matches 44 run attribute @s minecraft:movement_s
 execute unless score #now wheel.tmp matches 44 run attribute @s minecraft:movement_speed modifier remove wheel:lead
 execute if score #now wheel.tmp matches 46 run attribute @s minecraft:max_health modifier add wheel:glass -0.5 add_multiplied_total
 execute unless score #now wheel.tmp matches 46 run attribute @s minecraft:max_health modifier remove wheel:glass
+execute if score #now wheel.tmp matches 48 run attribute @s minecraft:block_break_speed modifier add wheel:mole 6 add_value
+execute unless score #now wheel.tmp matches 48 run attribute @s minecraft:block_break_speed modifier remove wheel:mole

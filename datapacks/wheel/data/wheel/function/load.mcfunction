@@ -13,6 +13,10 @@ execute unless score #minutes wheel.set matches 1.. run scoreboard players set #
 # #left = seconds until the next spin, #spin = tick of the running spin (0 = none), #now = running event
 # (0 = none) with #rest seconds left, #last = the event before; players: number in the swap; markers: see fuse
 scoreboard objectives add wheel.tmp dummy
+# Last place and pause of the players while something listens (see listen)
+scoreboard objectives add wheel.x dummy
+scoreboard objectives add wheel.z dummy
+scoreboard objectives add wheel.hit dummy
 scoreboard players set #60 wheel.tmp 60
 scoreboard players set #10 wheel.tmp 10
 scoreboard players add #spin wheel.tmp 0

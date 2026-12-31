@@ -11,6 +11,7 @@ use sysinfo::{Networks, Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 use crate::api::HISTORY_INTERVAL;
 use crate::config::cfg;
 use crate::livemap;
+use crate::runs;
 use crate::server::{self, HUB, State};
 use crate::util::{now_secs, round_to};
 
@@ -165,6 +166,9 @@ pub async fn history_loop() {
                 continue; // needs one interval as baseline
             }
             let Some(s) = samples.get(&pid) else { continue };
+            let me = m.clone();
+            // Errors (a table open in Excel) are tried again and reported when the server stops
+            tokio::task::spawn_blocking(move || runs::collect(&me.inst).ok());
             let tick = u
                 .tick
                 .filter(|t| now_secs() - t.t < HISTORY_INTERVAL as f64 + 5.0);
@@ -186,6 +190,18 @@ pub async fn tick_loop() {
         for m in server::all() {
             if m.state() == State::Running && m.task().is_none() {
                 let _ = tokio::task::spawn_blocking(move || m.query_tick()).await;
+            }
+        }
+    }
+}
+
+/// Pings for the data pack `ping` every 5 s; does nothing for servers without it or without players.
+pub async fn ping_loop() {
+    loop {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        for m in server::all() {
+            if m.task().is_none() {
+                let _ = tokio::task::spawn_blocking(move || m.feed_pings()).await;
             }
         }
     }

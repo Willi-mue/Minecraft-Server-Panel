@@ -49,6 +49,18 @@ scoreboard objectives remove hc.forget
 scoreboard objectives remove hc.hands
 scoreboard objectives remove hc.cramp
 scoreboard objectives remove hc.flicker
+scoreboard objectives remove hc.cold
+scoreboard objectives remove hc.gold
+scoreboard objectives remove hc.fidget
+scoreboard objectives remove hc.knee
+scoreboard objectives remove hc.fur
+scoreboard objectives remove hc.target
+scoreboard objectives remove hc.trip
+scoreboard objectives remove hc.vermin
+scoreboard objectives remove hc.loner
+scoreboard objectives remove hc.cave
+scoreboard objectives remove hc.ice
+scoreboard objectives remove hc.rubber
 scoreboard objectives remove hc.jumpy
 scoreboard objectives remove hc.sweet
 scoreboard objectives remove hc.bread
@@ -72,3 +84,6 @@ scoreboard objectives remove hc.next.forget
 scoreboard objectives remove hc.next.hands
 scoreboard objectives remove hc.next.cramp
 scoreboard objectives remove hc.next.flicker
+scoreboard objectives remove hc.next.target
+scoreboard objectives remove hc.next.trip
+scoreboard objectives remove hc.next.vermin

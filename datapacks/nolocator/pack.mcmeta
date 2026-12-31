@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "description": "Schaltet die Ortungsleiste ab, also die Punkte der Mitspieler über der Erfahrungsleiste. Dasselbe wie /gamerule locator_bar false, nur ohne Tippen: Beim Erstellen einer neuen Welt einfach mit anhaken.",
+    "min_format": 121,
+    "max_format": 121
+  },
+  "panel": {
+    "title": "Ohne Ortungsleiste",
+    "category": "Komfort"
+  }
+}

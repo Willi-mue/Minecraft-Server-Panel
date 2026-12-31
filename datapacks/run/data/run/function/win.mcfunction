@@ -22,4 +22,5 @@ execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @
 tellraw @a[scores={lang.de=0}] [{"text": "⚔ ", "color": "gold"}, {"text": "The run is complete!", "color": "yellow"}]
 tellraw @a[scores={lang.de=1}] [{"text": "⚔ ", "color": "gold"}, {"text": "Der Run ist geschafft!", "color": "yellow"}]
 function run:summary
+function run:save {won: 1}
 scoreboard players set #fw run.tmp 160

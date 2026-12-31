@@ -4,7 +4,7 @@ scoreboard objectives add lang.de dummy
 scoreboard objectives add lang.left minecraft.custom:minecraft.leave_game
 scoreboard objectives add deutsch trigger
 scoreboard objectives add english trigger
-# /trigger run = menu, set 2..6 = the menu's buttons
+# /trigger run = menu, set 2..7 = the menu's buttons
 scoreboard objectives add run trigger
 # #phase 0 ready, 1 running, 2 paused, 3 over (read by the other challenge packs); #hard 1 = the first
 # death ends the run; #ticks = time; shortcut: counts game ticks, so a lagging server slows the timer,

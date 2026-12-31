@@ -1,0 +1,1 @@
+summon minecraft:firework_rocket ~ ~13 ~ {Tags: ["wheel.temp"], LifeTime: 10, FireworksItem: {id: "minecraft:firework_rocket", count: 1, components: {"minecraft:fireworks": {explosions: [{shape: "burst", colors: [I; 5636095, 5592575], fade_colors: [I; 16777215], has_trail: true, has_twinkle: true}]}}}}

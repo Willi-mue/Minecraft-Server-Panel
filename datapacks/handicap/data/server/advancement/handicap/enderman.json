@@ -5,8 +5,8 @@
       "id": "minecraft:iron_chain"
     },
     "title": "Jetzt erst recht",
-    "description": "Besiege einen Enderman mit drei Handicaps gleichzeitig",
-    "frame": "challenge"
+    "description": "Besiege einen Enderman, während du ein Handicap hast",
+    "frame": "goal"
   },
   "criteria": {
     "done": {

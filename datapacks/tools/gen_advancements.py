@@ -146,7 +146,7 @@ ADVANCEMENTS = [
     ("run", "record", "Neue Bestzeit", "Stellt einen neuen Rekord im Drachen-Run auf", CHALLENGE, "clock", HOOK),
     ("run", "first_death", "Das ging schnell", "Beende einen Run durch den ersten Tod", TASK, "bone_block", HOOK),
     ("handicap", "lucky", "Glück gehabt", "Werde alle Handicaps auf einmal los", TASK, "rabbit_foot", HOOK),
-    ("handicap", "enderman", "Jetzt erst recht", "Besiege einen Enderman mit drei Handicaps gleichzeitig", CHALLENGE,
+    ("handicap", "enderman", "Jetzt erst recht", "Besiege einen Enderman, während du ein Handicap hast", GOAL,
      "iron_chain", HOOK),
     ("handicap", "all", "Einmal alles, bitte", f"Erlebe alle {len(HANDICAPS)} Handicaps", CHALLENGE, "iron_bars", parts(HANDICAPS)),
     ("onebag", "empty", "Wer war das?!", "Leere durch deinen Tod das Inventar aller", TASK, "bundle", HOOK),
@@ -363,7 +363,7 @@ HOOKS = {
     "run": {},
     "handicap": {
         "enderman_killed": ["advancement revoke @s only server:handicap/enderman_killed", "function handicap:count",
-                            give("@s", "handicap/enderman", "if score #n hc.tmp matches 3..")],
+                            give("@s", "handicap/enderman", "if score #n hc.tmp matches 1..")],
         "lucky": ["function handicap:count", give("@s", "handicap/lucky", "if score #n hc.tmp matches 1..")],
     },
     "onebag": {}, "relay": {

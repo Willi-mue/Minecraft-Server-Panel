@@ -1,6 +1,7 @@
 # As the player who ran /trigger run (1 = menu)
 scoreboard players operation #b run.tmp = @s run
 scoreboard players set @s run 0
+execute if score #b run.tmp matches 7 run return run function run:runs
 # A countdown is already running
 execute if score #b run.tmp matches 2 if score #count run.tmp matches 1.. run return 0
 # The first run in a new world is started by an operator

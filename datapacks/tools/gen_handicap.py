@@ -133,6 +133,32 @@ HANDICAPS = [
      [chance(40, effect("mining_fatigue", 2, 8), effect("weakness", 1, 8))]),
     ("flicker", "Loose contact", "The light goes out now and then.", "Wackelkontakt", "Ab und zu geht das Licht aus.",
      [chance(35, effect("darkness", 0, 8))]),
+    ("cold", "Always freezing", "Cold regions make you slow and tired.", "Frostbeule", "Kalte Gegenden machen dich langsam und müde.",
+     [f"execute if biome ~ ~ ~ #minecraft:spawns_cold_variant_farm_animals run {effect(e)}" for e in ("slowness", "mining_fatigue")]),
+    ("gold", "Gold allergy", "Gold in your inventory makes you weak and slow.", "Goldallergie", "Gold im Inventar macht dich schwach und langsam.",
+     [f"execute if items entity @s container.* #minecraft:piglin_loved run {effect(e)}" for e in ("weakness", "slowness")]),
+    ("fidget", "Fidgety", "Standing still for more than 5 seconds makes you very hungry.", "Zappelphilipp",
+     "Mehr als 5 Sekunden stillstehen macht dich sehr hungrig.", ["function handicap:fidget"]),
+    ("knee", "Bad knee", "Every tenth jump hurts.", "Knieprobleme", "Jeder zehnte Sprung tut weh.", ["function handicap:knee"]),
+    ("fur", "Pet allergy", "Animals near you make you sneeze.", "Tierhaarallergie", "Tiere in deiner Nähe bringen dich zum Niesen.",
+     ["execute if entity @e[type=#handicap:furry, distance=..5] run function handicap:sneeze"]),
+    ("target", "Target", "Now and then an arrow comes from above.", "Zielscheibe", "Ab und zu kommt ein Pfeil von oben.",
+     [chance(35, "execute if block ~ ~3 ~ #minecraft:air if block ~ ~4 ~ #minecraft:air run summon minecraft:arrow ~ ~4 ~ {Motion: [0d, -1d, 0d], pickup: 0b}")]),
+    ("trip", "Clumsy", "You trip over your own feet when sprinting.", "Tollpatsch", "Beim Sprinten stolperst du über deine eigenen Füße.",
+     [chance(10, "execute if predicate handicap:sprinting run function handicap:trip")]),
+    ("vermin", "Vermin", "Now and then something crawls out of your pocket.", "Ungeziefer", "Ab und zu krabbelt etwas aus deiner Tasche.",
+     [chance(70, "summon minecraft:endermite ~ ~ ~", SOUND.format("minecraft:entity.endermite.ambient"))]),
+    ("loner", "Loner", "You get weak when teammates are within 8 blocks.", "Einzelgänger", "Du wirst schwach, wenn andere näher als 8 Blöcke sind.",
+     [f"execute if entity @a[distance=0.01..8, gamemode=!spectator] run {effect(e)}" for e in ("weakness", "mining_fatigue")]),
+    ("cave", "Cabin fever", "After 2 minutes without open sky you feel sick.", "Höhlenkoller", "Nach 2 Minuten ohne freien Himmel wird dir schlecht.",
+     ["execute if predicate handicap:sky run scoreboard players set @s hc.cave 0",
+      "scoreboard players add @s hc.cave 1",
+      "execute if score @s hc.cave matches 121.. run " + effect("nausea", 0, 5),
+      "execute if score @s hc.cave matches 121.. run " + effect("slowness")]),
+    ("ice", "Ice skates", "Every floor is as slippery as ice.", "Schlittschuhe", "Jeder Boden ist glatt wie Eis.",
+     [attr("friction_modifier", -0.8)]),
+    ("rubber", "Rubber soles", "You bounce when you land.", "Gummisohlen", "Du hüpfst beim Landen wieder hoch.",
+     [attr("bounciness", 0.7, "add_value")]),
     # These act on an advancement (see EVENTS)
     ("jumpy", "Shell shock", "Every hit slows you down.", "Schreckhaft", "Jeder Treffer macht dich langsam.", []),
     ("sweet", "Sugar shock", "Sweet food hurts you.", "Zuckerschock", "Süßes tut dir weh.", []),
@@ -244,6 +270,9 @@ def main(pack):
             write(f"do/{hid}", own)
             lines.append(f"execute if score @s hc.{hid} matches 1.. run function handicap:do/{hid}")
     write("attributes", attributes)
+    write("own", ["# As a player: the own handicaps -> storage handicap:tmp own", "data modify storage handicap:tmp own set value []",
+                  *[f"execute if score @s hc.{h[0]} matches 1.. run data modify storage handicap:tmp own append value "
+                    + json.dumps(dict(zip(("en", "ent", "de", "det"), h[1:5])), ensure_ascii=False) for h in HANDICAPS]])
     write("second", lines)
     write("pollen", ["execute " + f"if block ~{x} ~{y} ~{z} #minecraft:flowers run return run {effect('poison', 0, 3)}"
                      for y in (0, 1) for x in range(-2, 3) for z in range(-2, 3)])

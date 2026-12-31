@@ -32,3 +32,13 @@ execute if score @s hc.forget matches 1.. run function handicap:do/forget
 execute if score @s hc.hands matches 1.. run function handicap:do/hands
 execute if score @s hc.cramp matches 1.. run function handicap:do/cramp
 execute if score @s hc.flicker matches 1.. run function handicap:do/flicker
+execute if score @s hc.cold matches 1.. run function handicap:do/cold
+execute if score @s hc.gold matches 1.. run function handicap:do/gold
+execute if score @s hc.fidget matches 1.. run function handicap:do/fidget
+execute if score @s hc.knee matches 1.. run function handicap:do/knee
+execute if score @s hc.fur matches 1.. run function handicap:do/fur
+execute if score @s hc.target matches 1.. run function handicap:do/target
+execute if score @s hc.trip matches 1.. run function handicap:do/trip
+execute if score @s hc.vermin matches 1.. run function handicap:do/vermin
+execute if score @s hc.loner matches 1.. run function handicap:do/loner
+execute if score @s hc.cave matches 1.. run function handicap:do/cave

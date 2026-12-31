@@ -11,5 +11,9 @@ $tellraw @a[scores={lang.de=1}] [{text: "✖ ", color: "red"}, {selector: "@s", 
 tellraw @s[gamemode=creative, scores={lang.de=0}] {text: "  Most handicaps do nothing in creative mode.", color: "gray"}
 tellraw @s[gamemode=creative, scores={lang.de=1}] {text: "  Im Kreativmodus wirken die meisten Handicaps nicht.", color: "gray"}
 execute at @s run playsound minecraft:entity.witch.celebrate master @s ~ ~ ~ 0.7 1
+# A fresh start for the counting ones
+scoreboard players set @s hc.jumps 0
+scoreboard players set @s hc.cave 0
+scoreboard players set @s hc.still 0
 $advancement grant @s only server:handicap/all $(id)
 return 1

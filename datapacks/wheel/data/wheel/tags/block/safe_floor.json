@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:wool",
+    "#minecraft:leaves",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wool_carpets",
+    "#minecraft:beds",
+    "minecraft:water",
+    "minecraft:chest",
+    "minecraft:crafting_table",
+    "minecraft:barrel"
+  ]
+}

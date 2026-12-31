@@ -9,12 +9,20 @@ scoreboard objectives add english trigger
 scoreboard objectives add run.state dummy
 function handicap:objectives
 scoreboard objectives add hc.sprint dummy
+# Seconds without sky, seconds in the same block (hc.x, hc.z), jumps since the last pain
+scoreboard objectives add hc.cave dummy
+scoreboard objectives add hc.still dummy
+scoreboard objectives add hc.x dummy
+scoreboard objectives add hc.z dummy
+scoreboard objectives add hc.jumps minecraft.custom:minecraft.jump
 # /trigger handicap shows the player's own handicaps
 scoreboard objectives add handicap trigger
 # Settings (kept): #minutes between two rolls, #max per player, #sync 1 = everybody gets the same
 scoreboard objectives add hc.set dummy
 execute unless score #minutes hc.set matches 1.. run scoreboard players set #minutes hc.set 5
-execute unless score #max hc.set matches 1.. run scoreboard players set #max hc.set 3
+# One at a time is the default. Worlds from before that still have the old default 3: changed once
+execute unless score #v hc.set matches 1 run scoreboard players set #max hc.set 1
+scoreboard players set #v hc.set 1
 execute unless score #sync hc.set matches 0.. run scoreboard players set #sync hc.set 0
 # Scratch; #left = seconds until the next roll, #seq = running number of given handicaps
 scoreboard objectives add hc.tmp dummy

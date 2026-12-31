@@ -6,4 +6,5 @@ scoreboard players reset * run.split
 scoreboard players set @a run.died 0
 scoreboard players set #all run.deaths 0
 data remove storage run:data splits
+data remove storage run:data dragon
 function run:format

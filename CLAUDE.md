@@ -96,7 +96,8 @@ EULA prompts. Changes to Minecraft's log format break these. Joins/leaves are al
 `ServerManager::ask(commands, pattern, expected, timeout)`: matching answer lines are swallowed
 (`consume_query`, checked first in `handle_line`) — used for TPS (`query_tick`: Paper `tps` +
 `mspt`, else `tick query` on 1.20.3+) and game rules (`gamerule <name>`). `tasks::tick_loop` asks
-every 10 s only while a WebSocket is connected; `tasks::history_loop` keeps one point per 30 s
+every 10 s only while a WebSocket is connected; `tasks::ping_loop` feeds the data pack `ping` every 5 s (`feed_pings`: Paper's
+built-in spark -> score `ping.ms`, only while that pack is on and players are online); `tasks::history_loop` keeps one point per 30 s
 (CPU/RAM/players/TPS, `ServerManager::history`, 1 h) only for running servers.
 
 **Online vs. offline mutations.** Whitelist/ops/ban changes (`panel/src/access.rs`, `change` in `api.rs`)
@@ -314,6 +315,8 @@ are upload-only and the UI hides the Modrinth card) Modrinth search/install (req
 `players.rs`: profiles from `usercache.json`, `world/players/{stats,data}` (26.x) or
 `world/{stats,playerdata}` (older), world spawn from level.dat (`Data.spawn` or `SpawnX/Y/Z`), skins via
 `skins::fetch_skin` (shared cache); the browser cuts out the head (`headUrl()` in app.js).
+`runs.rs`: finished dragon runs (data pack `run`, command storage `run:data runs`) copied every 30 s while running and
+at server exit into `<Instance.root>/runs.json` + `runs.csv` (deltas to the fastest; keeps the runs of older worlds).
 `gamerules.rs`: 26.x keeps rules in `<world>/dimensions/minecraft/overworld/data/minecraft/game_rules.dat`
 (typed, `minecraft:snake_case`), older worlds in level.dat `Data.GameRules` (strings); never hard-code the
 list — `KNOWN` only adds labels. `sessions.rs`: see below.
